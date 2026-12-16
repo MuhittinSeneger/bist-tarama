@@ -1,0 +1,6 @@
+borsapy
+pandas
+numpy
+scipy
+mplfinance
+requests
