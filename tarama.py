@@ -101,7 +101,7 @@ def hisse_ve_endeksleri_getir():
     for h in tum_hisseler:
         if h in bist30:
             etiket_map[h] = "BIST30"
-            elif h in bist100:
+        elif h in bist100:
             etiket_map[h] = "BIST100"
         else:
             etiket_map[h] = "BIST"
