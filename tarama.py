@@ -29,7 +29,8 @@ def yildiz_ve_ana_pazar_hisseleri():
         ana = bp.Index("XANA").components["symbol"].tolist()  
         return sorted(list(set(yildiz + ana)))  
     except Exception:  
-        return bp.Index("XU100").components["symbol"].tolist()  
+        comps = bp.Index("XU100").components
+        return [c["symbol"] if isinstance(c, dict) else c for c in comps]  
   
 def formasyon_bul(df):  
     fiyatlar = df["Close"].values  
