@@ -1,0 +1,21 @@
+name: BIST Formasyon Tarama
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Borsa İstanbul açıkken hafta içi (Pzt-Cum) 10:00 - 18:00 arası her saat başı çalışır
+    - cron: '5 7-15 * * 1-5'
+
+jobs:
+  tarama:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python tarama.py
