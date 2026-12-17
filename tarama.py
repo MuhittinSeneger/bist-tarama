@@ -408,8 +408,12 @@ def tara():
 
             time.sleep(0.3)
 
-    json_kaydet(TAKIP_DOSYASI, aktif_formasyonlar)
+        json_kaydet(TAKIP_DOSYASI, aktif_formasyonlar)
         print(f"=== Tarama Bitti | Veri: {veri_alinan_sayisi} | Formasyon: {bulunan_sayisi} ===")
+
+
+if __name__ == "__main__":
+    tara()
 
 
 if __name__ == "__main__":
