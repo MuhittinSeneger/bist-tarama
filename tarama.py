@@ -41,7 +41,8 @@ def json_yukle(dosya, varsayilan):
         try:
             with open(dosya, "r", encoding="utf-8") as f:
                 return json.load(f)
-        except Exception:
+        except Exception as e:
+            print(f"JSON yükleme hatası ({dosya}):", e)
             return varsayilan
     return varsayilan
 
@@ -53,18 +54,20 @@ def json_kaydet(dosya, veri):
 
 def telegram_foto_gonder(resim_yolu, mesaj):
     url = f"https://api.telegram.org/bot{TOKEN}/sendPhoto"
-    with open(resim_yolu, "rb") as img:
-        resp = requests.post(
-            url,
-            data={"chat_id": CHAT_ID, "caption": mesaj, "parse_mode": "Markdown"},
-            files={"photo": img}
-        )
     try:
+        with open(resim_yolu, "rb") as img:
+            resp = requests.post(
+                url,
+                data={"chat_id": CHAT_ID, "caption": mesaj, "parse_mode": "Markdown"},
+                files={"photo": img},
+                timeout=30
+            )
+        print(f"Telegram Foto Yanıtı ({resp.status_code}): {resp.text[:300]}")
         veri = resp.json()
         if veri.get("ok"):
             return veri["result"]["message_id"]
-    except Exception:
-        pass
+    except Exception as e:
+        print("Telegram fotoğraf gönderme hatası:", e)
     return None
 
 
@@ -77,16 +80,24 @@ def telegram_mesaj_gonder(mesaj, mesaj_id=None):
     }
     if mesaj_id:
         payload["reply_to_message_id"] = mesaj_id
-    requests.post(url, data=payload)
+    try:
+        resp = requests.post(url, data=payload, timeout=30)
+        print(f"Telegram Mesaj Yanıtı ({resp.status_code}): {resp.text[:300]}")
+    except Exception as e:
+        print("Telegram mesaj gönderme hatası:", e)
 
 
 def endeks_listesi_cek(kod):
     try:
         comps = bp.Index(kod).components
         if isinstance(comps, pd.DataFrame) and "symbol" in comps.columns:
-            return set(comps["symbol"].tolist())
-        return {c["symbol"] if isinstance(c, dict) else c for c in comps}
-    except Exception:
+            sonuc = set(comps["symbol"].tolist())
+        else:
+            sonuc = {c["symbol"] if isinstance(c, dict) else c for c in comps}
+        print(f"Endeks {kod}: {len(sonuc)} hisse çekildi.")
+        return sonuc
+    except Exception as e:
+        print(f"Endeks çekme hatası ({kod}):", e)
         return set()
 
 
@@ -111,6 +122,7 @@ def hisse_ve_endeksleri_getir():
             tum_hisseler.insert(0, idx)
         etiket_map[idx] = "ENDEKS"
 
+    print(f"Toplam taranacak sembol sayısı: {len(tum_hisseler)}")
     return tum_hisseler, etiket_map
 
 
@@ -293,3 +305,118 @@ def formasyon_bul(df):
 def grafik_ciz(sembol, etiket, df, formasyon, boyun, hedef, stop, cizgiler):
     dosya = f"{sembol}_{etiket}.png"
     plot_df = df.tail(75)
+
+    hlines = dict(
+        hlines=[boyun, hedef, stop],
+        colors=["#f39c12", "#2ecc71", "#e74c3c"],
+        linestyle="--",
+        linewidths=1.1
+    )
+
+    baslik = f"{sembol} ({etiket}) - {formasyon}"
+    mpf.plot(
+        plot_df,
+        type="candle",
+        style="charles",
+        title=baslik,
+        volume="Volume" in plot_df.columns,
+        alines=dict(alines=cizgiler, colors="#2980b9", linewidths=1.5),
+        hlines=hlines,
+        savefig=dict(fname=dosya, dpi=120, bbox_inches="tight")
+    )
+    return dosya
+
+
+def veri_cek(sembol, periyot):
+    gecmis = PERIYOT_GECMIS.get(periyot, "3mo")
+    try:
+        if sembol in ["XU030", "XU100"]:
+            df = bp.Index(sembol).history(period=gecmis, interval=periyot)
+        else:
+            df = bp.Ticker(sembol).history(period=gecmis, interval=periyot)
+        if df is not None and not df.empty:
+            return df.tail(BAR_SAYISI).copy()
+    except Exception as e:
+        print(f"Veri çekme hatası ({sembol} - {periyot}):", e)
+    return None
+
+
+def tara():
+    print(f"=== Tarama Başladı: {tr_simdi().strftime('%Y-%m-%d %H:%M:%S')} ===")
+    if not TOKEN or not CHAT_ID:
+        print("HATA: TELEGRAM_TOKEN veya TELEGRAM_CHAT_ID ortam değişkeni boş!")
+        return
+
+    aktif_formasyonlar = json_yukle(TAKIP_DOSYASI, {})
+    semboller, etiket_map = hisse_ve_endeksleri_getir()
+    bulunan_sayisi = 0
+    veri_alinan_sayisi = 0
+
+    for sembol in semboller:
+        for periyot in PERIYOTLAR:
+            df = veri_cek(sembol, periyot)
+            if df is None or len(df) < 50:
+                continue
+            veri_alinan_sayisi += 1
+
+            sonuc = formasyon_bul(df)
+            if not sonuc:
+                continue
+
+            formasyon, boyun, hedef, stop, cizgiler = sonuc
+            son_fiyat = float(df["Close"].iloc[-1])
+
+            risk = abs(son_fiyat - stop)
+            odul = abs(hedef - son_fiyat)
+            if risk <= 0:
+                continue
+            rr_orani = round(odul / risk, 2)
+            if rr_orani < MIN_RR_ORANI:
+                continue
+
+            anahtar = f"{sembol}_{periyot}_{formasyon}"
+            if anahtar in aktif_formasyonlar:
+                continue
+
+            etiket = PERIYOT_ETIKET.get(periyot, periyot)
+            rsi = rsi_hesapla(df["Close"])
+            hacim_orani = hacim_orani_hesapla(df)
+            grup = etiket_map.get(sembol, "BIST")
+
+            mesaj = (
+                f"📊 *{sembol}* ({grup}) | *{etiket}*\n"
+                f"📌 Formasyon: *{formasyon}*\n"
+                f"💰 Fiyat: `{son_fiyat:.2f}`\n"
+                f"🔑 Boyun/Kırılım: `{boyun:.2f}`\n"
+                f"🎯 Hedef: `{hedef:.2f}`\n"
+                f"🛑 Stop: `{stop:.2f}`\n"
+                f"⚖️ R/R Oranı: `1:{rr_orani}`\n"
+                f"📈 RSI(14): `{rsi}` | Hacim Oranı: `{hacim_orani}x`"
+            )
+
+            resim_yolu = None
+            try:
+                resim_yolu = grafik_ciz(sembol, etiket, df, formasyon, boyun, hedef, stop, cizgiler)
+                mesaj_id = telegram_foto_gonder(resim_yolu, mesaj)
+                if mesaj_id:
+                    aktif_formasyonlar[anahtar] = {
+                        "mesaj_id": mesaj_id,
+                        "tarih": tr_simdi().isoformat(),
+                        "hedef": float(hedef),
+                        "stop": float(stop)
+                    }
+                    bulunan_sayisi += 1
+            except Exception as e:
+                print(f"Grafik/Gönderim hatası ({sembol} - {periyot}):", e)
+            finally:
+                if resim_yolu and os.path.exists(resim_yolu):
+                    os.remove(resim_yolu)
+
+            time.sleep(0.3)
+
+    json_kaydet(TAKIP_DOSYASI, aktif_formasyonlar)
+    print(f"=== Tarama Bitti | Başarılı veri çekimi: {veri_alinan_sayisi} | Gönderilen yeni formasyon: {bulunan_sayisi} ===")
+
+
+if __name__ == "__main__":
+    tara()
