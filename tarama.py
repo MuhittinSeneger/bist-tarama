@@ -409,6 +409,8 @@ def tara():
             time.sleep(0.3)
 
     json_kaydet(TAKIP_DOSYASI, aktif_formasyonlar)
-    File ".../tarama.py", line 412
-    print(f"=== Tarama Bitti | Başar
-SyntaxError: unterminated string literal
+        print(f"=== Tarama Bitti | Veri: {veri_alinan_sayisi} | Formasyon: {bulunan_sayisi} ===")
+
+
+if __name__ == "__main__":
+    tara()
