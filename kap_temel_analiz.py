@@ -1,4 +1,5 @@
 import os
+import re
 import json
 import time
 import requests
@@ -18,30 +19,36 @@ KEYWORDS = [
     "ihale", "yeni iş", "sözleşme", "bilanço", "finansal rapor",
     "temettü", "kâr payı", "kar payı", "bedelsiz", "bedelli",
     "sermaye artırım", "geri alım", "pay alım", "satım", "tesis",
-    "yatırım", "anlaşma", "halka arz", "tescil", "onay"
+    "yatırım", "anlaşma", "halka arz", "kap", "bist"
 ]
 
 ### Nokta atışı şirket/hisse odaklı Google News RSS sorguları
 RSS_QUERIES = [
-    '"yeni iş ilişkisi" OR "ihale kazandı" OR "sözleşme imzaladı" hisse',
-    '"bedelsiz" OR "bedelli" OR "temettü" "KAP" hisse',
-    '"pay geri alım" OR "hisse geri alım" OR "ges anlaşması" BIST',
-    'KAP bildirimi hisse anlaşma yatırım'
+    '"ihale kazandı" OR "sözleşme imzaladı" hisse',
+    '"bedelsiz sermaye artırımı" OR "temettü" hisse',
+    '"yeni iş ilişkisi" OR "pay geri alım" BIST'
 ]
 
 def load_seen_ids():
     if os.path.exists(STATE_FILE):
         with open(STATE_FILE, "r", encoding="utf-8") as f:
             try:
-                return set(json.load(f))
+                data = json.load(f)
+                return list(data) if isinstance(data, list) else list(data)
             except Exception:
-                return set()
-    return set()
+                return []
+    return []
 
 def save_seen_ids(seen_ids):
-    latest = list(seen_ids)[-500:]
+    # Sırayı koruyarak sadece en son 500 kaydı tut
+    unique_ordered = list(dict.fromkeys(seen_ids))[-500:]
     with open(STATE_FILE, "w", encoding="utf-8") as f:
-        json.dump(latest, f, ensure_ascii=False, indent=2)
+        json.dump(unique_ordered, f, ensure_ascii=False, indent=2)
+
+def normalize_title(title):
+    # "- Hürriyet" gibi kaynak adını ve noktalama işaretlerini temizle
+    base = title.split(" - ")[0].lower().strip()
+    return re.sub(r"[^a-z0-9ğüşıöç]", "", base)
 
 def send_telegram_message(text):
     url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage"
@@ -65,12 +72,11 @@ def analyze_with_gemini(source_type, title, summary):
     try:
         client = genai.Client(api_key=GEMINI_API_KEY)
         prompt = (
-            f"Sen Borsa İstanbul (BIST) odaklı bir finans analistisin.\n"
-            f"Aşağıdaki [{source_type}] kaydını incele.\n\n"
-            f"ÖNEMLİ KURAL:\n"
-            f"- Eğer kaynak HABER ise ve metinde doğrudan belirli bir Borsa İstanbul (BIST) şirketinin adı veya hisse kodu GEÇMİYORSA (örneğin genel 'Borsa neden düşüyor', 'BIST 100 yorumu', '27 şirket eklendi', '3 şirket temettü ödedi' gibi belirsiz haberler ya da ABD/yabancı şirket haberleri ise) sadece tek kelime olarak ATLA yaz ve başka hiçbir şey yazma.\n"
-            f"- Eğer belirli bir BIST şirketi/hissesi varsa aşağıdaki formatta en fazla 3 satır yaz:\n"
-            f"• Hisse: Şirket Adı (HİSSE KODU)\n"
+            f"Sen Borsa İstanbul odaklı bir finans analistisin.\n"
+            f"Aşağıdaki [{source_type}] kaydını yatırımcı için çok kısa ve net analiz et.\n"
+            f"Eğer haberde net bir Borsa İstanbul (BIST) şirket adı veya hisse kodu (örn: THYAO, ASELS, BIMAS) geçmiyorsa, ya da haber genel endeks/yabancı hisse haberi ise sadece ATLA yaz.\n"
+            f"Çıktı formatı (en fazla 3 satır):\n"
+            f"• Hisse Adı ve Kodu: ...\n"
             f"• Etki: Olumlu / Olumsuz / Nötr\n"
             f"• Özet: Tek cümlede neden önemli olduğu.\n\n"
             f"Başlık: {title}\n"
@@ -156,75 +162,4 @@ def fetch_google_news_rss():
     return items
 
 def is_important(text):
-    lowered = text.lower()
-    return any(kw in lowered for kw in KEYWORDS)
-
-def main():
-    if not TELEGRAM_BOT_TOKEN or not KAP_CHAT_ID or not GEMINI_API_KEY:
-        print("Eksik ortam değişkenleri var! GitHub Secrets ayarlarını kontrol edin.")
-        return
-
-    seen_ids = load_seen_ids()
-    sent_count = 0
-
-    # 1. KAP Bildirimleri (Doğrudan hisse kodu içerir)
-    kap_data = fetch_kap_notifications()
-    for item in kap_data[:40]:
-        basic = item.get("basic", {})
-        disclosure_id = f"KAP_{basic.get('disclosureIndex', '')}"
-        if not basic.get("disclosureIndex") or disclosure_id in seen_ids:
-            continue
-
-        stock_codes = basic.get("stockCodes", "").strip()
-        title = basic.get("title", "")
-        summary = basic.get("summary", "")
-        combined = f"{stock_codes} {title} {summary}"
-
-        if stock_codes and is_important(combined):
-            analysis = analyze_with_gemini("KAP", f"{stock_codes} - {title}", summary)
-            if analysis.strip().upper().startswith("ATLA"):
-                seen_ids.add(disclosure_id)
-                continue
-            link = f"https://www.kap.org.tr/tr/Bildirim/{basic.get('disclosureIndex')}"
-            msg = (
-                f"<b>[KAP] {stock_codes} - {title}</b>\n\n"
-                f"{analysis}\n\n"
-                f"<a href='{link}'>KAP Bildirimini Aç</a>"
-            )
-            if send_telegram_message(msg):
-                seen_ids.add(disclosure_id)
-                sent_count += 1
-                time.sleep(1.5)
-        else:
-            seen_ids.add(disclosure_id)
-
-    # 2. Google News RSS (Sadece nokta atışı BIST hisse haberleri)
-    news_items = fetch_google_news_rss()
-    for news in news_items:
-        news_id = news["id"]
-        if news_id in seen_ids:
-            continue
-
-        if is_important(news["title"]):
-            analysis = analyze_with_gemini("HABER", news["title"], news["pub_date"])
-            if analysis.strip().upper().startswith("ATLA"):
-                print(f"Hisse kodu/adı olmadığı için atlandı: {news['title']}")
-                seen_ids.add(news_id)
-                continue
-            msg = (
-                f"<b>[HABER] {news['title']}</b>\n\n"
-                f"{analysis}\n\n"
-                f"<a href='{news['link']}'>Haberi Oku</a>"
-            )
-            if send_telegram_message(msg):
-                seen_ids.add(news_id)
-                sent_count += 1
-                time.sleep(1.5)
-        else:
-            seen_ids.add(news_id)
-
-    save_seen_ids(seen_ids)
-    print(f"Tamamlandı. {sent_count} yeni önemli bildirim/haber gönderildi.")
-
-if __name__ == "__main__":
-    main()
+    lowered
