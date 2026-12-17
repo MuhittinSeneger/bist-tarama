@@ -32,12 +32,11 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python kap_temel_analiz.py
 
-      - name: Görünmüş bildirimleri kaydet
+            - name: Görünmüş bildirimleri kaydet
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           if [ -f son_kap_id.json ]; then
             git add son_kap_id.json
-            git commit -m "son_kap_id.json güncellendi" || echo "Değişiklik yok"
-            git push || true
+            git diff --staged --quiet || (git commit -m "son_kap_id.json güncelle" && git pull --rebase && git push)
           fi
