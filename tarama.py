@@ -117,4 +117,56 @@ def telegram_mesaj_gonder(mesaj, reply_to_message_id=None):
     if reply_to_message_id:
         payload["reply_to_message_id"] = reply_to_message_id
     try:
-        yan
+        yanit = requests.post(url, data=payload, timeout=30)
+        if yanit.status_code == 200:
+            data = yanit.json()
+            if data.get("ok"):
+                return data["result"]["message_id"]
+        print("Telegram mesaj hatası:", yanit.text)
+    except Exception as e:
+        print("Telegram bağlantı hatası:", e)
+    return None
+
+def hisse_ve_endeksleri_getir():
+    semboller = ["XU100", "XU030"]
+    etiket_map = {"XU100": "ENDEKS", "XU030": "ENDEKS"}
+    bist50 = [
+        "AEFES", "AKBNK", "ALARK", "ARCLK", "ASELS", "ASTOR", "BIMAS", "BRSAN",
+        "DOAS", "EKGYO", "ENKAI", "EREGL", "FROTO", "GARAN", "GUBRF", "HEKTS",
+        "ISCTR", "KCHOL", "KONTR", "KOZAL", "KRDMD", "MGROS", "ODAS", "OYAKC",
+        "PETKM", "PGSUS", "SAHOL", "SASA", "SISE", "SMRTG", "SOKM", "TAVHL",
+        "TCELL", "THYAO", "TKFEN", "TOASO", "TSKB", "TTKOM", "TUPRS", "ULKER",
+        "VAKBN", "VESTL", "YKBNK"
+    ]
+    for s in bist50:
+        if s not in semboller:
+            semboller.append(s)
+            etiket_map[s] = "BIST"
+    return semboller, etiket_map
+
+### ==================== FORMASYON TARAMA (ERKEN UYARI) ====================
+def formasyon_bul(df):
+    fiyatlar = df["Close"].values
+    yuksekler = df["High"].values
+    dusukler = df["Low"].values
+    n = len(df)
+    son_fiyat = fiyatlar[-1]
+
+    tepe_idx = argrelextrema(yuksekler, np.greater, order=5)[0]
+    dip_idx = argrelextrema(dusukler, np.less, order=5)[0]
+
+    if len(tepe_idx) < 3 or len(dip_idx) < 3:
+        return None
+
+    t1, t2, t3 = yuksekler[tepe_idx[-3]], yuksekler[tepe_idx[-2]], yuksekler[tepe_idx[-1]]
+    d1, d2, d3 = dusukler[dip_idx[-3]], dusukler[dip_idx[-2]], dusukler[dip_idx[-1]]
+
+    def hedef_stop_temiz(bas_idx, hedef, stop, yukari=True):
+        if bas_idx >= n - 1:
+            return True
+        aralik_h = yuksekler[bas_idx:]
+        aralik_l = dusukler[bas_idx:]
+        if yukari:
+            return np.max(aralik_h) < hedef and np.min(aralik_l) > stop
+        else:
+            return np.
