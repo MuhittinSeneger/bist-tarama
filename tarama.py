@@ -193,41 +193,4 @@ def formasyon_bul(df):
                 cizgiler = [[(df.index[dip_idx[-3]], d1), (df.index[dip_idx[-2]], d2), (df.index[dip_idx[-1]], d3)]]
                 return ("TOBO (Sağ Omuz - Erken)", boyun, hedef, stop, cizgiler)
 
-    # 4. OBO (ERKEN UYARI)
-    if t2 > t1 and t2 > t3 and abs(t1 - t3) / t1 < 0.025 and tepe_idx[-1] >= n - 10:
-        boyun = min(d2, d3)
-        hedef = boyun - (t2 - boyun)
-        stop = t3 * 1.015
-        if boyun < t2 and boyun * 0.995 <= son_fiyat <= t3:
-            if hedef_stop_temiz(tepe_idx[-1], hedef, stop, yukari=False):
-                cizgiler = [[(df.index[tepe_idx[-3]], t1), (df.index[tepe_idx[-2]], t2), (df.index[tepe_idx[-1]], t3)]]
-                return ("OBO (Sağ Omuz - Erken)", boyun, hedef, stop, cizgiler)
-
-    # 5. YÜKSELEN ÜÇGEN (ERKEN UYARI)
-    if abs(t2 - t3) / t2 < 0.012 and d1 < d2 < d3 and dip_idx[-1] >= n - 10:
-        boyun = max(t2, t3)
-        hedef = boyun + (boyun - d1)
-        stop = d3 * 0.985
-        if boyun > d1 and d3 <= son_fiyat <= boyun * 1.005:
-            if hedef_stop_temiz(dip_idx[-1], hedef, stop, yukari=True):
-                cizgiler = [
-                    [(df.index[tepe_idx[-2]], t2), (df.index[tepe_idx[-1]], t3)],
-                    [(df.index[dip_idx[-3]], d1), (df.index[dip_idx[-1]], d3)]
-                ]
-                return ("YÜKSELEN ÜÇGEN (Erken)", boyun, hedef, stop, cizgiler)
-
-    # 6. ALÇALAN ÜÇGEN (ERKEN UYARI)
-    if abs(d2 - d3) / d2 < 0.012 and t1 > t2 > t3 and tepe_idx[-1] >= n - 10:
-        boyun = min(d2, d3)
-        hedef = boyun - (t1 - boyun)
-        stop = t3 * 1.015
-        if boyun < t1 and boyun * 0.995 <= son_fiyat <= t3:
-            if hedef_stop_temiz(tepe_idx[-1], hedef, stop, yukari=False):
-                cizgiler = [
-                    [(df.index[tepe_idx[-3]], t1), (df.index[tepe_idx[-1]], t3)],
-                    [(df.index[dip_idx[-2]], d2), (df.index[dip_idx[-1]], d3)]
-                ]
-                return ("ALÇALAN ÜÇGEN (Erken)", boyun, hedef, stop, cizgiler)
-
-    # 7. ALÇALAN TAKOZ (ERKEN UYARI)
-    if t1 > t2 > t3 and d1 > d2 > d3 and dip_idx
+    # 4
