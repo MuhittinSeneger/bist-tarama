@@ -18,13 +18,15 @@ KEYWORDS = [
     "ihale", "yeni iş", "sözleşme", "bilanço", "finansal rapor",
     "temettü", "kâr payı", "kar payı", "bedelsiz", "bedelli",
     "sermaye artırım", "geri alım", "pay alım", "satım", "tesis",
-    "yatırım", "anlaşma", "halka arz", "kap", "bist"
+    "yatırım", "anlaşma", "halka arz", "tescil", "onay"
 ]
 
-### Google News RSS arama sorguları
+### Nokta atışı şirket/hisse odaklı Google News RSS sorguları
 RSS_QUERIES = [
-    "BIST 100 OR Borsa İstanbul hisse KAP",
-    "bedelsiz OR temettü OR ihale OR bilanço hisse"
+    '"yeni iş ilişkisi" OR "ihale kazandı" OR "sözleşme imzaladı" hisse',
+    '"bedelsiz" OR "bedelli" OR "temettü" "KAP" hisse',
+    '"pay geri alım" OR "hisse geri alım" OR "ges anlaşması" BIST',
+    'KAP bildirimi hisse anlaşma yatırım'
 ]
 
 def load_seen_ids():
@@ -37,7 +39,6 @@ def load_seen_ids():
     return set()
 
 def save_seen_ids(seen_ids):
-    # Dosyanın aşırı büyümemesi için son 500 kaydı tut
     latest = list(seen_ids)[-500:]
     with open(STATE_FILE, "w", encoding="utf-8") as f:
         json.dump(latest, f, ensure_ascii=False, indent=2)
@@ -64,24 +65,24 @@ def analyze_with_gemini(source_type, title, summary):
     try:
         client = genai.Client(api_key=GEMINI_API_KEY)
         prompt = (
-            f"Sen Borsa İstanbul odaklı bir finans analistisin.\n"
-            f"Aşağıdaki [{source_type}] kaydını yatırımcı için çok kısa ve net analiz et.\n"
-            f"Çıktı formatı (en fazla 3 satır):\n"
-            f"• Etkilenen Hisse/Sektör: ...\n"
+            f"Sen Borsa İstanbul (BIST) odaklı bir finans analistisin.\n"
+            f"Aşağıdaki [{source_type}] kaydını incele.\n\n"
+            f"ÖNEMLİ KURAL:\n"
+            f"- Eğer kaynak HABER ise ve metinde doğrudan belirli bir Borsa İstanbul (BIST) şirketinin adı veya hisse kodu GEÇMİYORSA (örneğin genel 'Borsa neden düşüyor', 'BIST 100 yorumu', '27 şirket eklendi', '3 şirket temettü ödedi' gibi belirsiz haberler ya da ABD/yabancı şirket haberleri ise) sadece tek kelime olarak ATLA yaz ve başka hiçbir şey yazma.\n"
+            f"- Eğer belirli bir BIST şirketi/hissesi varsa aşağıdaki formatta en fazla 3 satır yaz:\n"
+            f"• Hisse: Şirket Adı (HİSSE KODU)\n"
             f"• Etki: Olumlu / Olumsuz / Nötr\n"
             f"• Özet: Tek cümlede neden önemli olduğu.\n\n"
             f"Başlık: {title}\n"
             f"Detay: {summary}"
         )
 
-        # Önce denenecek güncel model adayları
         candidate_models = [
             "gemini-2.0-flash",
             "gemini-2.0-flash-lite",
             "gemini-1.5-flash",
         ]
 
-        # Hesabınız için aktif olan diğer Gemini/Flash modellerini otomatik bul ve öne ekle
         try:
             for m in client.models.list():
                 name = m.name.replace("models/", "")
@@ -166,7 +167,7 @@ def main():
     seen_ids = load_seen_ids()
     sent_count = 0
 
-    # 1. KAP Bildirimleri
+    # 1. KAP Bildirimleri (Doğrudan hisse kodu içerir)
     kap_data = fetch_kap_notifications()
     for item in kap_data[:40]:
         basic = item.get("basic", {})
@@ -174,13 +175,16 @@ def main():
         if not basic.get("disclosureIndex") or disclosure_id in seen_ids:
             continue
 
-        stock_codes = basic.get("stockCodes", "")
+        stock_codes = basic.get("stockCodes", "").strip()
         title = basic.get("title", "")
         summary = basic.get("summary", "")
         combined = f"{stock_codes} {title} {summary}"
 
-        if is_important(combined):
+        if stock_codes and is_important(combined):
             analysis = analyze_with_gemini("KAP", f"{stock_codes} - {title}", summary)
+            if analysis.strip().upper().startswith("ATLA"):
+                seen_ids.add(disclosure_id)
+                continue
             link = f"https://www.kap.org.tr/tr/Bildirim/{basic.get('disclosureIndex')}"
             msg = (
                 f"<b>[KAP] {stock_codes} - {title}</b>\n\n"
@@ -194,7 +198,7 @@ def main():
         else:
             seen_ids.add(disclosure_id)
 
-    # 2. Google News RSS (Ekonomi / Borsa Haberleri)
+    # 2. Google News RSS (Sadece nokta atışı BIST hisse haberleri)
     news_items = fetch_google_news_rss()
     for news in news_items:
         news_id = news["id"]
@@ -203,6 +207,10 @@ def main():
 
         if is_important(news["title"]):
             analysis = analyze_with_gemini("HABER", news["title"], news["pub_date"])
+            if analysis.strip().upper().startswith("ATLA"):
+                print(f"Hisse kodu/adı olmadığı için atlandı: {news['title']}")
+                seen_ids.add(news_id)
+                continue
             msg = (
                 f"<b>[HABER] {news['title']}</b>\n\n"
                 f"{analysis}\n\n"
