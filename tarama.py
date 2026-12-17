@@ -1,3 +1,16 @@
+import os
+import json
+import time
+import requests
+
+TOKEN = os.getenv("TELEGRAM_TOKEN") or os.getenv("BOT_TOKEN")
+CHAT_ID = os.getenv("TELEGRAM_CHAT_ID") or os.getenv("CHAT_ID")
+TAKIP_DOSYASI = "aktif_formasyonlar.json"
+MIN_RR_ORANI = 1.5
+BAR_SAYISI = 120
+PERIYOTLAR = ["1d", "1wk"]
+PERIYOT_GECMIS = {"1d": "1y", "1wk": "2y", "60m": "3mo"}
+PERIYOT_ETIKET = {"1d": "GÜNLÜK", "1wk": "HAFTALIK", "60m": "SAATLİK"}
 def formasyon_bul(df):
     fiyatlar = df["Close"].values
     yuksekler = df["High"].values
