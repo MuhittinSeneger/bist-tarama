@@ -1,0 +1,43 @@
+name: KAP ve Temel Analiz Botu
+
+on:
+  schedule:
+    # Her 30 dakikada bir (Pazartesi-Cuma) çalışır
+    - cron: '*/30 * * * 1-5'
+  workflow_dispatch: # Manuel test için
+
+permissions:
+  contents: write
+
+jobs:
+  run-kap-bot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kodu al
+        uses: actions/checkout@v4
+
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Paketleri yükle
+        run: |
+          pip install requests google-genai
+
+      - name: KAP botunu çalıştır
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          KAP_CHAT_ID: ${{ secrets.KAP_CHAT_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python kap_temel_analiz.py
+
+      - name: Görünmüş bildirimleri kaydet
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if [ -f son_kap_id.json ]; then
+            git add son_kap_id.json
+            git commit -m "son_kap_id.json güncellendi" || echo "Değişiklik yok"
+            git push || true
+          fi
