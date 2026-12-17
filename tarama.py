@@ -172,8 +172,8 @@ def formasyon_bul(df):
                 ]
                 return ("BOĞA BAYRAĞI (Erken)", boyun, hedef, stop, cizgiler)
 
-    return None
-    def grafik_ciz(sembol, etiket, df, formasyon, boyun, hedef, stop, cizgiler):
+    return None 
+def grafik_ciz(sembol, etiket, df, formasyon, boyun, hedef, stop, cizgiler):
     dosya = f"{sembol}_{etiket}.png"
     plot_df = df.tail(75)
 
@@ -196,8 +196,6 @@ def formasyon_bul(df):
         savefig=dict(fname=dosya, dpi=120, bbox_inches="tight")
     )
     return dosya
-
-
 def veri_cek(sembol, periyot):
     gecmis = PERIYOT_GECMIS.get(periyot, "3mo")
     try:
