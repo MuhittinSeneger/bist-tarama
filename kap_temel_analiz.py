@@ -63,7 +63,27 @@ Başlık: {title}
         print(f"Gemini analiz hatası: {e}")
         return "AI analizi şu an alınamadı."
 
+def import time
+
 def fetch_kap_notifications():
+    url = "https://www.kap.org.tr/tr/api/disclosures"
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        "Accept": "application/json, text/plain, */*",
+        "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7",
+        "Referer": "https://www.kap.org.tr/tr/",
+        "Connection": "keep-alive"
+    }
+    for attempt in range(3):
+        try:
+            resp = requests.get(url, headers=headers, timeout=45)
+            if resp.status_code == 200:
+                return resp.json()
+            print(f"KAP API yanıt kodu ({attempt + 1}/3): {resp.status_code}")
+        except Exception as e:
+            print(f"KAP veri çekme hatası ({attempt + 1}/3): {e}")
+        time.sleep(5)
+    return []
     url = "https://www.kap.org.tr/tr/api/disclosures"
     headers = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
