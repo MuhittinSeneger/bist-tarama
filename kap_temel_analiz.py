@@ -6,27 +6,26 @@ import xml.etree.ElementTree as ET
 from urllib.parse import quote
 from google import genai
 
-# GitHub Secrets'tan alınan bilgiler
+### GitHub Secrets'tan alınan bilgiler
 TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN")
 KAP_CHAT_ID = os.environ.get("KAP_CHAT_ID")
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
 
 STATE_FILE = "son_kap_id.json"
 
-# KAP ve haberler için anahtar kelime filtresi
+### KAP ve haberler için anahtar kelime filtresi
 KEYWORDS = [
     "ihale", "yeni iş", "sözleşme", "bilanço", "finansal rapor",
     "temettü", "kâr payı", "kar payı", "bedelsiz", "bedelli",
-    "sermaye artırım", "geri alım", "pay alım", "satım",
-    "tesis", "yatırım", "anlaşma", "halka arz", "kap", "bist"
+    "sermaye artırım", "geri alım", "pay alım", "satım", "tesis",
+    "yatırım", "anlaşma", "halka arz", "kap", "bist"
 ]
 
-# Google News RSS arama sorguları
+### Google News RSS arama sorguları
 RSS_QUERIES = [
     "BIST 100 OR Borsa İstanbul hisse KAP",
     "bedelsiz OR temettü OR ihale OR bilanço hisse"
 ]
-
 
 def load_seen_ids():
     if os.path.exists(STATE_FILE):
@@ -37,13 +36,11 @@ def load_seen_ids():
                 return set()
     return set()
 
-
 def save_seen_ids(seen_ids):
     # Dosyanın aşırı büyümemesi için son 500 kaydı tut
     latest = list(seen_ids)[-500:]
     with open(STATE_FILE, "w", encoding="utf-8") as f:
         json.dump(latest, f, ensure_ascii=False, indent=2)
-
 
 def send_telegram_message(text):
     url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage"
@@ -63,7 +60,6 @@ def send_telegram_message(text):
         print(f"Telegram bağlantı hatası: {e}")
         return False
 
-
 def analyze_with_gemini(source_type, title, summary):
     try:
         client = genai.Client(api_key=GEMINI_API_KEY)
@@ -77,15 +73,39 @@ def analyze_with_gemini(source_type, title, summary):
             f"Başlık: {title}\n"
             f"Detay: {summary}"
         )
-        response = client.models.generate_content(
-            model="gemini-2.5-flash-lite",
-            contents=prompt
-        )
-        return response.text.strip()
+
+        # Önce denenecek güncel model adayları
+        candidate_models = [
+            "gemini-2.0-flash",
+            "gemini-2.0-flash-lite",
+            "gemini-1.5-flash",
+        ]
+
+        # Hesabınız için aktif olan diğer Gemini/Flash modellerini otomatik bul ve öne ekle
+        try:
+            for m in client.models.list():
+                name = m.name.replace("models/", "")
+                if "gemini" in name and "flash" in name and name not in candidate_models:
+                    candidate_models.insert(0, name)
+        except Exception as list_err:
+            print(f"Model listesi alınamadı, varsayılanlar denenecek: {list_err}")
+
+        last_error = None
+        for model_name in candidate_models:
+            try:
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=prompt
+                )
+                return response.text.strip()
+            except Exception as err:
+                last_error = err
+                continue
+
+        raise last_error
     except Exception as e:
         print(f"Gemini analiz hatası: {e}")
         return f"AI analizi hatası: {str(e)[:120]}"
-
 
 def fetch_kap_notifications():
     url = "https://www.kap.org.tr/tr/api/disclosures"
@@ -104,9 +124,8 @@ def fetch_kap_notifications():
             print(f"KAP API yanıt kodu ({attempt + 1}/3): {resp.status_code}")
         except Exception as e:
             print(f"KAP veri çekme hatası ({attempt + 1}/3): {e}")
-        time.sleep(5)
+            time.sleep(5)
     return []
-
 
 def fetch_google_news_rss():
     items = []
@@ -135,11 +154,9 @@ def fetch_google_news_rss():
             print(f"RSS veri çekme hatası: {e}")
     return items
 
-
 def is_important(text):
     lowered = text.lower()
     return any(kw in lowered for kw in KEYWORDS)
-
 
 def main():
     if not TELEGRAM_BOT_TOKEN or not KAP_CHAT_ID or not GEMINI_API_KEY:
@@ -200,7 +217,6 @@ def main():
 
     save_seen_ids(seen_ids)
     print(f"Tamamlandı. {sent_count} yeni önemli bildirim/haber gönderildi.")
-
 
 if __name__ == "__main__":
     main()
