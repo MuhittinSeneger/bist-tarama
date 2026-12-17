@@ -63,7 +63,7 @@ Başlık: {title}
         print(f"Gemini analiz hatası: {e}")
         return "AI analizi şu an alınamadı."
 
-def import time
+import time
 
 def fetch_kap_notifications():
     url = "https://www.kap.org.tr/tr/api/disclosures"
