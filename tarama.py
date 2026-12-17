@@ -209,7 +209,7 @@ def veri_cek(sembol, periyot):
         print(f"Veri çekme hatası ({sembol} - {periyot}):", e)
     return None
 
-
+NameError: name 'tr_simdi' is not defined
 def tara():
     print(f"=== Tarama Başladı: {tr_simdi().strftime('%Y-%m-%d %H:%M:%S')} ===")
     if not TOKEN or not CHAT_ID:
