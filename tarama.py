@@ -133,3 +133,5 @@ def formasyon_bul(df):
     # 1. ÇİFT DİP (ERKEN UYARI)
     if abs(d2 - d3) / d2 < 0.015 and dip_idx[-1] > dip_idx[-2] and dip_idx[-1] >= n - 10:
             aradaki_tepeler = [yuksekler[i] for i in tepe_idx if dip_idx[-2] < i < dip_idx[-1]]
+if __name__ == "__main__":
+    tara()
