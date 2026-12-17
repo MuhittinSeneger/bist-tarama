@@ -169,4 +169,416 @@ def formasyon_bul(df):
         if yukari:
             return np.max(aralik_h) < hedef and np.min(aralik_l) > stop
         else:
-            return np.
+                    return np.min(aralik_l) > hedef and np.max(aralik_h) < stop
+
+    # 1. ÇİFT DİP (ERKEN UYARI)
+    if abs(d2 - d3) / d2 < 0.015 and dip_idx[-1] > dip_idx[-2] and dip_idx[-1] >= n - 10:
+        aradaki_tepeler = [yuksekler[i] for i in tepe_idx if dip_idx[-2] < i < dip_idx[-1]]
+        boyun = max(aradaki_tepeler) if aradaki_tepeler else t3
+        dip_min = min(d2, d3)
+        hedef = boyun + (boyun - dip_min)
+        stop = dip_min * 0.985
+        if boyun > dip_min and dip_min <= son_fiyat <= boyun * 1.005:
+            if hedef_stop_temiz(dip_idx[-1], hedef, stop, yukari=True):
+                cizgiler = [[(df.index[dip_idx[-2]], d2), (df.index[dip_idx[-1]], d3)]]
+                return ("ÇİFT DİP (Erken)", boyun, hedef, stop, cizgiler)
+
+    # 2. ÇİFT TEPE (ERKEN UYARI)
+    if abs(t2 - t3) / t2 < 0.015 and tepe_idx[-1] > tepe_idx[-2] and tepe_idx[-1] >= n - 10:
+        aradaki_dipler = [dusukler[i] for i in dip_idx if tepe_idx[-2] < i < tepe_idx[-1]]
+        boyun = min(aradaki_dipler) if aradaki_dipler else d3
+        tepe_max = max(t2, t3)
+        hedef = boyun - (tepe_max - boyun)
+        stop = tepe_max * 1.015
+        if boyun < tepe_max and boyun * 0.995 <= son_fiyat <= tepe_max:
+            if hedef_stop_temiz(tepe_idx[-1], hedef, stop, yukari=False):
+                cizgiler = [[(df.index[tepe_idx[-2]], t2), (df.index[tepe_idx[-1]], t3)]]
+                return ("ÇİFT TEPE (Erken)", boyun, hedef, stop, cizgiler)
+
+    # 3. TOBO (ERKEN UYARI)
+    if d2 < d1 and d2 < d3 and abs(d1 - d3) / d1 < 0.025 and dip_idx[-1] >= n - 10:
+        boyun = max(t2, t3)
+        hedef = boyun + (boyun - d2)
+        stop = d3 * 0.985
+        if boyun > d2 and d3 <= son_fiyat <= boyun * 1.005:
+            if hedef_stop_temiz(dip_idx[-1], hedef, stop, yukari=True):
+                cizgiler = [[(df.index[dip_idx[-3]], d1), (df.index[dip_idx[-2]], d2), (df.index[dip_idx[-1]], d3)]]
+                return ("TOBO (Sağ Omuz - Erken)", boyun, hedef, stop, cizgiler)
+
+    # 4. OBO (ERKEN UYARI)
+    if t2 > t1 and t2 > t3 and abs(t1 - t3) / t1 < 0.025 and tepe_idx[-1] >= n - 10:
+        boyun = min(d2, d3)
+        hedef = boyun - (t2 - boyun)
+        stop = t3 * 1.015
+        if boyun < t2 and boyun * 0.995 <= son_fiyat <= t3:
+            if hedef_stop_temiz(tepe_idx[-1], hedef, stop, yukari=False):
+                cizgiler = [[(df.index[tepe_idx[-3]], t1), (df.index[tepe_idx[-2]], t2), (df.index[tepe_idx[-1]], t3)]]
+                return ("OBO (Sağ Omuz - Erken)", boyun, hedef, stop, cizgiler)
+
+    # 5. YÜKSELEN ÜÇGEN (ERKEN UYARI)
+    if abs(t2 - t3) / t2 < 0.012 and d1 < d2 < d3 and dip_idx[-1] >= n - 10:
+        boyun = max(t2, t3)
+        hedef = boyun + (boyun - d1)
+        stop = d3 * 0.985
+        if boyun > d1 and d3 <= son_fiyat <= boyun * 1.005:
+            if hedef_stop_temiz(dip_idx[-1], hedef, stop, yukari=True):
+                cizgiler = [
+                    [(df.index[tepe_idx[-2]], t2), (df.index[tepe_idx[-1]], t3)],
+                    [(df.index[dip_idx[-3]], d1), (df.index[dip_idx[-1]], d3)]
+                ]
+                return ("YÜKSELEN ÜÇGEN (Erken)", boyun, hedef, stop, cizgiler)
+
+    # 6. ALÇALAN ÜÇGEN (ERKEN UYARI)
+    if abs(d2 - d3) / d2 < 0.012 and t1 > t2 > t3 and tepe_idx[-1] >= n - 10:
+        boyun = min(d2, d3)
+        hedef = boyun - (t1 - boyun)
+        stop = t3 * 1.015
+        if boyun < t1 and boyun * 0.995 <= son_fiyat <= t3:
+            if hedef_stop_temiz(tepe_idx[-1], hedef, stop, yukari=False):
+                cizgiler = [
+                    [(df.index[tepe_idx[-3]], t1), (df.index[tepe_idx[-1]], t3)],
+                    [(df.index[dip_idx[-2]], d2), (df.index[dip_idx[-1]], d3)]
+                ]
+                return ("ALÇALAN ÜÇGEN (Erken)", boyun, hedef, stop, cizgiler)
+
+    # 7. ALÇALAN TAKOZ (ERKEN UYARI)
+    if t1 > t2 > t3 and d1 > d2 > d3 and dip_idx[-1] >= n - 10:
+        tepe_egim = (t3 - t1) / (tepe_idx[-1] - tepe_idx[-3])
+        dip_egim = (d3 - d1) / (dip_idx[-1] - dip_idx[-3])
+        if tepe_egim < dip_egim and t1 > t3:
+            boyun = t3
+            hedef = t1
+            stop = d3 * 0.985
+            if d3 <= son_fiyat <= boyun * 1.005:
+                if hedef_stop_temiz(dip_idx[-1], hedef, stop, yukari=True):
+                    cizgiler = [
+                        [(df.index[tepe_idx[-3]], t1), (df.index[tepe_idx[-1]], t3)],
+                        [(df.index[dip_idx[-3]], d1), (df.index[dip_idx[-1]], d3)]
+                    ]
+                    return ("ALÇALAN TAKOZ (Erken)", boyun, hedef, stop, cizgiler)
+
+    # 8. YÜKSELEN TAKOZ (ERKEN UYARI)
+    if t1 < t2 < t3 and d1 < d2 < d3 and tepe_idx[-1] >= n - 10:
+        tepe_egim = (t3 - t1) / (tepe_idx[-1] - tepe_idx[-3])
+        dip_egim = (d3 - d1) / (dip_idx[-1] - dip_idx[-3])
+        if dip_egim > tepe_egim and d1 < d3:
+            boyun = d3
+            hedef = d1
+            stop = t3 * 1.015
+            if boyun * 0.995 <= son_fiyat <= t3:
+                if hedef_stop_temiz(tepe_idx[-1], hedef, stop, yukari=False):
+                    cizgiler = [
+                        [(df.index[tepe_idx[-3]], t1), (df.index[tepe_idx[-1]], t3)],
+                        [(df.index[dip_idx[-3]], d1), (df.index[dip_idx[-1]], d3)]
+                    ]
+                    return ("YÜKSELEN TAKOZ (Erken)", boyun, hedef, stop, cizgiler)
+
+    # 9. SİMETRİK ÜÇGEN (ERKEN UYARI)
+    if t1 > t2 > t3 and d1 < d2 < d3 and (tepe_idx[-1] >= n - 10 or dip_idx[-1] >= n - 10):
+        yukari = son_fiyat >= (t3 + d3) / 2
+        boyun = t3 if yukari else d3
+        yukseklik = t1 - d1
+        hedef = boyun + yukseklik if yukari else boyun - yukseklik
+        stop = d3 * 0.985 if yukari else t3 * 1.015
+        bas_idx = dip_idx[-1] if yukari else tepe_idx[-1]
+        if (yukari and d3 <= son_fiyat <= boyun * 1.005) or (not yukari and boyun * 0.995 <= son_fiyat <= t3):
+            if hedef_stop_temiz(bas_idx, hedef, stop, yukari=yukari):
+                cizgiler = [
+                    [(df.index[tepe_idx[-3]], t1), (df.index[tepe_idx[-1]], t3)],
+                    [(df.index[dip_idx[-3]], d1), (df.index[dip_idx[-1]], d3)]
+                ]
+                return ("SİMETRİK ÜÇGEN (Erken)", boyun, hedef, stop, cizgiler)
+
+    # 10. FİNCAN KULP (ERKEN UYARI)
+    if abs(t1 - t2) / t1 < 0.02 and d2 < d1 and d2 < d3 and d3 > d2 + (t2 - d2) * 0.5 and dip_idx[-1] >= n - 10:
+        boyun = max(t1, t2)
+        hedef = boyun + (boyun - d2)
+        stop = d3 * 0.985
+        if boyun > d2 and d3 <= son_fiyat <= boyun * 1.005:
+            if hedef_stop_temiz(dip_idx[-1], hedef, stop, yukari=True):
+                cizgiler = [
+                    [(df.index[tepe_idx[-3]], t1), (df.index[dip_idx[-2]], d2), (df.index[tepe_idx[-2]], t2)],
+                    [(df.index[tepe_idx[-2]], t2), (df.index[dip_idx[-1]], d3), (df.index[-1], boyun)]
+                ]
+                return ("FİNCAN KULP (Erken)", boyun, hedef, stop, cizgiler)
+
+    # 11. BOĞA BAYRAĞI (ERKEN UYARI)
+    direk_bas = np.min(dusukler[-45:-20])
+    direk_tepe = np.max(yuksekler[-25:-10])
+    if (direk_tepe - direk_bas) / direk_bas > 0.12 and t2 > t3 and d2 > d3 and d3 > direk_bas + (direk_tepe - direk_bas) * 0.5 and dip_idx[-1] >= n - 10:
+        boyun = t3
+        hedef = boyun + (direk_tepe - direk_bas)
+        stop = d3 * 0.985
+        if d3 <= son_fiyat <= boyun * 1.005:
+            if hedef_stop_temiz(dip_idx[-1], hedef, stop, yukari=True):
+                cizgiler = [
+                    [(df.index[-40], direk_bas), (df.index[tepe_idx[-2]], direk_tepe)],
+                    [(df.index[tepe_idx[-2]], t2), (df.index[tepe_idx[-1]], t3)],
+                    [(df.index[dip_idx[-2]], d2), (df.index[dip_idx[-1]], d3)]
+                ]
+                return ("BOĞA BAYRAĞI (Erken)", boyun, hedef, stop, cizgiler)
+
+    return None
+
+### ==================== GRAFİK & VERİ ====================
+def grafik_ciz(sembol, etiket, df, formasyon, boyun, hedef, stop, cizgiler):
+    dosya = f"{sembol}_{etiket}.png".replace(" ", "_")
+    plot_df = df.tail(75)
+    hlines = dict(
+        hlines=[boyun, hedef, stop],
+        colors=["#f39c12", "#2ecc71", "#e74c3c"],
+        linestyle="--",
+        linewidths=1.1
+    )
+    baslik = f"{sembol} ({etiket}) - {formasyon}"
+    mpf.plot(
+        plot_df,
+        type="candle",
+        style="charles",
+        title=baslik,
+        volume="Volume" in plot_df.columns,
+        alines=dict(alines=cizgiler, colors="#2980b9", linewidths=1.5),
+        hlines=hlines,
+        savefig=dict(fname=dosya, dpi=120, bbox_inches="tight")
+    )
+    return dosya
+
+def veri_cek(sembol, periyot):
+    gecmis = PERIYOT_GECMIS.get(periyot, "3mo")
+    try:
+        if sembol in ["XU030", "XU100"]:
+            df = bp.Index(sembol).history(period=gecmis, interval=periyot)
+        else:
+            df = bp.Ticker(sembol).history(period=gecmis, interval=periyot)
+        if df is not None and not df.empty:
+            return df.tail(BAR_SAYISI).copy()
+    except Exception as e:
+        print(f"Veri çekme hatası ({sembol} - {periyot}):", e)
+    return None
+
+### ==================== HEDEF / STOP TAKİBİ ====================
+def aktif_formasyonlari_kontrol_et(aktif_formasyonlar, ozet):
+    kapanacak_anahtarlar = []
+
+    for anahtar, kayit in list(aktif_formasyonlar.items()):
+        parcalar = anahtar.split("_", 2)
+        if len(parcalar) != 3:
+            continue
+        sembol, periyot, formasyon = parcalar
+        hedef = float(kayit["hedef"])
+        stop = float(kayit["stop"])
+        giris = float(kayit.get("giris", 0))
+        mesaj_id = kayit.get("mesaj_id")
+        etiket = PERIYOT_ETIKET.get(periyot, periyot)
+
+        df = veri_cek(sembol, periyot)
+        if df is None or df.empty:
+            continue
+
+        son_high = float(df["High"].iloc[-1])
+        son_low = float(df["Low"].iloc[-1])
+        yukari = hedef > stop
+
+        hedef_vuruldu = (son_high >= hedef) if yukari else (son_low <= hedef)
+        stop_vuruldu = (son_low <= stop) if yukari else (son_high >= stop)
+
+        if hedef_vuruldu:
+            if giris > 0:
+                kar_yuzde = ((hedef - giris) / giris * 100) if yukari else ((giris - hedef) / giris * 100)
+            else:
+                kar_yuzde = 0.0
+            mesaj = (
+                f"✅ *HEDEF GÖRÜLDÜ!*\n"
+                f"*{sembol}* ({etiket}) | {formasyon}\n"
+                f"• Giriş: `{giris:.2f}`\n"
+                f"• Çıkış (Hedef): `{hedef:.2f}`\n"
+                f"• Net Kâr: *+%{kar_yuzde:.2f}*"
+            )
+            telegram_mesaj_gonder(mesaj, reply_to_message_id=mesaj_id)
+            ozet["basarili"].append({
+                "sembol": sembol, "etiket": etiket, "formasyon": formasyon,
+                "giris": giris, "cikis": hedef, "yuzde": round(kar_yuzde, 2)
+            })
+            kapanacak_anahtarlar.append(anahtar)
+
+        elif stop_vuruldu:
+            if giris > 0:
+                zarar_yuzde = ((stop - giris) / giris * 100) if yukari else ((giris - stop) / giris * 100)
+            else:
+                zarar_yuzde = 0.0
+            mesaj = (
+                f"🛑 *STOP OLDU!*\n"
+                f"*{sembol}* ({etiket}) | {formasyon}\n"
+                f"• Giriş: `{giris:.2f}`\n"
+                f"• Çıkış (Stop): `{stop:.2f}`\n"
+                f"• Net Sonuç: *%{zarar_yuzde:.2f}*"
+            )
+            telegram_mesaj_gonder(mesaj, reply_to_message_id=mesaj_id)
+            ozet["stop"].append({
+                "sembol": sembol, "etiket": etiket, "formasyon": formasyon,
+                "giris": giris, "cikis": stop, "yuzde": round(zarar_yuzde, 2)
+            })
+            kapanacak_anahtarlar.append(anahtar)
+
+        time.sleep(0.2)
+
+    for anahtar in kapanacak_anahtarlar:
+        aktif_formasyonlar.pop(anahtar, None)
+
+### ==================== GÜN SONU ÖZET RAPORU ====================
+def gun_sonu_raporu_gonder(ozet, aktif_sayisi):
+    simdi = tr_simdi()
+    if not (simdi.hour > 18 or (simdi.hour == 18 and simdi.minute >= 15)):
+        return
+    if ozet.get("rapor_gonderildi"):
+        return
+
+    basarili = ozet.get("basarili", [])
+    stop = ozet.get("stop", [])
+    yeni = ozet.get("yeni", [])
+
+    if not basarili and not stop and not yeni:
+        return
+
+    satirlar = [
+        f"📊 *GÜN SONU FORMASYON & PERFORMANS RAPORU*",
+        f"📅 Tarih: `{simdi.strftime('%d.%m.%Y')}` | Saat: `{simdi.strftime('%H:%M')}`\n"
+    ]
+
+    if basarili:
+        satirlar.append(f"✅ *Hedefe Ulaşanlar ({len(basarili)})*")
+        for b in basarili:
+            satirlar.append(
+                f"• *{b['sembol']}* ({b['etiket']}) - {b['formasyon']}\n"
+                f"  Giriş: `{b['giris']:.2f}` → Hedef: `{b['cikis']:.2f}` (*+%{b['yuzde']:.2f}*)"
+            )
+        satirlar.append("")
+
+    if stop:
+        satirlar.append(f"🛑 *Stop Olanlar ({len(stop)})*")
+        for s in stop:
+            satirlar.append(
+                f"• *{s['sembol']}* ({s['etiket']}) - {s['formasyon']}\n"
+                f"  Giriş: `{s['giris']:.2f}` → Stop: `{s['cikis']:.2f}` (*%{s['yuzde']:.2f}*)"
+            )
+        satirlar.append("")
+
+    if yeni:
+        satirlar.append(f"🆕 *Bugün Tespit Edilen Yeni Formasyonlar ({len(yeni)})*")
+        for y in yeni:
+            satirlar.append(
+                f"• *{y['sembol']}* ({y['etiket']}) - {y['formasyon']} | Fiyat: `{y['fiyat']:.2f}` | R/R: `1:{y['rr']}`"
+            )
+        satirlar.append("")
+
+    toplam_kapanan = len(basarili) + len(stop)
+    satirlar.append(f"📈 *Genel İstatistik & Aktif Takip*")
+    satirlar.append(f"• Toplam Aktif Formasyon: *{aktif_sayisi}*")
+    if toplam_kapanan > 0:
+        oran = (len(basarili) / toplam_kapanan) * 100
+        ort = sum([x["yuzde"] for x in basarili] + [x["yuzde"] for x in stop]) / toplam_kapanan
+        isaret = "+" if ort >= 0 else ""
+        satirlar.append(f"• Bugünkü Başarı Oranı: *%{oran:.1f}* ({len(basarili)} Başarılı / {len(stop)} Stop)")
+        satirlar.append(f"• Günlük Net Ortalama: *{isaret}%{ort:.2f}*")
+
+    if telegram_mesaj_gonder("\n".join(satirlar)):
+        ozet["rapor_gonderildi"] = True
+
+### ==================== ANA TARAMA ====================
+def tara():
+    print(f"=== Tarama Başladı: {tr_simdi().strftime('%Y-%m-%d %H:%M:%S')} ===")
+    if not TOKEN or not CHAT_ID:
+        print("HATA: TELEGRAM_TOKEN veya TELEGRAM_CHAT_ID ortam değişkeni boş!")
+        return
+
+    aktif_formasyonlar = json_yukle(TAKIP_DOSYASI, {})
+    ozet = ozet_yukle()
+
+    # 1. Açık formasyonların hedef / stop durumunu kontrol et
+    aktif_formasyonlari_kontrol_et(aktif_formasyonlar, ozet)
+
+    semboller, etiket_map = hisse_ve_endeksleri_getir()
+    bulunan_sayisi = 0
+    veri_alinan_sayisi = 0
+
+    # 2. Yeni formasyonları tara
+    for sembol in semboller:
+        for periyot in PERIYOTLAR:
+            df = veri_cek(sembol, periyot)
+            if df is None or len(df) < 50:
+                continue
+            veri_alinan_sayisi += 1
+
+            sonuc = formasyon_bul(df)
+            if not sonuc:
+                continue
+
+            formasyon, boyun, hedef, stop, cizgiler = sonuc
+            son_fiyat = float(df["Close"].iloc[-1])
+
+            risk = abs(son_fiyat - stop)
+            odul = abs(hedef - son_fiyat)
+            if risk <= 0:
+                continue
+            rr_orani = round(odul / risk, 2)
+            if rr_orani < MIN_RR_ORANI:
+                continue
+
+            anahtar = f"{sembol}_{periyot}_{formasyon}"
+            if anahtar in aktif_formasyonlar:
+                continue
+
+            etiket = PERIYOT_ETIKET.get(periyot, periyot)
+            rsi = rsi_hesapla(df["Close"])
+            hacim_orani = hacim_orani_hesapla(df)
+            grup = etiket_map.get(sembol, "BIST")
+
+            mesaj = (
+                f"📊 *{sembol}* ({grup}) | *{etiket}*\n"
+                f"📌 Formasyon: *{formasyon}*\n"
+                f"💰 Fiyat: `{son_fiyat:.2f}`\n"
+                f"🔑 Boyun/Kırılım: `{boyun:.2f}`\n"
+                f"🎯 Hedef: `{hedef:.2f}`\n"
+                f"🛑 Stop: `{stop:.2f}`\n"
+                f"⚖️ R/R Oranı: `1:{rr_orani}`\n"
+                f"📈 RSI(14): `{rsi}` | Hacim Oranı: `{hacim_orani}x`"
+            )
+
+            resim_yolu = None
+            try:
+                resim_yolu = grafik_ciz(sembol, etiket, df, formasyon, boyun, hedef, stop, cizgiler)
+                mesaj_id = telegram_foto_gonder(resim_yolu, mesaj)
+                if mesaj_id:
+                    aktif_formasyonlar[anahtar] = {
+                        "mesaj_id": mesaj_id,
+                        "tarih": tr_simdi().isoformat(),
+                        "giris": son_fiyat,
+                        "hedef": float(hedef),
+                        "stop": float(stop)
+                    }
+                    ozet["yeni"].append({
+                        "sembol": sembol,
+                        "etiket": etiket,
+                        "formasyon": formasyon,
+                        "fiyat": son_fiyat,
+                        "rr": rr_orani
+                    })
+                    bulunan_sayisi += 1
+            except Exception as e:
+                print(f"Grafik/Gönderim hatası ({sembol} - {periyot}):", e)
+            finally:
+                if resim_yolu and os.path.exists(resim_yolu):
+                    os.remove(resim_yolu)
+
+            time.sleep(0.3)
+
+    # 3. Gün sonu saati (18:15+) geldiyse özet raporunu gönder
+    gun_sonu_raporu_gonder(ozet, len(aktif_formasyonlar))
+
+    # 4. Dosyaları döngü dışında tek seferde kaydet
+    json_kaydet(TAKIP_DOSYASI, aktif_formasyonlar)
+    json_kaydet(OZET_DOSYASI, ozet)
+    print(f"=== Tarama Bitti | Veri: {veri_alinan_sayisi} | Yeni: {bulunan_sayisi} | Aktif: {len(aktif_formasyonlar)} ===")
+
+if __name__ == "__main__":
+    tara()
