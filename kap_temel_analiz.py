@@ -84,7 +84,7 @@ def analyze_with_gemini(source_type, title, summary):
         return response.text.strip()
     except Exception as e:
         print(f"Gemini analiz hatası: {e}")
-        return "AI analizi şu an oluşturulamadı."
+        return f"AI analizi hatası: {str(e)[:120]}"
 
 
 def fetch_kap_notifications():
