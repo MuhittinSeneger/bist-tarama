@@ -1,7 +1,9 @@
 import os
 import json
+import time
 import requests
-from datetime import datetime, timedelta
+import xml.etree.ElementTree as ET
+from urllib.parse import quote
 from google import genai
 
 # GitHub Secrets'tan alınan bilgiler
@@ -10,6 +12,21 @@ KAP_CHAT_ID = os.environ.get("KAP_CHAT_ID")
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
 
 STATE_FILE = "son_kap_id.json"
+
+# KAP ve haberler için anahtar kelime filtresi
+KEYWORDS = [
+    "ihale", "yeni iş", "sözleşme", "bilanço", "finansal rapor",
+    "temettü", "kâr payı", "kar payı", "bedelsiz", "bedelli",
+    "sermaye artırım", "geri alım", "pay alım", "satım",
+    "tesis", "yatırım", "anlaşma", "halka arz", "kap", "bist"
+]
+
+# Google News RSS arama sorguları
+RSS_QUERIES = [
+    "BIST 100 OR Borsa İstanbul hisse KAP",
+    "bedelsiz OR temettü OR ihale OR bilanço hisse"
+]
+
 
 def load_seen_ids():
     if os.path.exists(STATE_FILE):
@@ -20,50 +37,55 @@ def load_seen_ids():
                 return set()
     return set()
 
+
 def save_seen_ids(seen_ids):
-    # Dosyanın şişmemesi için son 500 bildirimi tut
+    # Dosyanın aşırı büyümemesi için son 500 kaydı tut
     latest = list(seen_ids)[-500:]
     with open(STATE_FILE, "w", encoding="utf-8") as f:
-        json.dump(latest, f, ensure_ascii=False)
+        json.dump(latest, f, ensure_ascii=False, indent=2)
 
-def send_telegram(message):
+
+def send_telegram_message(text):
     url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage"
     payload = {
         "chat_id": KAP_CHAT_ID,
-        "text": message,
+        "text": text,
         "parse_mode": "HTML",
         "disable_web_page_preview": True
     }
     try:
-        resp = requests.post(url, json=payload, timeout=15)
-        resp.raise_for_status()
+        resp = requests.post(url, json=payload, timeout=20)
+        if resp.status_code != 200:
+            print(f"Telegram gönderim hatası ({resp.status_code}): {resp.text}")
+            return False
+        return True
     except Exception as e:
-        print(f"Telegram gönderim hatası: {e}")
+        print(f"Telegram bağlantı hatası: {e}")
+        return False
 
-def analyze_with_gemini(stock_code, title, summary):
-    client = genai.Client(api_key=GEMINI_API_KEY)
-    prompt = f"""
-Sen bir Borsa İstanbul (BIST) temel analiz uzmanısın. Aşağıdaki KAP bildirimini kısa ve net şekilde değerlendir.
-Hisse: {stock_code}
-Başlık: {title}
-Özet: {summary}
 
-Şu formatta Türkçe yanıt ver (maksimum 3-4 satır):
-- Etki: [Pozitif / Negatif / Nötr] (Kısa gerekçe)
-- Önem Derecesi: [Yüksek / Orta / Düşük]
-- Yatırımcı Notu: Tek cümlelik özet.
-"""
+def analyze_with_gemini(source_type, title, summary):
     try:
+        client = genai.Client(api_key=GEMINI_API_KEY)
+        prompt = (
+            f"Sen Borsa İstanbul odaklı bir finans analistisin.\n"
+            f"Aşağıdaki [{source_type}] kaydını yatırımcı için çok kısa ve net analiz et.\n"
+            f"Çıktı formatı (en fazla 3 satır):\n"
+            f"• Etkilenen Hisse/Sektör: ...\n"
+            f"• Etki: Olumlu / Olumsuz / Nötr\n"
+            f"• Özet: Tek cümlede neden önemli olduğu.\n\n"
+            f"Başlık: {title}\n"
+            f"Detay: {summary}"
+        )
         response = client.models.generate_content(
             model="gemini-2.5-flash",
-            contents=prompt,
+            contents=prompt
         )
         return response.text.strip()
     except Exception as e:
         print(f"Gemini analiz hatası: {e}")
-        return "AI analizi şu an alınamadı."
+        return "AI analizi şu an oluşturulamadı."
 
-import time
 
 def fetch_kap_notifications():
     url = "https://www.kap.org.tr/tr/api/disclosures"
@@ -84,75 +106,101 @@ def fetch_kap_notifications():
             print(f"KAP veri çekme hatası ({attempt + 1}/3): {e}")
         time.sleep(5)
     return []
-    url = "https://www.kap.org.tr/tr/api/disclosures"
-    headers = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-        "Accept": "application/json"
-    }
-    try:
-        resp = requests.get(url, headers=headers, timeout=20)
-        if resp.status_code == 200:
-            return resp.json()
-        print(f"KAP API yanıt kodu: {resp.status_code}")
-        return []
-    except Exception as e:
-        print(f"KAP veri çekme hatası: {e}")
-        return []
+
+
+def fetch_google_news_rss():
+    items = []
+    headers = {"User-Agent": "Mozilla/5.0"}
+    for query in RSS_QUERIES:
+        url = f"https://news.google.com/rss/search?q={quote(query)}&hl=tr&gl=TR&ceid=TR:tr"
+        try:
+            resp = requests.get(url, headers=headers, timeout=20)
+            if resp.status_code != 200:
+                print(f"RSS yanıt kodu ({resp.status_code}): {query}")
+                continue
+            root = ET.fromstring(resp.content)
+            for item in root.findall("./channel/item")[:10]:
+                title = item.findtext("title", "").strip()
+                link = item.findtext("link", "").strip()
+                pub_date = item.findtext("pubDate", "").strip()
+                guid = item.findtext("guid", link).strip()
+                if title and link:
+                    items.append({
+                        "id": f"RSS_{guid}",
+                        "title": title,
+                        "link": link,
+                        "pub_date": pub_date
+                    })
+        except Exception as e:
+            print(f"RSS veri çekme hatası: {e}")
+    return items
+
+
+def is_important(text):
+    lowered = text.lower()
+    return any(kw in lowered for kw in KEYWORDS)
+
 
 def main():
-    if not all([TELEGRAM_BOT_TOKEN, KAP_CHAT_ID, GEMINI_API_KEY]):
+    if not TELEGRAM_BOT_TOKEN or not KAP_CHAT_ID or not GEMINI_API_KEY:
         print("Eksik ortam değişkenleri var! GitHub Secrets ayarlarını kontrol edin.")
         return
 
     seen_ids = load_seen_ids()
-    items = fetch_kap_notifications()
-    new_count = 0
+    sent_count = 0
 
-    # Önemli bildirim anahtar kelimeleri (gürültüyü azaltmak için)
-    keywords = [
-        "Yeni İş İlişkisi", "Payların Geri Alınması", "Sermaye Artırımı",
-        "Kar Payı", "Temettü", "Finansal Rapor", "Faaliyet Raporu",
-        "İhale", "Bedelsiz", "Bedelli", "Ortaklık", "Devir", "Kapasite"
-    ]
-
-    for item in reversed(items[:40]):
+    # 1. KAP Bildirimleri
+    kap_data = fetch_kap_notifications()
+    for item in kap_data[:40]:
         basic = item.get("basic", {})
-        disc_id = str(basic.get("disclosureIndex", ""))
-        if not disc_id or disc_id in seen_ids:
+        disclosure_id = f"KAP_{basic.get('disclosureIndex', '')}"
+        if not basic.get("disclosureIndex") or disclosure_id in seen_ids:
             continue
 
-        stock_code = basic.get("stockCodes", "").strip()
-        title = basic.get("title", "").strip()
-        summary = basic.get("summary", "").strip()
-        publish_date = basic.get("publishDate", "")
+        stock_codes = basic.get("stockCodes", "")
+        title = basic.get("title", "")
+        summary = basic.get("summary", "")
+        combined = f"{stock_codes} {title} {summary}"
 
-        # Sadece hisse kodu olan bildirimleri işle
-        if not stock_code:
-            seen_ids.add(disc_id)
+        if is_important(combined):
+            analysis = analyze_with_gemini("KAP", f"{stock_codes} - {title}", summary)
+            link = f"https://www.kap.org.tr/tr/Bildirim/{basic.get('disclosureIndex')}"
+            msg = (
+                f"<b>[KAP] {stock_codes} - {title}</b>\n\n"
+                f"{analysis}\n\n"
+                f"<a href='{link}'>KAP Bildirimini Aç</a>"
+            )
+            if send_telegram_message(msg):
+                seen_ids.add(disclosure_id)
+                sent_count += 1
+                time.sleep(1.5)
+        else:
+            seen_ids.add(disclosure_id)
+
+    # 2. Google News RSS (Ekonomi / Borsa Haberleri)
+    news_items = fetch_google_news_rss()
+    for news in news_items:
+        news_id = news["id"]
+        if news_id in seen_ids:
             continue
 
-        # İsteğe bağlı filtre: önemli anahtar kelimelerden biri geçiyorsa analiz et
-        is_important = any(k.lower() in (title + " " + summary).lower() for k in keywords)
-        if not is_important:
-            seen_ids.add(disc_id)
-            continue
-
-        analysis = analyze_with_gemini(stock_code, title, summary)
-        kap_link = f"https://www.kap.org.tr/tr/Bildirim/{disc_id}"
-
-        msg = (
-            f"📢 <b>KAP Bildirimi: #{stock_code}</b>\n"
-            f"📌 <b>Konu:</b> {title}\n"
-            f"🕒 <b>Tarih:</b> {publish_date}\n\n"
-            f"🤖 <b>AI Analizi:</b>\n{analysis}\n\n"
-            f"🔗 <a href='{kap_link}'>KAP Detayına Git</a>"
-        )
-        send_telegram(msg)
-        seen_ids.add(disc_id)
-        new_count += 1
+        if is_important(news["title"]):
+            analysis = analyze_with_gemini("HABER", news["title"], news["pub_date"])
+            msg = (
+                f"<b>[HABER] {news['title']}</b>\n\n"
+                f"{analysis}\n\n"
+                f"<a href='{news['link']}'>Haberi Oku</a>"
+            )
+            if send_telegram_message(msg):
+                seen_ids.add(news_id)
+                sent_count += 1
+                time.sleep(1.5)
+        else:
+            seen_ids.add(news_id)
 
     save_seen_ids(seen_ids)
-    print(f"Tamamlandı. {new_count} yeni önemli bildirim gönderildi.")
+    print(f"Tamamlandı. {sent_count} yeni önemli bildirim/haber gönderildi.")
+
 
 if __name__ == "__main__":
     main()
