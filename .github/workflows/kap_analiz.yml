@@ -27,7 +27,7 @@ jobs:
 
       - name: KAP botunu çalıştır
         env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           KAP_CHAT_ID: ${{ secrets.KAP_CHAT_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python kap_temel_analiz.py
