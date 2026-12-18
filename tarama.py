@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 import requests
 import mplfinance as mpf
+from scipy.signal import argrelextrema
 import borsapy as bp
 
 TOKEN = os.getenv("TELEGRAM_TOKEN", "").strip()
@@ -28,8 +29,10 @@ FALLBACK_SEMBOL_ETIKET = {
     "BIMAS": "YILDIZ/XU30", "SAHOL": "YILDIZ/XU30", "YKBNK": "YILDIZ/XU30",
 }
 
+
 def tr_simdi():
     return datetime.now(timezone(timedelta(hours=3)))
+
 
 def json_yukle(yol, varsayilan):
     if not os.path.exists(yol):
@@ -41,9 +44,11 @@ def json_yukle(yol, varsayilan):
     except Exception:
         return varsayilan
 
+
 def json_kaydet(yol, veri):
     with open(yol, "w", encoding="utf-8") as f:
         json.dump(veri, f, ensure_ascii=False, indent=2)
+
 
 def ozet_yukle():
     bugun = tr_simdi().strftime("%Y-%m-%d")
@@ -53,10 +58,10 @@ def ozet_yukle():
         return varsayilan
     return ozet
 
+
 def sembol_listesi_al():
     etiket_map = dict(FALLBACK_SEMBOL_ETIKET)
     try:
-        # Mevcut borsapy sürümünde pazar/endeks metodu varsa burada genişletilebilir
         if hasattr(bp, "index_components"):
             for endeks, ad in [("XU030", "BIST30"), ("XU100", "BIST100")]:
                 try:
@@ -69,19 +74,21 @@ def sembol_listesi_al():
         pass
     return list(etiket_map.keys()), etiket_map
 
+
 def periyot_gercek_mi(df, periyot):
     if periyot not in ("60m", "240m") or len(df) < 10:
         return True
     try:
         idx = pd.to_datetime(df.index)
         fark_sn = np.median(np.diff(idx.view("i8")) / 1e9)
-        if periyot == "60m" and fark_sn > 14400:   # 4 saatten büyükse sahte/eksik gün içi
+        if periyot == "60m" and fark_sn > 14400:
             return False
-        if periyot == "240m" and fark_sn > 43200:  # 12 saatten büyükse sahte/eksik
+        if periyot == "240m" and fark_sn > 43200:
             return False
     except Exception:
         return True
     return True
+
 
 def veri_cek(sembol, periyot):
     gecmis = PERIYOT_GECMIS.get(periyot, "3mo")
@@ -94,12 +101,13 @@ def veri_cek(sembol, periyot):
             return None
         df = df.tail(BAR_SAYISI).copy()
         if not periyot_gercek_mi(df, periyot):
-            print(f"[SKIP-FAKE-TF] {sembol} {periyot} günlük/uyumsuz veri döndürdü")
+            print(f"[SKIP-FAKE-TF] {sembol} {periyot} günlük/uyumsuz veri döndürdü", flush=True)
             return None
         return df
     except Exception as e:
-        print(f"[VERI-HATA] {sembol} {periyot}: {e}")
+        print(f"[VERI-HATA] {sembol} {periyot}: {e}", flush=True)
         return None
+
 
 def yon_ve_rr_gecerli_mi(fiyat, hedef, stop):
     if fiyat <= 0 or hedef <= 0 or stop <= 0:
@@ -117,6 +125,7 @@ def yon_ve_rr_gecerli_mi(fiyat, hedef, stop):
     rr = round(odul / risk, 2)
     return rr >= MIN_RR_ORANI, yon, rr
 
+
 def rsi_hesapla(close, periyot=14):
     delta = close.diff()
     kazanc = delta.clip(lower=0).rolling(periyot).mean()
@@ -126,6 +135,7 @@ def rsi_hesapla(close, periyot=14):
     val = rsi.iloc[-1]
     return round(float(val), 1) if pd.notna(val) else 0.0
 
+
 def hacim_orani_hesapla(df):
     if "Volume" not in df.columns or len(df) < 21:
         return 0.0
@@ -133,6 +143,7 @@ def hacim_orani_hesapla(df):
     if not ort or ort <= 0:
         return 0.0
     return round(float(df["Volume"].iloc[-1] / ort), 2)
+
 
 def telegram_mesaj_gonder(metin, reply_to_message_id=None):
     url = f"https://api.telegram.org/bot{TOKEN}/sendMessage"
@@ -146,9 +157,10 @@ def telegram_mesaj_gonder(metin, reply_to_message_id=None):
             continue
         if r.ok:
             return r.json().get("result", {}).get("message_id")
-        print(f"[TG-ERR] {r.status_code}: {r.text[:200]}")
+        print(f"[TG-ERR] {r.status_code}: {r.text[:200]}", flush=True)
         break
     return None
+
 
 def telegram_foto_gonder(dosya_yolu, caption):
     url = f"https://api.telegram.org/bot{TOKEN}/sendPhoto"
@@ -165,9 +177,10 @@ def telegram_foto_gonder(dosya_yolu, caption):
             continue
         if r.ok:
             return r.json().get("result", {}).get("message_id")
-        print(f"[TG-PHOTO-ERR] {r.status_code}: {r.text[:200]}")
+        print(f"[TG-PHOTO-ERR] {r.status_code}: {r.text[:200]}", flush=True)
         break
     return None
+
 
 def grafik_ciz(sembol, etiket, df, formasyon, boyun, hedef, stop, cizgiler):
     dosya = f"{sembol}_{etiket}.png".replace(" ", "_")
@@ -177,15 +190,19 @@ def grafik_ciz(sembol, etiket, df, formasyon, boyun, hedef, stop, cizgiler):
         style="charles",
         title=f"{sembol} ({etiket}) - {formasyon}",
         volume="Volume" in plot_df.columns,
-        hlines=dict(hlines=[boyun, hedef, stop], colors=["#f39c12", "#2ecc71", "#e74c3c"], linestyle="--", linewidths=1.1),
+        hlines=dict(
+            hlines=[boyun, hedef, stop],
+            colors=["#f39c12", "#2ecc71", "#e74c3c"],
+            linestyle="--",
+            linewidths=1.1,
+        ),
         savefig=dict(fname=dosya, dpi=120, bbox_inches="tight"),
     )
     if cizgiler:
-        kwargs["alines"] = dict(alines=cizgiler, colors="#2980b9", linewidths=1.5)
+        alines_veri = cizgiler if isinstance(cizgiler[0], (list, tuple)) and isinstance(cizgiler[0][0], (list, tuple)) else [cizgiler]
+        kwargs["alines"] = dict(alines=alines_veri, colors="#2980b9", linewidths=1.5)
     mpf.plot(plot_df, **kwargs)
     return dosya
-
-from scipy.signal import argrelextrema
 
 
 def _formasyon_paketle(ad, fiyat, boyun, hedef, stop, idx_sol, idx_sag, val_sol, val_sag):
@@ -247,15 +264,13 @@ def formasyon_bul(df):
         tv1, tv2 = float(yuksek[t1]), float(yuksek[t2])
         dv1, dv2 = float(dusuk[d1]), float(dusuk[d2])
 
-        # Yükselen üçgen: yatay direnç + yükselen dipler
         if (t2 - t1) >= 8 and abs(tv1 - tv2) / max(tv1, 1e-9) <= 0.025 and dv2 > dv1 * 1.02:
-            direnç = (tv1 + tv2) / 2.0
-            yukseklik = max(direnç - dv1, fiyat * 0.03)
+            direnc = (tv1 + tv2) / 2.0
+            yukseklik = max(direnc - dv1, fiyat * 0.03)
             stop = dv2 * 0.98
-            ad = "YÜKSELEN ÜÇGEN" if fiyat >= direnç * 0.99 else "YÜKSELEN ÜÇGEN (Erken)"
-            return _formasyon_paketle(ad, fiyat, direnç, direnç + yukseklik, stop, d1, d2, dv1, dv2)
+            ad = "YÜKSELEN ÜÇGEN" if fiyat >= direnc * 0.99 else "YÜKSELEN ÜÇGEN (Erken)"
+            return _formasyon_paketle(ad, fiyat, direnc, direnc + yukseklik, stop, d1, d2, dv1, dv2)
 
-        # Alçalan üçgen: yatay destek + alçalan tepeler
         if (d2 - d1) >= 8 and abs(dv1 - dv2) / max(dv1, 1e-9) <= 0.025 and tv2 < tv1 * 0.98:
             destek = (dv1 + dv2) / 2.0
             yukseklik = max(tv1 - destek, fiyat * 0.03)
@@ -270,7 +285,6 @@ def formasyon_bul(df):
         tv1, tv2 = float(yuksek[t1]), float(yuksek[t2])
         dv1, dv2 = float(dusuk[d1]), float(dusuk[d2])
 
-        # Alçalan takoz: her iki trend de aşağı ama yakınsıyor (pozitif kırılım adayı)
         if tv2 < tv1 * 0.97 and dv2 < dv1 * 0.97 and (tv1 - dv1) > (tv2 - dv2) * 1.15:
             boyun = tv2
             yukseklik = max(tv1 - dv2, fiyat * 0.04)
@@ -278,7 +292,6 @@ def formasyon_bul(df):
             ad = "ALÇALAN TAKOZ" if fiyat >= boyun * 0.99 else "ALÇALAN TAKOZ (Erken)"
             return _formasyon_paketle(ad, fiyat, boyun, boyun + yukseklik, stop, t1, t2, tv1, tv2)
 
-        # Yükselen takoz: her iki trend de yukarı ama yakınsıyor (negatif kırılım adayı)
         if tv2 > tv1 * 1.03 and dv2 > dv1 * 1.03 and (tv2 - dv2) < (tv1 - dv1) * 0.88:
             boyun = dv2
             yukseklik = max(tv2 - dv1, fiyat * 0.04)
@@ -286,7 +299,7 @@ def formasyon_bul(df):
             ad = "YÜKSELEN TAKOZ" if fiyat <= boyun * 1.01 else "YÜKSELEN TAKOZ (Erken)"
             return _formasyon_paketle(ad, fiyat, boyun, boyun - yukseklik, stop, d1, d2, dv1, dv2)
 
-    # 5. BOĞA BAYRAĞI (Kısa konsolidasyon / flama)
+    # 5. BOĞA BAYRAĞI
     if n >= 35:
         direk_dip = float(np.min(dusuk[-35:-12]))
         direk_tepe = float(np.max(yuksek[-35:-12]))
@@ -300,6 +313,7 @@ def formasyon_bul(df):
             return _formasyon_paketle("BOĞA BAYRAĞI", fiyat, bayrak_tepe, hedef, stop, n - 25, n - 1, direk_dip, fiyat)
 
     return None
+
 
 def aktif_formasyonlari_kontrol_et(aktif, ozet):
     kapanacak = []
@@ -338,7 +352,10 @@ def aktif_formasyonlari_kontrol_et(aktif, ozet):
                 f"• Giriş: `{giris:.2f}` → Hedef: `{hedef:.2f}` (*+%{kar_yuzde:.2f}*)",
                 reply_to_message_id=mesaj_id,
             )
-            ozet["basarili"].append({"sembol": sembol, "etiket": etiket, "formasyon": formasyon, "giris": giris, "cikis": hedef, "yuzde": round(kar_yuzde, 2)})
+            ozet["basarili"].append({
+                "sembol": sembol, "etiket": etiket, "formasyon": formasyon,
+                "giris": giris, "cikis": hedef, "yuzde": round(kar_yuzde, 2),
+            })
             kapanacak.append(anahtar)
         elif stop_vuruldu:
             telegram_mesaj_gonder(
@@ -346,12 +363,16 @@ def aktif_formasyonlari_kontrol_et(aktif, ozet):
                 f"• Giriş: `{giris:.2f}` → Stop: `{stop:.2f}` (*%{zarar_yuzde:.2f}*)",
                 reply_to_message_id=mesaj_id,
             )
-            ozet["stop"].append({"sembol": sembol, "etiket": etiket, "formasyon": formasyon, "giris": giris, "cikis": stop, "yuzde": round(zarar_yuzde, 2)})
+            ozet["stop"].append({
+                "sembol": sembol, "etiket": etiket, "formasyon": formasyon,
+                "giris": giris, "cikis": stop, "yuzde": round(zarar_yuzde, 2),
+            })
             kapanacak.append(anahtar)
         time.sleep(0.2)
 
     for k in kapanacak:
         aktif.pop(k, None)
+
 
 def gun_sonu_raporu_gonder(ozet, aktif_sayisi):
     simdi = tr_simdi()
@@ -364,15 +385,24 @@ def gun_sonu_raporu_gonder(ozet, aktif_sayisi):
     if ozet["basarili"]:
         satirlar.append(f"✅ *Hedefe Ulaşanlar ({len(ozet['basarili'])})*")
         for x in ozet["basarili"]:
-            satirlar.append(f"• *{x['sembol']}* ({x['etiket']}) {x['formasyon']}: `{x['giris']:.2f}`→`{x['cikis']:.2f}` (*+%{x['yuzde']:.2f}*)")
+            satirlar.append(
+                f"• *{x['sembol']}* ({x['etiket']}) {x['formasyon']}: "
+                f"`{x['giris']:.2f}`→`{x['cikis']:.2f}` (*+%{x['yuzde']:.2f}*)"
+            )
     if ozet["stop"]:
         satirlar.append(f"\n🛑 *Stop Olanlar ({len(ozet['stop'])})*")
         for x in ozet["stop"]:
-            satirlar.append(f"• *{x['sembol']}* ({x['etiket']}) {x['formasyon']}: `{x['giris']:.2f}`→`{x['cikis']:.2f}` (*%{x['yuzde']:.2f}*)")
+            satirlar.append(
+                f"• *{x['sembol']}* ({x['etiket']}) {x['formasyon']}: "
+                f"`{x['giris']:.2f}`→`{x['cikis']:.2f}` (*%{x['yuzde']:.2f}*)"
+            )
     if ozet["yeni"]:
         satirlar.append(f"\n🆕 *Yeni Sinyaller ({len(ozet['yeni'])})*")
         for x in ozet["yeni"]:
-            satirlar.append(f"• *{x['sembol']}* ({x['etiket']}) {x['formasyon']} | `{x['fiyat']:.2f}` | R/R `1:{x['rr']}`")
+            satirlar.append(
+                f"• *{x['sembol']}* ({x['etiket']}) {x['formasyon']} | "
+                f"`{x['fiyat']:.2f}` | R/R `1:{x['rr']}`"
+            )
 
     kap = len(ozet["basarili"]) + len(ozet["stop"])
     satirlar.append(f"\n📈 *Açık Takip:* *{aktif_sayisi}*")
@@ -383,9 +413,11 @@ def gun_sonu_raporu_gonder(ozet, aktif_sayisi):
     if telegram_mesaj_gonder("\n".join(satirlar)[:4090]):
         ozet["rapor_gonderildi"] = True
 
+
 def tara():
+    print(f"=== Tarama Başladı: {tr_simdi().strftime('%Y-%m-%d %H:%M:%S')} ===", flush=True)
     if not TOKEN or not CHAT_ID:
-        print("HATA: TELEGRAM_TOKEN veya TELEGRAM_CHAT_ID eksik.")
+        print("HATA: TELEGRAM_TOKEN veya TELEGRAM_CHAT_ID eksik.", flush=True)
         return
 
     aktif = json_yukle(TAKIP_DOSYASI, {})
@@ -407,11 +439,12 @@ def tara():
             if not sonuc:
                 continue
 
-            formasyon, boyun, hedef, stop, cizgiler = sonuc
+            formasyon, boyun, hedef, stop, cizgiler, yon = sonuc
             fiyat = float(df["Close"].iloc[-1])
-            gecerli, yon, rr = yon_ve_rr_gecerli_mi(fiyat, hedef, stop)
+            gecerli, hesap_yon, rr = yon_ve_rr_gecerli_mi(fiyat, hedef, stop)
             if not gecerli:
                 continue
+            yon = hesap_yon or yon
 
             anahtar = f"{sembol}_{periyot}_{formasyon}"
             if anahtar in aktif:
@@ -444,7 +477,10 @@ def tara():
                         "yon": yon, "mesaj_id": msg_id, "tarih": tr_simdi().isoformat(),
                         "giris": fiyat, "hedef": float(hedef), "stop": float(stop),
                     }
-                    ozet["yeni"].append({"sembol": sembol, "etiket": etiket, "formasyon": formasyon, "fiyat": fiyat, "rr": rr})
+                    ozet["yeni"].append({
+                        "sembol": sembol, "etiket": etiket, "formasyon": formasyon,
+                        "fiyat": fiyat, "rr": rr,
+                    })
                     yeni_sayisi += 1
             finally:
                 if dosya and os.path.exists(dosya):
@@ -454,7 +490,8 @@ def tara():
     gun_sonu_raporu_gonder(ozet, len(aktif))
     json_kaydet(TAKIP_DOSYASI, aktif)
     json_kaydet(OZET_DOSYASI, ozet)
-    print(f"=== Bitti | Veri: {veri_sayisi} | Yeni: {yeni_sayisi} | Aktif: {len(aktif)} ===")
+    print(f"=== Bitti | Veri: {veri_sayisi} | Yeni: {yeni_sayisi} | Aktif: {len(aktif)} ===", flush=True)
+
 
 if __name__ == "__main__":
     tara()
