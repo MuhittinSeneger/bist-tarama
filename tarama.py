@@ -185,8 +185,120 @@ def grafik_ciz(sembol, etiket, df, formasyon, boyun, hedef, stop, cizgiler):
     mpf.plot(plot_df, **kwargs)
     return dosya
 
+from scipy.signal import argrelextrema
+
+
+def _formasyon_paketle(ad, fiyat, boyun, hedef, stop, idx_sol, idx_sag, val_sol, val_sag):
+    yon = "YUKARI" if hedef > fiyat else "ASAGI"
+    cizgiler = [(int(idx_sol), float(val_sol)), (int(idx_sag), float(val_sag))]
+    return ad, float(boyun), float(hedef), float(stop), cizgiler, yon
+
+
 def formasyon_bul(df):
-    # Bir sonraki adımda mevcut erken uyarı + formasyon kurallarını buraya bağlayacağız.
+    if df is None or len(df) < 55:
+        return None
+
+    kapanis = df["Close"].astype(float).to_numpy()
+    yuksek = df["High"].astype(float).to_numpy()
+    dusuk = df["Low"].astype(float).to_numpy()
+    n = len(kapanis)
+    fiyat = float(kapanis[-1])
+
+    if fiyat <= 0:
+        return None
+
+    order = 5
+    dip_idx = argrelextrema(dusuk, np.less_equal, order=order)[0]
+    tepe_idx = argrelextrema(yuksek, np.greater_equal, order=order)[0]
+
+    # 1. ÇİFT DİP (Onaylı & Erken Uyarı)
+    if len(dip_idx) >= 2:
+        i1, i2 = int(dip_idx[-2]), int(dip_idx[-1])
+        d1, d2 = float(dusuk[i1]), float(dusuk[i2])
+        if (i2 - i1) >= 8 and abs(d1 - d2) / max(d1, 1e-9) <= 0.03:
+            ara_tepe = float(np.max(yuksek[i1:i2 + 1])) if i2 > i1 else fiyat * 1.02
+            dip_ort = (d1 + d2) / 2.0
+            yukseklik = max(ara_tepe - dip_ort, fiyat * 0.03)
+            stop = dip_ort * 0.975
+            if fiyat >= ara_tepe * 0.985:
+                hedef = ara_tepe + yukseklik
+                return _formasyon_paketle("ÇİFT DİP", fiyat, ara_tepe, hedef, stop, i1, i2, d1, d2)
+            if fiyat > dip_ort * 1.01:
+                hedef = ara_tepe + yukseklik * 0.85
+                return _formasyon_paketle("ÇİFT DİP (Erken)", fiyat, ara_tepe, hedef, stop, i1, i2, d1, d2)
+
+    # 2. TOBO (Ters Omuz Baş Omuz)
+    if len(dip_idx) >= 3:
+        i1, i2, i3 = int(dip_idx[-3]), int(dip_idx[-2]), int(dip_idx[-1])
+        sol_o, bas, sag_o = float(dusuk[i1]), float(dusuk[i2]), float(dusuk[i3])
+        if (i3 - i1) >= 14 and bas < sol_o * 0.96 and bas < sag_o * 0.96:
+            if abs(sol_o - sag_o) / max(sol_o, 1e-9) <= 0.045:
+                boyun = float(np.max(yuksek[i1:i3 + 1]))
+                yukseklik = max(boyun - bas, fiyat * 0.04)
+                stop = min(sag_o, bas) * 0.98
+                ad = "TOBO" if fiyat >= boyun * 0.985 else "TOBO (Erken)"
+                hedef = boyun + yukseklik
+                return _formasyon_paketle(ad, fiyat, boyun, hedef, stop, i1, i3, sol_o, sag_o)
+
+    # 3. YÜKSELEN / ALÇALAN ÜÇGEN
+    if len(tepe_idx) >= 2 and len(dip_idx) >= 2:
+        t1, t2 = int(tepe_idx[-2]), int(tepe_idx[-1])
+        d1, d2 = int(dip_idx[-2]), int(dip_idx[-1])
+        tv1, tv2 = float(yuksek[t1]), float(yuksek[t2])
+        dv1, dv2 = float(dusuk[d1]), float(dusuk[d2])
+
+        # Yükselen üçgen: yatay direnç + yükselen dipler
+        if (t2 - t1) >= 8 and abs(tv1 - tv2) / max(tv1, 1e-9) <= 0.025 and dv2 > dv1 * 1.02:
+            direnç = (tv1 + tv2) / 2.0
+            yukseklik = max(direnç - dv1, fiyat * 0.03)
+            stop = dv2 * 0.98
+            ad = "YÜKSELEN ÜÇGEN" if fiyat >= direnç * 0.99 else "YÜKSELEN ÜÇGEN (Erken)"
+            return _formasyon_paketle(ad, fiyat, direnç, direnç + yukseklik, stop, d1, d2, dv1, dv2)
+
+        # Alçalan üçgen: yatay destek + alçalan tepeler
+        if (d2 - d1) >= 8 and abs(dv1 - dv2) / max(dv1, 1e-9) <= 0.025 and tv2 < tv1 * 0.98:
+            destek = (dv1 + dv2) / 2.0
+            yukseklik = max(tv1 - destek, fiyat * 0.03)
+            stop = tv2 * 1.02
+            ad = "ALÇALAN ÜÇGEN" if fiyat <= destek * 1.01 else "ALÇALAN ÜÇGEN (Erken)"
+            return _formasyon_paketle(ad, fiyat, destek, destek - yukseklik, stop, t1, t2, tv1, tv2)
+
+    # 4. ALÇALAN / YÜKSELEN TAKOZ (Kama)
+    if len(tepe_idx) >= 2 and len(dip_idx) >= 2:
+        t1, t2 = int(tepe_idx[-2]), int(tepe_idx[-1])
+        d1, d2 = int(dip_idx[-2]), int(dip_idx[-1])
+        tv1, tv2 = float(yuksek[t1]), float(yuksek[t2])
+        dv1, dv2 = float(dusuk[d1]), float(dusuk[d2])
+
+        # Alçalan takoz: her iki trend de aşağı ama yakınsıyor (pozitif kırılım adayı)
+        if tv2 < tv1 * 0.97 and dv2 < dv1 * 0.97 and (tv1 - dv1) > (tv2 - dv2) * 1.15:
+            boyun = tv2
+            yukseklik = max(tv1 - dv2, fiyat * 0.04)
+            stop = dv2 * 0.975
+            ad = "ALÇALAN TAKOZ" if fiyat >= boyun * 0.99 else "ALÇALAN TAKOZ (Erken)"
+            return _formasyon_paketle(ad, fiyat, boyun, boyun + yukseklik, stop, t1, t2, tv1, tv2)
+
+        # Yükselen takoz: her iki trend de yukarı ama yakınsıyor (negatif kırılım adayı)
+        if tv2 > tv1 * 1.03 and dv2 > dv1 * 1.03 and (tv2 - dv2) < (tv1 - dv1) * 0.88:
+            boyun = dv2
+            yukseklik = max(tv2 - dv1, fiyat * 0.04)
+            stop = tv2 * 1.025
+            ad = "YÜKSELEN TAKOZ" if fiyat <= boyun * 1.01 else "YÜKSELEN TAKOZ (Erken)"
+            return _formasyon_paketle(ad, fiyat, boyun, boyun - yukseklik, stop, d1, d2, dv1, dv2)
+
+    # 5. BOĞA BAYRAĞI (Kısa konsolidasyon / flama)
+    if n >= 35:
+        direk_dip = float(np.min(dusuk[-35:-12]))
+        direk_tepe = float(np.max(yuksek[-35:-12]))
+        bayrak_dip = float(np.min(dusuk[-12:]))
+        bayrak_tepe = float(np.max(yuksek[-12:]))
+        direk_artis = (direk_tepe - direk_dip) / max(direk_dip, 1e-9)
+        geri_cekilme = (direk_tepe - bayrak_dip) / max(direk_tepe - direk_dip, 1e-9)
+        if direk_artis >= 0.12 and 0.15 <= geri_cekilme <= 0.55 and fiyat >= bayrak_tepe * 0.985:
+            hedef = bayrak_tepe + (direk_tepe - direk_dip)
+            stop = bayrak_dip * 0.98
+            return _formasyon_paketle("BOĞA BAYRAĞI", fiyat, bayrak_tepe, hedef, stop, n - 25, n - 1, direk_dip, fiyat)
+
     return None
 
 def aktif_formasyonlari_kontrol_et(aktif, ozet):
