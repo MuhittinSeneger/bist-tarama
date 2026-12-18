@@ -30,7 +30,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           KAP_CHAT_ID: ${{ secrets.KAP_CHAT_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python kap_temel_analiz.py
+        run: python -u kap_temel_analiz.py
 
       - name: Görünmüş bildirimleri kaydet
         run: |
@@ -38,15 +38,9 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           if [ -f son_kap_id.json ]; then
             git add son_kap_id.json
-            git diff --staged --quiet || (git commit -m "son_kap_id.json güncelle" && git pull --rebase && git push)
-          fi
-      - name: Değişiklikleri kaydet (son_kap_id.json)
-        run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add son_kap_id.json
-          if ! git diff --cached --quiet; then
-            git commit -m "Update son_kap_id.json"
-            git pull --rebase --autostash origin HEAD
-            git push
+            if ! git diff --staged --quiet; then
+              git commit -m "son_kap_id.json güncelle"
+              git pull --rebase --autostash origin HEAD
+              git push
+            fi
           fi
