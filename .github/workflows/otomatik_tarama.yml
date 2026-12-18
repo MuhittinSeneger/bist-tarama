@@ -26,18 +26,16 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           python -c "import borsapy as bp; print('borsapy:', getattr(bp, '__version__', 'unknown'))"
-          
+
       - name: Tarama çalıştır
         env:
-         TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
-         TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-         pwd
-         ls -la
-         wc -l tarama.py
-         tail -n 25 tarama.py
-         python -u tarama.py
-         ls -la *.json || true
+          pwd
+          ls -la
+          python -u tarama.py
+          ls -la *.json || true
 
       - name: JSON durum dosyalarını kaydet
         run: |
