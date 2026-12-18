@@ -1,4 +1,4 @@
-borsapy>=0.7.0
+borsapy
 mplfinance
 pandas
 numpy
