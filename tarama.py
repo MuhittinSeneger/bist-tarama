@@ -199,8 +199,28 @@ def grafik_ciz(sembol, etiket, df, formasyon, boyun, hedef, stop, cizgiler):
         savefig=dict(fname=dosya, dpi=120, bbox_inches="tight"),
     )
     if cizgiler:
-        alines_veri = cizgiler if isinstance(cizgiler[0], (list, tuple)) and isinstance(cizgiler[0][0], (list, tuple)) else [cizgiler]
-        kwargs["alines"] = dict(alines=alines_veri, colors="#2980b9", linewidths=1.5)
+        raw_lines = (
+            cizgiler
+            if isinstance(cizgiler[0], (list, tuple)) and isinstance(cizgiler[0][0], (list, tuple))
+            else [cizgiler]
+        )
+        tarih_lines = []
+        df_len = len(df)
+        for segment in raw_lines:
+            if len(segment) != 2:
+                continue
+            (i1, v1), (i2, v2) = segment
+            i1 = max(0, min(df_len - 1, int(i1)))
+            i2 = max(0, min(df_len - 1, int(i2)))
+            t1, t2 = df.index[i1], df.index[i2]
+            # Çizgi pencere dışına taşarsa plot_df sınırına çek
+            if t1 < plot_df.index[0]:
+                t1 = plot_df.index[0]
+            if t2 < plot_df.index[0]:
+                t2 = plot_df.index[0]
+            tarih_lines.append([(t1, float(v1)), (t2, float(v2))])
+        if tarih_lines:
+            kwargs["alines"] = dict(alines=tarih_lines, colors="#2980b9", linewidths=1.5)
     mpf.plot(plot_df, **kwargs)
     return dosya
 
