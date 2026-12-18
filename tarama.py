@@ -166,4 +166,4 @@ def formasyon_bul(df):
     n = len(df)
     son_fiyat = float(fiyatlar[-1])
 
-    tepe_idx = argrelextrema(yuksekler, np.greater, order=5
+    tepe_idx = argrelextrema(yuksekler, np.greater, order=5)[0]
