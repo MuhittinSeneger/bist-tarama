@@ -3,3 +3,5 @@ mplfinance
 pandas
 numpy
 requests
+scipy
+six
