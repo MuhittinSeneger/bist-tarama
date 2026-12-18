@@ -1,4 +1,4 @@
-borsapy==0.10.2
+borsapy==0.6.0
 pandas
 numpy
 scipy
