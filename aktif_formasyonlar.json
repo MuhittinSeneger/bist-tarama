@@ -1,1 +1,200 @@
-{}
+{
+  "THYAO_60m_BOĞA BAYRAĞI": {
+    "sembol": "THYAO",
+    "periyot": "60m",
+    "formasyon": "BOĞA BAYRAĞI",
+    "yon": "YUKARI",
+    "mesaj_id": 516,
+    "tarih": "2026-12-18T20:49:06.545113+03:00",
+    "giris": 337.75,
+    "hedef": 430.55,
+    "stop": 300.615
+  },
+  "THYAO_240m_BOĞA BAYRAĞI": {
+    "sembol": "THYAO",
+    "periyot": "240m",
+    "formasyon": "BOĞA BAYRAĞI",
+    "yon": "YUKARI",
+    "mesaj_id": 517,
+    "tarih": "2026-12-18T20:49:07.994380+03:00",
+    "giris": 337.75,
+    "hedef": 430.55,
+    "stop": 300.615
+  },
+  "THYAO_1d_BOĞA BAYRAĞI": {
+    "sembol": "THYAO",
+    "periyot": "1d",
+    "formasyon": "BOĞA BAYRAĞI",
+    "yon": "YUKARI",
+    "mesaj_id": 518,
+    "tarih": "2026-12-18T20:49:09.631174+03:00",
+    "giris": 337.75,
+    "hedef": 430.55,
+    "stop": 300.615
+  },
+  "KCHOL_60m_ALÇALAN ÜÇGEN": {
+    "sembol": "KCHOL",
+    "periyot": "60m",
+    "formasyon": "ALÇALAN ÜÇGEN",
+    "yon": "ASAGI",
+    "mesaj_id": 519,
+    "tarih": "2026-12-18T20:49:12.159236+03:00",
+    "giris": 181.1,
+    "hedef": 145.2,
+    "stop": 198.492
+  },
+  "KCHOL_240m_ALÇALAN ÜÇGEN": {
+    "sembol": "KCHOL",
+    "periyot": "240m",
+    "formasyon": "ALÇALAN ÜÇGEN",
+    "yon": "ASAGI",
+    "mesaj_id": 520,
+    "tarih": "2026-12-18T20:49:14.563917+03:00",
+    "giris": 181.1,
+    "hedef": 145.2,
+    "stop": 198.492
+  },
+  "KCHOL_1d_ALÇALAN ÜÇGEN": {
+    "sembol": "KCHOL",
+    "periyot": "1d",
+    "formasyon": "ALÇALAN ÜÇGEN",
+    "yon": "ASAGI",
+    "mesaj_id": 521,
+    "tarih": "2026-12-18T20:49:16.156732+03:00",
+    "giris": 181.1,
+    "hedef": 145.2,
+    "stop": 198.492
+  },
+  "AKBNK_60m_ALÇALAN TAKOZ (Erken)": {
+    "sembol": "AKBNK",
+    "periyot": "60m",
+    "formasyon": "ALÇALAN TAKOZ (Erken)",
+    "yon": "YUKARI",
+    "mesaj_id": 522,
+    "tarih": "2026-12-18T20:49:18.619307+03:00",
+    "giris": 57.05,
+    "hedef": 74.94999999999999,
+    "stop": 53.625
+  },
+  "AKBNK_240m_ALÇALAN TAKOZ (Erken)": {
+    "sembol": "AKBNK",
+    "periyot": "240m",
+    "formasyon": "ALÇALAN TAKOZ (Erken)",
+    "yon": "YUKARI",
+    "mesaj_id": 523,
+    "tarih": "2026-12-18T20:49:21.298782+03:00",
+    "giris": 57.05,
+    "hedef": 74.94999999999999,
+    "stop": 53.625
+  },
+  "AKBNK_1d_ALÇALAN TAKOZ (Erken)": {
+    "sembol": "AKBNK",
+    "periyot": "1d",
+    "formasyon": "ALÇALAN TAKOZ (Erken)",
+    "yon": "YUKARI",
+    "mesaj_id": 524,
+    "tarih": "2026-12-18T20:49:22.690727+03:00",
+    "giris": 57.05,
+    "hedef": 74.94999999999999,
+    "stop": 53.625
+  },
+  "ISCTR_60m_ALÇALAN ÜÇGEN": {
+    "sembol": "ISCTR",
+    "periyot": "60m",
+    "formasyon": "ALÇALAN ÜÇGEN",
+    "yon": "ASAGI",
+    "mesaj_id": 525,
+    "tarih": "2026-12-18T20:49:25.286382+03:00",
+    "giris": 11.09,
+    "hedef": 8.23,
+    "stop": 12.393
+  },
+  "ISCTR_240m_ALÇALAN ÜÇGEN": {
+    "sembol": "ISCTR",
+    "periyot": "240m",
+    "formasyon": "ALÇALAN ÜÇGEN",
+    "yon": "ASAGI",
+    "mesaj_id": 526,
+    "tarih": "2026-12-18T20:49:27.800313+03:00",
+    "giris": 11.09,
+    "hedef": 8.23,
+    "stop": 12.393
+  },
+  "ISCTR_1d_ALÇALAN ÜÇGEN": {
+    "sembol": "ISCTR",
+    "periyot": "1d",
+    "formasyon": "ALÇALAN ÜÇGEN",
+    "yon": "ASAGI",
+    "mesaj_id": 527,
+    "tarih": "2026-12-18T20:49:29.492842+03:00",
+    "giris": 11.09,
+    "hedef": 8.23,
+    "stop": 12.393
+  },
+  "EREGL_60m_ÇİFT DİP (Erken)": {
+    "sembol": "EREGL",
+    "periyot": "60m",
+    "formasyon": "ÇİFT DİP (Erken)",
+    "yon": "YUKARI",
+    "mesaj_id": 528,
+    "tarih": "2026-12-18T20:49:30.954729+03:00",
+    "giris": 30.18,
+    "hedef": 37.60399999999999,
+    "stop": 28.294500000000003
+  },
+  "EREGL_240m_ÇİFT DİP (Erken)": {
+    "sembol": "EREGL",
+    "periyot": "240m",
+    "formasyon": "ÇİFT DİP (Erken)",
+    "yon": "YUKARI",
+    "mesaj_id": 529,
+    "tarih": "2026-12-18T20:49:32.456884+03:00",
+    "giris": 30.18,
+    "hedef": 37.60399999999999,
+    "stop": 28.294500000000003
+  },
+  "EREGL_1d_ÇİFT DİP (Erken)": {
+    "sembol": "EREGL",
+    "periyot": "1d",
+    "formasyon": "ÇİFT DİP (Erken)",
+    "yon": "YUKARI",
+    "mesaj_id": 530,
+    "tarih": "2026-12-18T20:49:33.881539+03:00",
+    "giris": 30.18,
+    "hedef": 37.60399999999999,
+    "stop": 28.294500000000003
+  },
+  "SISE_60m_ÇİFT DİP (Erken)": {
+    "sembol": "SISE",
+    "periyot": "60m",
+    "formasyon": "ÇİFT DİP (Erken)",
+    "yon": "YUKARI",
+    "mesaj_id": 531,
+    "tarih": "2026-12-18T20:49:39.200639+03:00",
+    "giris": 30.78,
+    "hedef": 35.014,
+    "stop": 29.016
+  },
+  "SISE_240m_ÇİFT DİP (Erken)": {
+    "sembol": "SISE",
+    "periyot": "240m",
+    "formasyon": "ÇİFT DİP (Erken)",
+    "yon": "YUKARI",
+    "mesaj_id": 532,
+    "tarih": "2026-12-18T20:49:40.522726+03:00",
+    "giris": 30.78,
+    "hedef": 35.014,
+    "stop": 29.016
+  },
+  "SISE_1d_ÇİFT DİP (Erken)": {
+    "sembol": "SISE",
+    "periyot": "1d",
+    "formasyon": "ÇİFT DİP (Erken)",
+    "yon": "YUKARI",
+    "mesaj_id": 533,
+    "tarih": "2026-12-18T20:49:42.023111+03:00",
+    "giris": 30.78,
+    "hedef": 35.014,
+    "stop": 29.016
+  }
+}
