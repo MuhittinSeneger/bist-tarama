@@ -1,7 +1,5 @@
-borsapy==0.6.0
+borsapy>=0.7.0
+mplfinance
 pandas
 numpy
-scipy
-mplfinance
 requests
-six
