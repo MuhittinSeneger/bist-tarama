@@ -76,11 +76,13 @@ def sembol_listesi_al():
 
 
 def periyot_gercek_mi(df, periyot):
-    if periyot not in ("60m", "240m") or len(df) < 10:
+    if periyot not in ("60m", "240m") or df is None or len(df) < 10:
         return True
     try:
-        idx = pd.to_datetime(df.index)
-        fark_sn = np.median(np.diff(idx.view("i8")) / 1e9)
+        idx = pd.DatetimeIndex(pd.to_datetime(df.index))
+        fark_sn = idx.to_series().diff().dropna().dt.total_seconds().median()
+        if pd.isna(fark_sn):
+            return True
         if periyot == "60m" and fark_sn > 14400:
             return False
         if periyot == "240m" and fark_sn > 43200:
@@ -99,9 +101,11 @@ def veri_cek(sembol, periyot):
             df = bp.Ticker(sembol).history(period=gecmis, interval=periyot)
         if df is None or df.empty:
             return None
+
+        raw_len = len(df)
         df = df.tail(BAR_SAYISI).copy()
         if not periyot_gercek_mi(df, periyot):
-            print(f"[SKIP-FAKE-TF] {sembol} {periyot} günlük/uyumsuz veri döndürdü", flush=True)
+            print(f"[SKIP-FAKE-TF] {sembol} {periyot} (rows={raw_len}) günlük/uyumsuz veri döndürdü", flush=True)
             return None
         return df
     except Exception as e:
