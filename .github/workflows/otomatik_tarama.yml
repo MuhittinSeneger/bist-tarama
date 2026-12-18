@@ -1,10 +1,50 @@
-- name: Tarama çalıştır
-  env:
-    TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
-    TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-  run: |
-    pwd
-    ls -la
-    python -c "import borsapy as bp; print('bp_ver:', getattr(bp, '__version__', '?'))"
-    python -u tarama.py
-    ls -la *.json || true
+name: BIST Formasyon Tarama
+
+on:
+  schedule:
+    - cron: '5 7-15 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  tarama:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Bağımlılıkları kur
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          python -c "import borsapy as bp; print('borsapy:', getattr(bp, '__version__', 'unknown'))"
+
+      - name: Tarama çalıştır
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          pwd
+          ls -la
+          python -u tarama.py
+          ls -la *.json || true
+
+      - name: JSON durum dosyalarını kaydet
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          for f in aktif_formasyonlar.json gunluk_ozet.json; do
+            [ -f "$f" ] && git add "$f"
+          done
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: formasyon ve gunluk ozet guncelle [skip ci]"
+            git push
+          fi
