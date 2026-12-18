@@ -258,7 +258,20 @@ def formasyon_bul(df):
                     return ("ALÇALAN TAKOZ (Erken)", boyun, hedef, stop, cizgiler)
 
     # 8. YÜKSELEN TAKOZ (ERKEN UYARI)
-    if t1 < t2 < t3 and d1 < d2 < d3 and tepe_idx[-1] >= n -10:    # 8. YÜKSELEN TAKOZ (ERKEN UYARI)
+    if t1 < t2 < t3 and d1 < d2 < d3 and tepe_idx[-1] >= n -10: # 8. YÜKSELEN TAKOZ (ERKEN UYARI)
+            tepe_egim = (t3 - t1) / (tepe_idx[-1] - tepe_idx[-3])
+        dip_egim = (d3 - d1) / (dip_idx[-1] - dip_idx[-3])
+        if dip_egim > tepe_egim and d1 < d3:
+            boyun = d3
+            hedef = d1
+            stop = t3 * 1.015
+            if boyun * 0.995 <= son_fiyat <= t3:
+                if hedef_stop_temiz(tepe_idx[-1], hedef, stop, yukari=False):
+                    cizgiler = [
+                        [(df.index[tepe_idx[-3]], t1), (df.index[tepe_idx[-1]], t3)],
+                        [(df.index[dip_idx[-3]], d1), (df.index[dip_idx[-1]], d3)]
+                    ]
+                    return ("YÜKSELEN TAKOZ (Erken)", boyun, hedef, stop, cizgiler)
     if t1 < t2 < t3 and d1 < d2 < d3 and tepe_idx[-1] >= n - 10:
         tepe_egim = (t3 - t1) / (tepe_idx[-1] - tepe_idx[-3])
         dip_egim = (d3 - d1) / (dip_idx[-1] - dip_idx[-3])
