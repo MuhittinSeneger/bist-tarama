@@ -17,7 +17,7 @@ OZET_DOSYASI = "gunluk_ozet.json"
 BAR_SAYISI = 160
 MIN_RR_ORANI = 1.5
 
-PERIYOTLAR = ["60m", "240m", "1d"]
+PERIYOTLAR = ["1d"]
 PERIYOT_GECMIS = {"60m": "3mo", "240m": "6mo", "1d": "1y"}
 PERIYOT_ETIKET = {"60m": "1 SAAT", "240m": "4 SAAT", "1d": "GÜNLÜK"}
 
