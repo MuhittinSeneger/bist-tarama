@@ -46,7 +46,18 @@ jobs:
           for f in aktif_formasyonlar.json gunluk_ozet.json; do
             [ -f "$f" ] && git add "$f"
           done
-          if ! git diff --staged --quiet; then
-            git commit -m "chore: formasyon durumunu guncelle [skip ci]"
-            git push
+          if git diff --staged --quiet; then
+            echo "Değişiklik yok."
+            exit 0
           fi
+          git commit -m "chore: formasyon durumunu guncelle [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main
+            if git push origin main; then
+              echo "Push başarılı."
+              exit 0
+            fi
+            echo "Push denemesi $i başarısız, bekleniyor..."
+            sleep 3
+          done
+          exit 1
