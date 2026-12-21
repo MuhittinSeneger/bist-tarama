@@ -872,11 +872,15 @@ def grafik_ciz(df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, 
         ax_card.text(0.07, bar_y - 0.04, f"Stop: {stop:.2f}", color="#ef4444", fontsize=8.0, fontweight="bold", ha="left")
         ax_card.text(0.93, bar_y - 0.04, f"Hedef: {hedef:.2f}", color="#22c55e", fontsize=8.0, fontweight="bold", ha="right")
 
+        hedef_pct = ((hedef - fiyat) / fiyat * 100.0) if fiyat > 0 else 0.0
+        stop_pct = ((stop - fiyat) / fiyat * 100.0) if fiyat > 0 else 0.0
+
         seviyeler = [
             ("Kırılım Eşiği:", f"{boyun:.2f} TL", "#f8fafc", 0.475),
-            ("Teorik Hedef:", f"{hedef:.2f} TL", "#22c55e", 0.420),
-            ("Stop Seviyesi:", f"{stop:.2f} TL", "#ef4444", 0.365),
+            ("Teorik Hedef:", f"{hedef:.2f} TL (%{hedef_pct:+.2f})", "#22c55e", 0.420),
+            ("Stop Seviyesi:", f"{stop:.2f} TL (%{stop_pct:+.2f})", "#ef4444", 0.365),
         ]
+
         for lbl, val, clr, yp in seviyeler:
             ax_card.text(0.06, yp, lbl, color="#94a3b8", fontsize=9.0, ha="left", va="center")
             ax_card.text(0.94, yp, val, color=clr, fontsize=9.5, fontweight="bold", ha="right", va="center")
@@ -1270,8 +1274,20 @@ def gun_sonu_raporu_gonder(aktifler, ozet):
 def _sinyal_isle(df, sembol, periyot, sonuc, kategori, aktifler, ozet):
     formasyon_ad, boyun, hedef, stop, cizgiler, yon = sonuc
     fiyat = float(df["Close"].iloc[-1])
+
+    # Periyoda göre maksimum zarar-kes (stop) tavanı uygula
+    max_stop_pct = 0.025 if periyot == "1h" else (0.045 if periyot == "1d" else 0.070)
+    if yon == "YUKARI":
+        min_izinli_stop = round(fiyat * (1.0 - max_stop_pct), 2)
+        if stop < min_izinli_stop:
+            stop = min_izinli_stop
+    elif yon == "ASAGI":
+        max_izinli_stop = round(fiyat * (1.0 + max_stop_pct), 2)
+        if stop > max_izinli_stop:
+            stop = max_izinli_stop
+
     _, _, rr = yon_ve_rr_gecerli_mi(fiyat, hedef, stop)
-    anahtar = f"{sembol}_{periyot}_{kategori}_{formasyon_ad}_{yon}"
+
 
     mevcut = aktifler.get(anahtar)
     if mevcut and mevcut.get("durum") == "AKTIF":
