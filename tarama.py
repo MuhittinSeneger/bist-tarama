@@ -789,6 +789,7 @@ def grafik_ciz(df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, 
             figsize=(14.2, 7.4),
             returnfig=True,
             **alines_kwargs,
+        )
 
         fig_mpf.patch.set_facecolor(bg_ana)
         fig_mpf.subplots_adjust(left=0.055, right=0.675, top=0.90, bottom=0.08, hspace=0.08)
