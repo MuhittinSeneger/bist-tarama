@@ -659,6 +659,85 @@
       "periyot": "GÜNLÜK",
       "formasyon": "OBO",
       "fiyat": 461.5
+    },
+    {
+      "sembol": "ADGYO",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "OBO",
+      "fiyat": 42.76
+    },
+    {
+      "sembol": "DENGE",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "TOBO",
+      "fiyat": 1.25
+    },
+    {
+      "sembol": "GARAN",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "OBO",
+      "fiyat": 140.8
+    },
+    {
+      "sembol": "IDGYO",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "TOBO",
+      "fiyat": 2.39
+    },
+    {
+      "sembol": "IHLGM",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "TOBO",
+      "fiyat": 1.28
+    },
+    {
+      "sembol": "LXGYO",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "OBO",
+      "fiyat": 5.24
+    },
+    {
+      "sembol": "MACKO",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "TOBO",
+      "fiyat": 21.58
+    },
+    {
+      "sembol": "QUICK",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "TOBO",
+      "fiyat": 46.98
+    },
+    {
+      "sembol": "SANEL",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "OBO",
+      "fiyat": 33.0
+    },
+    {
+      "sembol": "TUKAS",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "OBO",
+      "fiyat": 1.79
+    },
+    {
+      "sembol": "VERUS",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "OBO",
+      "fiyat": 461.5
     }
-  ]
+  ],
+  "sabah_gonderildi": false,
+  "ogle_gonderildi": false
 }
