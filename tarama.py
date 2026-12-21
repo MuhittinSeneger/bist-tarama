@@ -284,4 +284,4 @@ def formasyon_bul(df):
 
     # 1. İkili Dip
     if len(dip_idx) >= 2:
-        d1, d2 = int(dip_idx[-
+        d1, d2 = int(dip_idx[-2]), int(dip_idx[-1])
