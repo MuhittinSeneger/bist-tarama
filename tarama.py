@@ -121,10 +121,6 @@ def _kodlari_topla(obj, hedef_set: set):
 
 
 def sembol_listesi_al():
-    """
-    BIST 30 ve BIST 100 endekslerini başa ekleyip Ana Pazar ve Yıldız Pazar
-    hisse kodlarını dinamik toplar.
-    """
     kodlar = set()
 
     for fn_name in (
@@ -575,6 +571,8 @@ def fib_sinyal_bul(df, pencere=80):
 def grafik_ciz(df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, yon):
     dosya = f"grafik_{sembol}_{periyot}.png"
     etiket = PERIYOT_ETIKET.get(periyot, periyot)
+    hacim_var = bool("Volume" in df.columns and float(df["Volume"].fillna(0).sum()) > 0.0)
+
     mc = mpf.make_marketcolors(
         up="#26a69a", down="#ef5350", edge="inherit", wick="inherit", volume="in"
     )
@@ -603,7 +601,7 @@ def grafik_ciz(df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, 
             df,
             type="candle",
             style=style,
-            volume="Volume" in df.columns and df["Volume"].sum() > 0,
+            volume=hacim_var,
             title=f"{sembol} | {etiket} | {formasyon_ad} ({yon}) | Seviye:{boyun} Hedef:{hedef} Stop:{stop}",
             hlines=hlines_dict,
             figsize=(11, 6.5),
@@ -623,6 +621,13 @@ def ozet_tablo_gorseli_olustur(ozet, aktif_sayisi):
     stop = ozet.get("stop", [])
     iptal = ozet.get("iptal", [])
 
+    # Klasik formasyonları önce, Fib sinyallerini sonra sırala
+    yeni_sirali = sorted(
+        yeni,
+        key=lambda x: (0 if "Fib" not in str(x.get("formasyon", "")) else 1, str(x.get("sembol", ""))),
+    )
+
+    max_yeni_satir = 45
     satirlar = []
     for item in basarili:
         satirlar.append([item.get("sembol", "-"), item.get("periyot", "-"), item.get("formasyon", "-"), "HEDEF (BAŞARILI)", str(item.get("fiyat", "-"))])
@@ -630,27 +635,30 @@ def ozet_tablo_gorseli_olustur(ozet, aktif_sayisi):
         satirlar.append([item.get("sembol", "-"), item.get("periyot", "-"), item.get("formasyon", "-"), "STOP", str(item.get("fiyat", "-"))])
     for item in iptal:
         satirlar.append([item.get("sembol", "-"), item.get("periyot", "-"), item.get("formasyon", "-"), "İPTAL", str(item.get("fiyat", "-"))])
-    for item in yeni[:12]:
+    for item in yeni_sirali[:max_yeni_satir]:
         satirlar.append([item.get("sembol", "-"), item.get("periyot", "-"), item.get("formasyon", "-"), f"YENİ ({item.get('yon', '')})", str(item.get("fiyat", "-"))])
+    if len(yeni_sirali) > max_yeni_satir:
+        kalan = len(yeni_sirali) - max_yeni_satir
+        satirlar.append(["...", "-", f"+{kalan} yeni sinyal daha", "ÖZET", str(len(yeni_sirali))])
 
     if not satirlar:
         satirlar.append(["-", "-", "Bugün yeni olay yok", "TAKİPTE", str(aktif_sayisi)])
 
-    fig_h = max(4.2, 2.4 + len(satirlar) * 0.42)
-    fig, ax = plt.subplots(figsize=(10.5, fig_h))
+    fig_h = max(4.2, 2.4 + len(satirlar) * 0.36)
+    fig, ax = plt.subplots(figsize=(10.8, fig_h))
     fig.patch.set_facecolor("#0f172a")
     ax.set_facecolor("#0f172a")
     ax.axis("off")
 
     baslik = f"BIST GÜN SONU FORMASYON ÖZETİ ({tarih})"
     alt = f"Aktif Takip: {aktif_sayisi}  |  Yeni: {len(yeni)}  |  Başarılı: {len(basarili)}  |  Stop: {len(stop)}  |  İptal: {len(iptal)}"
-    ax.text(0.5, 0.96, baslik, color="#f8fafc", fontsize=14, fontweight="bold", ha="center", va="top")
-    ax.text(0.5, 0.90, alt, color="#94a3b8", fontsize=10, ha="center", va="top")
+    ax.text(0.5, 0.97, baslik, color="#f8fafc", fontsize=14, fontweight="bold", ha="center", va="top")
+    ax.text(0.5, 0.92, alt, color="#94a3b8", fontsize=10, ha="center", va="top")
 
     kolonlar = ["Sembol", "Periyot", "Sinyal / Formasyon", "Durum", "Fiyat"]
-    tablo = ax.table(cellText=satirlar, colLabels=kolonlar, cellLoc="center", loc="center", bbox=[0.03, 0.05, 0.94, 0.78])
+    tablo = ax.table(cellText=satirlar, colLabels=kolonlar, cellLoc="center", loc="center", bbox=[0.03, 0.03, 0.94, 0.84])
     tablo.auto_set_font_size(False)
-    tablo.set_fontsize(9.5)
+    tablo.set_fontsize(9.0)
 
     for (r, c), cell in tablo.get_celld().items():
         cell.set_edgecolor("#334155")
@@ -665,13 +673,15 @@ def ozet_tablo_gorseli_olustur(ozet, aktif_sayisi):
                 bg = "#7f1d1d"
             elif "İPTAL" in durum_txt:
                 bg = "#78350f"
+            elif durum_txt == "ÖZET":
+                bg = "#312e81"
             else:
                 bg = "#1e293b" if r % 2 == 0 else "#0f172a"
             cell.set_facecolor(bg)
             cell.set_text_props(color="#f8fafc")
 
     try:
-        plt.savefig(OZET_GORSEL_DOSYASI, dpi=150, bbox_inches="tight", facecolor=fig.get_facecolor())
+        plt.savefig(OZET_GORSEL_DOSYASI, dpi=140, bbox_inches="tight", facecolor=fig.get_facecolor())
         plt.close(fig)
         return OZET_GORSEL_DOSYASI if os.path.exists(OZET_GORSEL_DOSYASI) else None
     except Exception as e:
@@ -681,24 +691,33 @@ def ozet_tablo_gorseli_olustur(ozet, aktif_sayisi):
 
 
 # ==================== TELEGRAM ====================
+def _tg_istek_retry(url, data=None, files=None, deneme=3):
+    for i in range(1, deneme + 1):
+        try:
+            if files:
+                with open(files["photo"], "rb") as foto:
+                    yanit = requests.post(url, data=data, files={"photo": foto}, timeout=35)
+            else:
+                yanit = requests.post(url, data=data, timeout=30)
+            if yanit.status_code == 200 and yanit.json().get("ok"):
+                return yanit.json()["result"]["message_id"]
+            if yanit.status_code == 429:
+                bekle = int(yanit.json().get("parameters", {}).get("retry_after", 3)) + 1
+                time.sleep(min(bekle, 15))
+                continue
+            print(f"[TG-YANIT-HATA] deneme={i} {yanit.text}", flush=True)
+        except Exception as e:
+            print(f"[TG-BAGLANTI-HATA] deneme={i}: {e}", flush=True)
+        time.sleep(1.5 * i)
+    return None
+
+
 def telegram_foto_gonder(resim_yolu, mesaj):
     if not TOKEN or not CHAT_ID or not resim_yolu or not os.path.exists(resim_yolu):
         return None
     url = f"https://api.telegram.org/bot{TOKEN}/sendPhoto"
-    try:
-        with open(resim_yolu, "rb") as foto:
-            yanit = requests.post(
-                url,
-                data={"chat_id": CHAT_ID, "caption": mesaj[:1024], "parse_mode": "Markdown"},
-                files={"photo": foto},
-                timeout=30,
-            )
-        if yanit.status_code == 200 and yanit.json().get("ok"):
-            return yanit.json()["result"]["message_id"]
-        print(f"[TG-FOTO-HATA] {yanit.text}", flush=True)
-    except Exception as e:
-        print(f"[TG-FOTO-BAGLANTI] {e}", flush=True)
-    return None
+    data = {"chat_id": CHAT_ID, "caption": mesaj[:1024], "parse_mode": "Markdown"}
+    return _tg_istek_retry(url, data=data, files={"photo": resim_yolu})
 
 
 def telegram_mesaj_gonder(mesaj, reply_to_message_id=None):
@@ -709,14 +728,7 @@ def telegram_mesaj_gonder(mesaj, reply_to_message_id=None):
     if reply_to_message_id:
         payload["reply_to_message_id"] = int(reply_to_message_id)
         payload["allow_sending_without_reply"] = True
-    try:
-        yanit = requests.post(url, data=payload, timeout=30)
-        if yanit.status_code == 200 and yanit.json().get("ok"):
-            return yanit.json()["result"]["message_id"]
-        print(f"[TG-MESAJ-HATA] {yanit.text}", flush=True)
-    except Exception as e:
-        print(f"[TG-MESAJ-BAGLANTI] {e}", flush=True)
-    return None
+    return _tg_istek_retry(url, data=payload)
 
 
 # ==================== TAKİP & ÖZET ====================
