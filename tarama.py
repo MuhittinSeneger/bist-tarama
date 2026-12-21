@@ -1287,7 +1287,9 @@ def _sinyal_isle(df, sembol, periyot, sonuc, kategori, aktifler, ozet):
             stop = max_izinli_stop
 
     _, _, rr = yon_ve_rr_gecerli_mi(fiyat, hedef, stop)
+    anahtar = f"{sembol}_{periyot}_{kategori}_{formasyon_ad}_{yon}"
 
+    mevcut = aktifler.get(anahtar)
 
     mevcut = aktifler.get(anahtar)
     if mevcut and mevcut.get("durum") == "AKTIF":
