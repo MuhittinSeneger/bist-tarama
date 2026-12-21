@@ -284,6 +284,7 @@ def rsi_serisi_hesapla(close_series, periyot=14):
     loss = -delta.clip(upper=0)
     avg_gain = gain.rolling(window=periyot, min_periods=periyot).mean()
     avg_loss = loss.rolling(window=periyot, min_periods=periyot).mean()
+    
 # ==================== FİBONACCİ SİNYAL TESPİTİ ====================
 def fib_sinyal_bul(df, pencere=80):
     if df is None or len(df) < pencere:
