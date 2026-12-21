@@ -31,16 +31,16 @@ jobs:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          
-        run: python tarama.py
+        run: python -u tarama.py
 
       - name: JSON durum dosyalarını kaydet
-  run: |
-    git config user.name "github-actions[bot]"
-    git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-    for f in aktif_formasyonlar.json gunluk_ozet.json; do
-      [ -f "$f" ] && git add "$f"
-    done
-    git diff --staged --quiet || (git commit -m "chore: formasyon durumunu guncelle" && git push)
-          git config user.name "github-formasyonlar.json gunluk_ozet.json || true
-          git diff --staged --quiet || (git commit -m "chore: formasyon durumunu guncelle" && git push)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for f in aktif_formasyonlar.json gunluk_ozet.json; do
+            [ -f "$f" ] && git add "$f"
+          done
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: formasyon durumunu guncelle [skip ci]"
+            git push
+          fi
