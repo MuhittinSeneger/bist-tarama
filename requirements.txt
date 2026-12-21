@@ -1,8 +1,8 @@
 borsapy
 mplfinance
+matplotlib
 pandas
 numpy
 requests
 scipy
-six
 google-genai
