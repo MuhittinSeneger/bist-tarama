@@ -841,8 +841,6 @@ def grafik_ciz(df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, 
         ax_card.text(0.06, 0.755, "Durum:", color="#94a3b8", fontsize=8.8, ha="left", va="center")
         ax_card.text(0.24, 0.755, f" ● {durum_etiket} ", color="#ffffff", fontsize=7.6, fontweight="bold", ha="left", va="center", bbox=dict(boxstyle="round,pad=0.28", facecolor=durum_bg, edgecolor="none"))
 
-                     bbox=dict(boxstyle="round,pad=0.3", facecolor=deg_bg, edgecolor="none"))
-
         durum_renk = "#22c55e" if "TAM KIRILIM" in durum_etiket else "#f59e0b"
         durum_bg = "#14532d" if "TAM KIRILIM" in durum_etiket else "#78350f"
         ax_card.text(0.06, 0.755, "Durum:", color="#94a3b8", fontsize=8.8, ha="left", va="center")
