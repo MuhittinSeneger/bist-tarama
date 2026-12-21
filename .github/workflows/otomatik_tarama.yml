@@ -2,8 +2,11 @@ name: BIST Formasyon Tarama
 
 on:
   schedule:
-    - cron: "*/30 6-15 * * 1-5" # UTC 06:00-15:59, Pzt-Cum
+    - cron: "15 6 * * 1-5"         # TSİ 09:15 - Sabah Seansı İzleme Bülteni
+    - cron: "20,50 7-14 * * 1-5"   # TSİ 10:20 - 17:50 arası (1S mum kapanışı + gecikme telafisi)
+    - cron: "20 15 * * 1-5"        # TSİ 18:20 - Gün Sonu Kapanış Taraması ve Özet Raporu
   workflow_dispatch:
+
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
