@@ -833,10 +833,14 @@ def grafik_ciz(df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, 
         ax_card.add_patch(hero_box)
         ax_card.text(0.09, 0.858, f"{fiyat:.2f} TL", color="#ffffff", fontsize=16, fontweight="bold", ha="left", va="center")
 
-        deg_renk = "#22c55e" if degisim_pct >= 0 else "#ef4444"
-        deg_bg = "#14532d" if degisim_pct >= 0 else "#7f1d1d"
+        deg_bg = "#16a34a" if degisim_pct >= 0 else "#dc2626"
         deg_ok = "▲" if degisim_pct >= 0 else "▼"
-        ax_card.text(0.91, 0.858, f" %{degisim_pct:+.2f} {deg_ok} ", color=deg_renk, fontsize=9.5, fontweight="bold", ha="right", va="center",
+        ax_card.text(0.91, 0.858, f" %{degisim_pct:+.2f} {deg_ok} ", color="#ffffff", fontsize=9.5, fontweight="bold", ha="right", va="center", bbox=dict(boxstyle="round,pad=0.32", facecolor=deg_bg, edgecolor="none"))
+
+        durum_bg = "#16a34a" if "TAM KIRILIM" in durum_etiket else "#d97706"
+        ax_card.text(0.06, 0.755, "Durum:", color="#94a3b8", fontsize=8.8, ha="left", va="center")
+        ax_card.text(0.24, 0.755, f" ● {durum_etiket} ", color="#ffffff", fontsize=7.6, fontweight="bold", ha="left", va="center", bbox=dict(boxstyle="round,pad=0.28", facecolor=durum_bg, edgecolor="none"))
+
                      bbox=dict(boxstyle="round,pad=0.3", facecolor=deg_bg, edgecolor="none"))
 
         durum_renk = "#22c55e" if "TAM KIRILIM" in durum_etiket else "#f59e0b"
