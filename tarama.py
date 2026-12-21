@@ -1303,4 +1303,60 @@ def _sinyal_isle(df, sembol, periyot, sonuc, kategori, aktifler, ozet):
         ozet["yeni"].append({
             "sembol": sembol,
             "periyot": etiket_tf,
+            "periyot_kisa": kisa_tf,
+            "formasyon": formasyon_ad,
+            "yon": yon,
+            "ikon": pano_ikon,
+            "fark_str": f"%{fark_pct:+.2f}",
+            "fiyat": round(fiyat, 2),
+        })
+        json_kaydet(TAKIP_DOSYASI, aktifler)
+        json_kaydet(OZET_DOSYASI, ozet)
+        time.sleep(1.2)
+
+
+# ==================== ANA TARAMA ====================
+def tara():
+    simdi = tr_simdi()
+    print(f"[BASLANGIC] {simdi.strftime('%Y-%m-%d %H:%M:%S')} TSİ", flush=True)
+    if not TOKEN or not CHAT_ID:
+        print("[HATA] TELEGRAM_TOKEN veya TELEGRAM_CHAT_ID eksik.", flush=True)
+        return
+
+    aktifler = json_yukle(TAKIP_DOSYASI, {})
+    ozet = ozet_yukle()
+    semboller, tedbirli_sayisi = sembol_listesi_al()
+
+    if simdi.weekday() < 5 and (9, 0) <= (simdi.hour, simdi.minute) <= (9, 38):
+        if not ozet.get("sabah_gonderildi"):
+            sabah_bulteni_olustur_ve_gonder(semboller, tedbirli_sayisi, ozet)
+        print("[BITIS] Sabah bülteni kontrolü tamamlandı.", flush=True)
+        return
+
+    aktif_formasyonlari_kontrol_et(aktifler, ozet)
+
+    for sembol in semboller:
+        for periyot in PERIYOTLAR:
+            df = veri_cek(sembol, periyot)
+            if df is None:
+                continue
+
+            form_sonuc = formasyon_bul(df)
+            if form_sonuc:
+                _sinyal_isle(df, sembol, periyot, form_sonuc, "FORMASYON", aktifler, ozet)
+
+            fib_sonuc = fib_sinyal_bul(df)
+            if fib_sonuc:
+                _sinyal_isle(df, sembol, periyot, fib_sonuc, "FIBO", aktifler, ozet)
+
+    json_kaydet(TAKIP_DOSYASI, aktifler)
+    json_kaydet(OZET_DOSYASI, ozet)
+
+    gun_sonu_raporu_gonder(aktifler, ozet)
+    print("[BITIS] Tarama tamamlandı.", flush=True)
+
+
+if __name__ == "__main__":
+    tara()
+
 
