@@ -790,8 +790,12 @@ def grafik_ciz(df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, 
             **alines_kwargs,
         )
 
-        fig_mpf.patch.set_facecolor(bg_ana)
-        fig_mpf.subplots_adjust(left=0.055, right=0.695, top=0.90, bottom=0.08, hspace=0.08)
+                fig_mpf.patch.set_facecolor(bg_ana)
+        fig_mpf.subplots_adjust(left=0.055, right=0.675, top=0.90, bottom=0.08, hspace=0.08)
+
+        # Son mumdan sonra sağda 5 mumluk boşluk bırak
+        for ax_sub in axes:
+            ax_sub.set_xlim(-1, len(df) + 5)
 
         ax_rsi = axes[-2] if hacim_var else axes[-1]
         ax_rsi.axhline(70, color="#ef4444", linestyle=":", linewidth=0.8, alpha=0.7)
@@ -799,8 +803,10 @@ def grafik_ciz(df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, 
         ax_rsi.set_ylim(10, 90)
         ax_rsi.text(0.01, 0.82, f"RSI(14): {rsi}", transform=ax_rsi.transAxes, color="#cbd5e1", fontsize=8, fontweight="bold")
 
-        fig_mpf.text(0.055, 0.945, f"{sembol}  |  {etiket}  |  {formasyon_ad} ({yon}) • {durum_etiket}", color="#f8fafc", fontsize=12.0, fontweight="bold")
-        fig_mpf.text(0.695, 0.945, "[1S / G / H] MSNGR BOT", color="#38bdf8", fontsize=9.5, fontweight="bold", ha="right",
+        fig_mpf.text(0.055, 0.945, f"{sembol}  |  {etiket}  |  {formasyon_ad} ({yon}) • {durum_etiket}", color="#f8fafc", fontsize=10.2, fontweight="bold")
+        fig_mpf.text(0.675, 0.945, "[1S / G / H] MSNGR BOT", color="#38bdf8", fontsize=9.2, fontweight="bold", ha="right",
+                     bbox=dict(boxstyle="round,pad=0.3", facecolor="#1e293b", edgecolor="#334155"))
+
                      bbox=dict(boxstyle="round,pad=0.3", facecolor="#1e293b", edgecolor="#334155"))
 
         # Arka Plan Şeffaf MSNGR Filigranı
