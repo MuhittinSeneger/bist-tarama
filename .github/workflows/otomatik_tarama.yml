@@ -25,14 +25,14 @@ jobs:
           python -m pip install --upgrade pip
           pip install --upgrade --no-cache-dir -r requirements.txt
           python -c "import borsapy as bp; print('borsapy:', getattr(bp, '__version__', 'unknown'))"
-          
+
       - name: Tarama çalıştır
         env:
-        TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}   # <-- 2 boşluk içeride olmalı
-        TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-        KAP_CHAT_ID: ${{ secrets.KAP_CHAT_ID }}
-        GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          KAP_CHAT_ID: ${{ secrets.KAP_CHAT_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python -u tarama.py
 
       - name: JSON durum dosyalarını kaydet
