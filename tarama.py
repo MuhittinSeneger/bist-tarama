@@ -219,6 +219,8 @@ def df_normalize(df):
         else:
             d.index = pd.to_datetime(d.index, errors="coerce")
     d = d[~d.index.isna()].sort_index()
+    if getattr(d.index, "tz", None) is not None:
+        d.index = d.index.tz_localize(None)
     d = d[~d.index.duplicated(keep="last")]
     for c in ["Open", "High", "Low", "Close", "Volume"]:
         d[c] = pd.to_numeric(d[c], errors="coerce")
@@ -1117,20 +1119,20 @@ def _tg_istek_retry(url, data=None, files=None, deneme=3):
 def telegram_foto_gonder(resim_yolu, mesaj):
     if not TOKEN or not CHAT_ID or not resim_yolu or not os.path.exists(resim_yolu):
         return None
-    url = f"https://telegram.org{TOKEN}/sendPhoto"
+    url = "https://api." + f"telegram.org/bot{TOKEN}/sendPhoto"
     data = {"chat_id": CHAT_ID, "caption": mesaj[:1024], "parse_mode": "Markdown"}
     return _tg_istek_retry(url, data=data, files={"photo": resim_yolu})
-
 
 def telegram_mesaj_gonder(mesaj, reply_to_message_id=None):
     if not TOKEN or not CHAT_ID:
         return None
-    url = f"https://telegram.org{TOKEN}/sendMessage"
+    url = "https://api." + f"telegram.org/bot{TOKEN}/sendMessage"
     payload = {"chat_id": CHAT_ID, "text": mesaj, "parse_mode": "Markdown"}
     if reply_to_message_id:
         payload["reply_to_message_id"] = int(reply_to_message_id)
         payload["allow_sending_without_reply"] = True
     return _tg_istek_retry(url, data=payload)
+
 
 
 def aktif_formasyonlari_kontrol_et(aktifler, ozet):
