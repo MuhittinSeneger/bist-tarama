@@ -491,9 +491,174 @@
       "formasyon": "Fib Dip AL (Erken)",
       "yon": "YUKARI",
       "fiyat": 31.6
+    },
+    {
+      "sembol": "ADGYO",
+      "periyot": "GÜNLÜK",
+      "formasyon": "OBO",
+      "yon": "ASAGI",
+      "fiyat": 42.76
+    },
+    {
+      "sembol": "ATATP",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Fib Dip AL (Erken)",
+      "yon": "YUKARI",
+      "fiyat": 190.8
+    },
+    {
+      "sembol": "AVPGY",
+      "periyot": "GÜNLÜK",
+      "formasyon": "İkili Tepe",
+      "yon": "ASAGI",
+      "fiyat": 47.34
+    },
+    {
+      "sembol": "DENGE",
+      "periyot": "GÜNLÜK",
+      "formasyon": "TOBO",
+      "yon": "YUKARI",
+      "fiyat": 1.25
+    },
+    {
+      "sembol": "GARAN",
+      "periyot": "GÜNLÜK",
+      "formasyon": "OBO",
+      "yon": "ASAGI",
+      "fiyat": 140.8
+    },
+    {
+      "sembol": "IDGYO",
+      "periyot": "GÜNLÜK",
+      "formasyon": "TOBO",
+      "yon": "YUKARI",
+      "fiyat": 2.39
+    },
+    {
+      "sembol": "IHLGM",
+      "periyot": "GÜNLÜK",
+      "formasyon": "TOBO",
+      "yon": "YUKARI",
+      "fiyat": 1.28
+    },
+    {
+      "sembol": "LIDFA",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Fib Dip AL (Erken)",
+      "yon": "YUKARI",
+      "fiyat": 1.46
+    },
+    {
+      "sembol": "LXGYO",
+      "periyot": "GÜNLÜK",
+      "formasyon": "OBO",
+      "yon": "ASAGI",
+      "fiyat": 5.24
+    },
+    {
+      "sembol": "MACKO",
+      "periyot": "GÜNLÜK",
+      "formasyon": "TOBO",
+      "yon": "YUKARI",
+      "fiyat": 21.58
+    },
+    {
+      "sembol": "QUICK",
+      "periyot": "GÜNLÜK",
+      "formasyon": "TOBO",
+      "yon": "YUKARI",
+      "fiyat": 46.98
+    },
+    {
+      "sembol": "SANEL",
+      "periyot": "GÜNLÜK",
+      "formasyon": "OBO",
+      "yon": "ASAGI",
+      "fiyat": 33.0
+    },
+    {
+      "sembol": "TUKAS",
+      "periyot": "GÜNLÜK",
+      "formasyon": "OBO",
+      "yon": "ASAGI",
+      "fiyat": 1.79
+    },
+    {
+      "sembol": "VERUS",
+      "periyot": "GÜNLÜK",
+      "formasyon": "OBO",
+      "yon": "ASAGI",
+      "fiyat": 461.5
     }
   ],
   "basarili": [],
   "stop": [],
-  "iptal": []
+  "iptal": [
+    {
+      "sembol": "ADGYO",
+      "periyot": "GÜNLÜK",
+      "formasyon": "OBO",
+      "fiyat": 42.76
+    },
+    {
+      "sembol": "DENGE",
+      "periyot": "GÜNLÜK",
+      "formasyon": "TOBO",
+      "fiyat": 1.25
+    },
+    {
+      "sembol": "GARAN",
+      "periyot": "GÜNLÜK",
+      "formasyon": "OBO",
+      "fiyat": 140.8
+    },
+    {
+      "sembol": "IDGYO",
+      "periyot": "GÜNLÜK",
+      "formasyon": "TOBO",
+      "fiyat": 2.39
+    },
+    {
+      "sembol": "IHLGM",
+      "periyot": "GÜNLÜK",
+      "formasyon": "TOBO",
+      "fiyat": 1.28
+    },
+    {
+      "sembol": "LXGYO",
+      "periyot": "GÜNLÜK",
+      "formasyon": "OBO",
+      "fiyat": 5.24
+    },
+    {
+      "sembol": "MACKO",
+      "periyot": "GÜNLÜK",
+      "formasyon": "TOBO",
+      "fiyat": 21.58
+    },
+    {
+      "sembol": "QUICK",
+      "periyot": "GÜNLÜK",
+      "formasyon": "TOBO",
+      "fiyat": 46.98
+    },
+    {
+      "sembol": "SANEL",
+      "periyot": "GÜNLÜK",
+      "formasyon": "OBO",
+      "fiyat": 33.0
+    },
+    {
+      "sembol": "TUKAS",
+      "periyot": "GÜNLÜK",
+      "formasyon": "OBO",
+      "fiyat": 1.79
+    },
+    {
+      "sembol": "VERUS",
+      "periyot": "GÜNLÜK",
+      "formasyon": "OBO",
+      "fiyat": 461.5
+    }
+  ]
 }
