@@ -251,20 +251,27 @@ def periyot_gercek_mi(df, periyot):
         return True
 
 
-def veri_cek(sembol, periyot):
+def veri_cek(sembol, periyot, deneme=2):
     gecmis = PERIYOT_GECMIS.get(periyot, "1y")
-    try:
-        if sembol in ENDEKSLER or sembol in {"XBANK", "XUSIN"}:
-            raw = bp.Index(sembol).history(period=gecmis, interval=periyot)
-        else:
-            raw = bp.Ticker(sembol).history(period=gecmis, interval=periyot)
-        df = df_normalize(raw)
-        if df is None or not periyot_gercek_mi(df, periyot):
+    for i in range(deneme):
+        try:
+            time.sleep(0.22)  # TradingView 429 hız sınırını önlemek için kısa bekleme
+            if sembol in ENDEKSLER or sembol in {"XBANK", "XUSIN"}:
+                raw = bp.Index(sembol).history(period=gecmis, interval=periyot)
+            else:
+                raw = bp.Ticker(sembol).history(period=gecmis, interval=periyot)
+            df = df_normalize(raw)
+            if df is None or not periyot_gercek_mi(df, periyot):
+                return None
+            return df.tail(BAR_SAYISI).copy()
+        except Exception as e:
+            if "429" in str(e) and i < deneme - 1:
+                time.sleep(2.5 * (i + 1))
+                continue
+            print(f"[VERI-HATA] {sembol} {periyot}: {e}", flush=True)
             return None
-        return df.tail(BAR_SAYISI).copy()
-    except Exception as e:
-        print(f"[VERI-HATA] {sembol} {periyot}: {e}", flush=True)
-        return None
+    return None
+
 
 
 def temel_veri_al(sembol):
@@ -1383,7 +1390,7 @@ def tara():
 
     aktif_formasyonlari_kontrol_et(aktifler, ozet)
 
-    with ThreadPoolExecutor(max_workers=8) as executor:
+    with ThreadPoolExecutor(max_workers=3) as executor:
         gelecekler = {executor.submit(_tek_sembol_tara, s): s for s in semboller}
         for future in as_completed(gelecekler):
             try:
