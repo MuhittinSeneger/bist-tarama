@@ -1,7 +1,498 @@
 {
   "tarih": "2026-12-21",
-  "rapor_gonderildi": false,
-  "yeni": [],
+  "rapor_gonderildi": true,
+  "yeni": [
+    {
+      "sembol": "XU100",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Fib Dip AL (Erken)",
+      "yon": "YUKARI",
+      "fiyat": 11090.73
+    },
+    {
+      "sembol": "AAGYO",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Fib Dip AL (Erken)",
+      "yon": "YUKARI",
+      "fiyat": 7.37
+    },
+    {
+      "sembol": "ADEL",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Fib Dip AL (Erken)",
+      "yon": "YUKARI",
+      "fiyat": 19.42
+    },
+    {
+      "sembol": "ADGYO",
+      "periyot": "GÜNLÜK",
+      "formasyon": "OBO",
+      "yon": "ASAGI",
+      "fiyat": 42.52
+    },
+    {
+      "sembol": "AFYON",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Fib Dip AL (Erken)",
+      "yon": "YUKARI",
+      "fiyat": 10.09
+    },
+    {
+      "sembol": "AGYO",
+      "periyot": "GÜNLÜK",
+      "formasyon": "İkili Dip",
+      "yon": "YUKARI",
+      "fiyat": 5.65
+    },
+    {
+      "sembol": "ALARK",
+      "periyot": "GÜNLÜK",
+      "formasyon": "İkili Dip",
+      "yon": "YUKARI",
+      "fiyat": 107.4
+    },
+    {
+      "sembol": "ALBRK",
+      "periyot": "GÜNLÜK",
+      "formasyon": "İkili Dip",
+      "yon": "YUKARI",
+      "fiyat": 6.89
+    },
+    {
+      "sembol": "ANSGR",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Fib Dip AL (Erken)",
+      "yon": "YUKARI",
+      "fiyat": 20.96
+    },
+    {
+      "sembol": "ARDYZ",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Fib Dip AL (Erken)",
+      "yon": "YUKARI",
+      "fiyat": 47.66
+    },
+    {
+      "sembol": "ATAGY",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Fib Dip AL (Erken)",
+      "yon": "YUKARI",
+      "fiyat": 6.49
+    },
+    {
+      "sembol": "ATAKP",
+      "periyot": "GÜNLÜK",
+      "formasyon": "İkili Dip",
+      "yon": "YUKARI",
+      "fiyat": 32.44
+    },
+    {
+      "sembol": "ATAKP",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Fib Dip AL (Erken)",
+      "yon": "YUKARI",
+      "fiyat": 32.44
+    },
+    {
+      "sembol": "AYGAZ",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Fib Dip AL (Erken)",
+      "yon": "YUKARI",
+      "fiyat": 241.9
+    },
+    {
+      "sembol": "BASGZ",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Fib Dip AL (Erken)",
+      "yon": "YUKARI",
+      "fiyat": 31.4
+    },
+    {
+      "sembol": "BEGYO",
+      "periyot": "GÜNLÜK",
+      "formasyon": "OBO",
+      "yon": "ASAGI",
+      "fiyat": 2.28
+    },
+    {
+      "sembol": "BETAE",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Fib Dip AL (Erken)",
+      "yon": "YUKARI",
+      "fiyat": 46.28
+    },
+    {
+      "sembol": "BIENY",
+      "periyot": "GÜNLÜK",
+      "formasyon": "OBO",
+      "yon": "ASAGI",
+      "fiyat": 12.41
+    },
+    {
+      "sembol": "BRYAT",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Fib Dip AL (Erken)",
+      "yon": "YUKARI",
+      "fiyat": 1175.0
+    },
+    {
+      "sembol": "CELHA",
+      "periyot": "GÜNLÜK",
+      "formasyon": "İkili Tepe",
+      "yon": "ASAGI",
+      "fiyat": 31.08
+    },
+    {
+      "sembol": "DENGE",
+      "periyot": "GÜNLÜK",
+      "formasyon": "TOBO",
+      "yon": "YUKARI",
+      "fiyat": 1.25
+    },
+    {
+      "sembol": "DEVA",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Fib Dip AL (Erken)",
+      "yon": "YUKARI",
+      "fiyat": 68.7
+    },
+    {
+      "sembol": "DGGYO",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Fib Dip AL (Erken)",
+      "yon": "YUKARI",
+      "fiyat": 21.88
+    },
+    {
+      "sembol": "EGSER",
+      "periyot": "GÜNLÜK",
+      "formasyon": "İkili Dip",
+      "yon": "YUKARI",
+      "fiyat": 1.7
+    },
+    {
+      "sembol": "ENJSA",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Ters Fincan Kulp",
+      "yon": "ASAGI",
+      "fiyat": 106.3
+    },
+    {
+      "sembol": "FONET",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Fib Dip AL (Erken)",
+      "yon": "YUKARI",
+      "fiyat": 3.47
+    },
+    {
+      "sembol": "FROTO",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Fib Dip AL (Erken)",
+      "yon": "YUKARI",
+      "fiyat": 62.9
+    },
+    {
+      "sembol": "GARAN",
+      "periyot": "GÜNLÜK",
+      "formasyon": "OBO",
+      "yon": "ASAGI",
+      "fiyat": 141.1
+    },
+    {
+      "sembol": "GLYHO",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Ters Fincan Kulp",
+      "yon": "ASAGI",
+      "fiyat": 14.88
+    },
+    {
+      "sembol": "GOKNR",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Fib Dip AL (Erken)",
+      "yon": "YUKARI",
+      "fiyat": 11.0
+    },
+    {
+      "sembol": "GRSEL",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Fib Dip AL (Erken)",
+      "yon": "YUKARI",
+      "fiyat": 215.4
+    },
+    {
+      "sembol": "IDGYO",
+      "periyot": "GÜNLÜK",
+      "formasyon": "TOBO",
+      "yon": "YUKARI",
+      "fiyat": 2.4
+    },
+    {
+      "sembol": "IHLGM",
+      "periyot": "GÜNLÜK",
+      "formasyon": "TOBO",
+      "yon": "YUKARI",
+      "fiyat": 1.28
+    },
+    {
+      "sembol": "IHYAY",
+      "periyot": "GÜNLÜK",
+      "formasyon": "OBO",
+      "yon": "ASAGI",
+      "fiyat": 0.74
+    },
+    {
+      "sembol": "ISCTR",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Fib Dip AL (Erken)",
+      "yon": "YUKARI",
+      "fiyat": 11.43
+    },
+    {
+      "sembol": "ISGYO",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Fib Dip AL (Erken)",
+      "yon": "YUKARI",
+      "fiyat": 16.53
+    },
+    {
+      "sembol": "ISMEN",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Fib Dip AL (Erken)",
+      "yon": "YUKARI",
+      "fiyat": 25.46
+    },
+    {
+      "sembol": "KATMR",
+      "periyot": "GÜNLÜK",
+      "formasyon": "OBO",
+      "yon": "ASAGI",
+      "fiyat": 1.09
+    },
+    {
+      "sembol": "KCHOL",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Ters Fincan Kulp",
+      "yon": "ASAGI",
+      "fiyat": 181.4
+    },
+    {
+      "sembol": "KONKA",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Fib Dip AL (Erken)",
+      "yon": "YUKARI",
+      "fiyat": 6.46
+    },
+    {
+      "sembol": "KUVVA",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Fib Dip AL (Erken)",
+      "yon": "YUKARI",
+      "fiyat": 68.6
+    },
+    {
+      "sembol": "KZGYO",
+      "periyot": "GÜNLÜK",
+      "formasyon": "İkili Dip",
+      "yon": "YUKARI",
+      "fiyat": 15.95
+    },
+    {
+      "sembol": "LILAK",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Fib Dip AL (Erken)",
+      "yon": "YUKARI",
+      "fiyat": 18.14
+    },
+    {
+      "sembol": "LOGO",
+      "periyot": "GÜNLÜK",
+      "formasyon": "İkili Tepe",
+      "yon": "ASAGI",
+      "fiyat": 118.5
+    },
+    {
+      "sembol": "LXGYO",
+      "periyot": "GÜNLÜK",
+      "formasyon": "OBO",
+      "yon": "ASAGI",
+      "fiyat": 5.17
+    },
+    {
+      "sembol": "LXGYO",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Fib Dip AL (Erken)",
+      "yon": "YUKARI",
+      "fiyat": 5.17
+    },
+    {
+      "sembol": "MACKO",
+      "periyot": "GÜNLÜK",
+      "formasyon": "TOBO",
+      "yon": "YUKARI",
+      "fiyat": 21.58
+    },
+    {
+      "sembol": "MAKIM",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Fib Dip AL (Erken)",
+      "yon": "YUKARI",
+      "fiyat": 11.24
+    },
+    {
+      "sembol": "MEPET",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Fib Dip AL (Erken)",
+      "yon": "YUKARI",
+      "fiyat": 14.69
+    },
+    {
+      "sembol": "MPARK",
+      "periyot": "GÜNLÜK",
+      "formasyon": "TOBO",
+      "yon": "YUKARI",
+      "fiyat": 450.0
+    },
+    {
+      "sembol": "NETCD",
+      "periyot": "GÜNLÜK",
+      "formasyon": "İkili Dip",
+      "yon": "YUKARI",
+      "fiyat": 71.35
+    },
+    {
+      "sembol": "NUHCM",
+      "periyot": "GÜNLÜK",
+      "formasyon": "TOBO",
+      "yon": "YUKARI",
+      "fiyat": 169.6
+    },
+    {
+      "sembol": "OYAKC",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Fib Dip AL (Erken)",
+      "yon": "YUKARI",
+      "fiyat": 17.55
+    },
+    {
+      "sembol": "PLTUR",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Fib Dip AL (Erken)",
+      "yon": "YUKARI",
+      "fiyat": 13.54
+    },
+    {
+      "sembol": "QUICK",
+      "periyot": "GÜNLÜK",
+      "formasyon": "TOBO",
+      "yon": "YUKARI",
+      "fiyat": 46.98
+    },
+    {
+      "sembol": "RGYAS",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Fib Dip AL (Erken)",
+      "yon": "YUKARI",
+      "fiyat": 154.7
+    },
+    {
+      "sembol": "RYSAS",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Fib Dip AL (Erken)",
+      "yon": "YUKARI",
+      "fiyat": 22.68
+    },
+    {
+      "sembol": "SAHOL",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Fib Dip AL (Erken)",
+      "yon": "YUKARI",
+      "fiyat": 75.7
+    },
+    {
+      "sembol": "SANEL",
+      "periyot": "GÜNLÜK",
+      "formasyon": "OBO",
+      "yon": "ASAGI",
+      "fiyat": 33.0
+    },
+    {
+      "sembol": "SEGYO",
+      "periyot": "GÜNLÜK",
+      "formasyon": "OBO",
+      "yon": "ASAGI",
+      "fiyat": 2.11
+    },
+    {
+      "sembol": "SISE",
+      "periyot": "GÜNLÜK",
+      "formasyon": "İkili Dip",
+      "yon": "YUKARI",
+      "fiyat": 31.38
+    },
+    {
+      "sembol": "THYAO",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Fincan Kulp",
+      "yon": "YUKARI",
+      "fiyat": 339.5
+    },
+    {
+      "sembol": "TKNSA",
+      "periyot": "GÜNLÜK",
+      "formasyon": "OBO",
+      "yon": "ASAGI",
+      "fiyat": 10.67
+    },
+    {
+      "sembol": "TSGYO",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Fib Dip AL (Erken)",
+      "yon": "YUKARI",
+      "fiyat": 4.14
+    },
+    {
+      "sembol": "TUKAS",
+      "periyot": "GÜNLÜK",
+      "formasyon": "OBO",
+      "yon": "ASAGI",
+      "fiyat": 1.79
+    },
+    {
+      "sembol": "ULUFA",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Ters Fincan Kulp",
+      "yon": "ASAGI",
+      "fiyat": 1.41
+    },
+    {
+      "sembol": "ULUSE",
+      "periyot": "GÜNLÜK",
+      "formasyon": "OBO",
+      "yon": "ASAGI",
+      "fiyat": 121.1
+    },
+    {
+      "sembol": "VERUS",
+      "periyot": "GÜNLÜK",
+      "formasyon": "OBO",
+      "yon": "ASAGI",
+      "fiyat": 461.5
+    },
+    {
+      "sembol": "YKBNK",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Ters Fincan Kulp",
+      "yon": "ASAGI",
+      "fiyat": 31.6
+    },
+    {
+      "sembol": "YKBNK",
+      "periyot": "GÜNLÜK",
+      "formasyon": "Fib Dip AL (Erken)",
+      "yon": "YUKARI",
+      "fiyat": 31.6
+    }
+  ],
   "basarili": [],
   "stop": [],
   "iptal": []
