@@ -1289,5 +1289,20 @@
     "tarih": "2026-12-22 01:03",
     "durum": "AKTIF",
     "message_id": 709
+  },
+  "AKMGY_1d_FORMASYON_Alçalan Kama_YUKARI": {
+    "sembol": "AKMGY",
+    "periyot": "1d",
+    "kategori": "FORMASYON",
+    "formasyon": "Alçalan Kama",
+    "yon": "YUKARI",
+    "asama": "ON_UYARI",
+    "boyun": 178.0,
+    "hedef": 215.48,
+    "stop": 168.18,
+    "giris_fiyat": 176.1,
+    "tarih": "2026-12-22 01:38",
+    "durum": "AKTIF",
+    "message_id": 710
   }
 }

@@ -153,6 +153,16 @@
       "ikon": "○",
       "fark_str": "%+0.90",
       "fiyat": 40.5
+    },
+    {
+      "sembol": "AKMGY",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Alçalan Kama",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-1.07",
+      "fiyat": 176.1
     }
   ],
   "basarili": [],
