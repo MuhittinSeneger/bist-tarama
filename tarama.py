@@ -3,6 +3,7 @@ import os
 import re
 import time
 from datetime import datetime, timedelta, timezone
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import borsapy as bp
 import matplotlib
@@ -1322,7 +1323,21 @@ def _sinyal_isle(df, sembol, periyot, sonuc, kategori, aktifler, ozet):
         time.sleep(1.2)
 
 
-# ==================== ANA TARAMA ====================
+# ==================== ANA TARAMA (PARALEL HIZLANDIRILMIŞ) ====================
+def _tek_sembol_tara(sembol):
+    bulunanlar = []
+    for periyot in PERIYOTLAR:
+        df = veri_cek(sembol, periyot)
+        if df is None:
+            continue
+        form_sonuc = formasyon_bul(df)
+        if form_sonuc:
+            bulunanlar.append((df, periyot, form_sonuc, "FORMASYON"))
+        fib_sonuc = fib_sinyal_bul(df)
+        if fib_sonuc:
+            bulunanlar.append((df, periyot, fib_sonuc, "FIBO"))
+    return sembol, bulunanlar
+
 def tara():
     simdi = tr_simdi()
     print(f"[BASLANGIC] {simdi.strftime('%Y-%m-%d %H:%M:%S')} TSİ", flush=True)
@@ -1342,19 +1357,15 @@ def tara():
 
     aktif_formasyonlari_kontrol_et(aktifler, ozet)
 
-    for sembol in semboller:
-        for periyot in PERIYOTLAR:
-            df = veri_cek(sembol, periyot)
-            if df is None:
-                continue
-
-            form_sonuc = formasyon_bul(df)
-            if form_sonuc:
-                _sinyal_isle(df, sembol, periyot, form_sonuc, "FORMASYON", aktifler, ozet)
-
-            fib_sonuc = fib_sinyal_bul(df)
-            if fib_sonuc:
-                _sinyal_isle(df, sembol, periyot, fib_sonuc, "FIBO", aktifler, ozet)
+    with ThreadPoolExecutor(max_workers=8) as executor:
+        gelecekler = {executor.submit(_tek_sembol_tara, s): s for s in semboller}
+        for future in as_completed(gelecekler):
+            try:
+                sembol, bulunanlar = future.result()
+                for df, periyot, sonuc, kategori in bulunanlar:
+                    _sinyal_isle(df, sembol, periyot, sonuc, kategori, aktifler, ozet)
+            except Exception as e:
+                print(f"[PARALEL-HATA] {e}", flush=True)
 
     json_kaydet(TAKIP_DOSYASI, aktifler)
     json_kaydet(OZET_DOSYASI, ozet)
@@ -1362,8 +1373,5 @@ def tara():
     gun_sonu_raporu_gonder(aktifler, ozet)
     print("[BITIS] Tarama tamamlandı.", flush=True)
 
-
 if __name__ == "__main__":
     tara()
-
-
