@@ -2,8 +2,12 @@ name: BIST Formasyon Tarama
 
 on:
   schedule:
-    - cron: "*/30 6-15 * * 1-5"   # TSİ 09:00-18:00 arası (UTC+3'e göre workflow saatini kontrol et)
+    - cron: "*/30 6-15 * * 1-5" # UTC 06:00-15:59, Pzt-Cum
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: write
