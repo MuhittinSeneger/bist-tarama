@@ -793,7 +793,13 @@ def grafik_ciz(df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, 
         )
 
         fig_mpf.patch.set_facecolor(bg_ana)
-        fig_mpf.subplots_adjust(left=0.055, right=0.675, top=0.90, bottom=0.08, hspace=0.08)
+        
+        # Soldaki boşluğu kapatıp sağ kartla araya mesafe açar
+        for ax_sub in axes:
+            pos = ax_sub.get_position()
+            ax_sub.set_position([0.065, pos.y0, 0.625, pos.height])
+            ax_sub.set_xlim(-1, len(df) + 7)
+
 
         
 
