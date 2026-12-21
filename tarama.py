@@ -500,3 +500,5 @@ def grafik_ciz(df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, 
         ax_card.plot([hedef85_x, hedef85_x], [bar_y - 0.02, bar_y + 0.02], color="#f59e0b", linewidth=1.5)
 
         hedef_85_val = stop + (hedef - stop) * 0.85
+        if __name__ == "__main__":
+    tara()
