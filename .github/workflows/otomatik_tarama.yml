@@ -35,8 +35,12 @@ jobs:
         run: python tarama.py
 
       - name: JSON durum dosyalarını kaydet
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add aktif_formasyonlar.json gunluk_ozet.json || true
+  run: |
+    git config user.name "github-actions[bot]"
+    git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+    for f in aktif_formasyonlar.json gunluk_ozet.json; do
+      [ -f "$f" ] && git add "$f"
+    done
+    git diff --staged --quiet || (git commit -m "chore: formasyon durumunu guncelle" && git push)
+          git config user.name "github-formasyonlar.json gunluk_ozet.json || true
           git diff --staged --quiet || (git commit -m "chore: formasyon durumunu guncelle" && git push)
