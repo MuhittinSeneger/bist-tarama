@@ -804,10 +804,10 @@ def grafik_ciz(df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, 
         ax_rsi.text(0.01, 0.82, f"RSI(14): {rsi}", transform=ax_rsi.transAxes, color="#cbd5e1", fontsize=8, fontweight="bold")
 
         fig_mpf.text(0.055, 0.945, f"{sembol}  |  {etiket}  |  {formasyon_ad} ({yon}) • {durum_etiket}", color="#f8fafc", fontsize=10.2, fontweight="bold")
-        fig_mpf.text(0.675, 0.945, "[1S / G / H] MSNGR BOT", color="#38bdf8", fontsize=9.2, fontweight="bold", ha="right",
-                     bbox=dict(boxstyle="round,pad=0.3", facecolor="#1e293b", edgecolor="#334155"))
+        
+        
+        fig_mpf.text(0.675, 0.945, "[1S / G / H] MSNGR BOT", color="#38bdf8", fontsize=9.2, fontweight="bold", ha="right", bbox=dict(boxstyle="round,pad=0.3", facecolor="#1e293b", edgecolor="#334155"))
 
-                     bbox=dict(boxstyle="round,pad=0.3", facecolor="#1e293b", edgecolor="#334155"))
 
         # Arka Plan Şeffaf MSNGR Filigranı
         fig_mpf.text(0.37, 0.52, "MSNGR", fontsize=95, fontweight="bold", color="#ffffff", alpha=0.055, ha="center", va="center", rotation=22)
