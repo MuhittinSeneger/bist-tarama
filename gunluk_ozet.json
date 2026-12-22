@@ -253,6 +253,46 @@
       "ikon": "○",
       "fark_str": "%+1.30",
       "fiyat": 0.78
+    },
+    {
+      "sembol": "MEGMT",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Ters Fincan Kulp",
+      "yon": "ASAGI",
+      "ikon": "○",
+      "fark_str": "%+0.34",
+      "fiyat": 2.92
+    },
+    {
+      "sembol": "MERCN",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Alçalan Kama",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-1.37",
+      "fiyat": 2.89
+    },
+    {
+      "sembol": "MRGYO",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-1.23",
+      "fiyat": 0.8
+    },
+    {
+      "sembol": "RNPOL",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-1.35",
+      "fiyat": 2.2
     }
   ],
   "basarili": [],
@@ -264,6 +304,13 @@
       "periyot_kisa": "G",
       "formasyon": "OBO",
       "fiyat": 12.7
+    },
+    {
+      "sembol": "DGGYO",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "fiyat": 20.2
     }
   ]
 }
