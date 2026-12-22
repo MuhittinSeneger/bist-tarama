@@ -163,6 +163,96 @@
       "ikon": "○",
       "fark_str": "%-1.07",
       "fiyat": 176.1
+    },
+    {
+      "sembol": "BIGTK",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-1.91",
+      "fiyat": 38.58
+    },
+    {
+      "sembol": "ENKAI",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Tepe SAT",
+      "yon": "ASAGI",
+      "ikon": "○",
+      "fark_str": "%+2.16",
+      "fiyat": 80.35
+    },
+    {
+      "sembol": "IHLGM",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Yükselen Kama",
+      "yon": "ASAGI",
+      "ikon": "●",
+      "fark_str": "%+0.00",
+      "fiyat": 1.25
+    },
+    {
+      "sembol": "ORCAY",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Simetrik Üçgen",
+      "yon": "YUKARI",
+      "ikon": "●",
+      "fark_str": "%+0.00",
+      "fiyat": 1.4
+    },
+    {
+      "sembol": "PNLSN",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Simetrik Üçgen",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-0.14",
+      "fiyat": 28.4
+    },
+    {
+      "sembol": "POLHO",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Golden Zone AL",
+      "yon": "YUKARI",
+      "ikon": "●",
+      "fark_str": "%+0.65",
+      "fiyat": 20.08
+    },
+    {
+      "sembol": "SMRTG",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Yükselen Kama",
+      "yon": "ASAGI",
+      "ikon": "●",
+      "fark_str": "%+0.00",
+      "fiyat": 3.56
+    },
+    {
+      "sembol": "TRCAS",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Yükselen Kama",
+      "yon": "ASAGI",
+      "ikon": "○",
+      "fark_str": "%+0.85",
+      "fiyat": 33.38
+    },
+    {
+      "sembol": "VAKFN",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Alçalan Üçgen",
+      "yon": "ASAGI",
+      "ikon": "○",
+      "fark_str": "%+1.30",
+      "fiyat": 0.78
     }
   ],
   "basarili": [],
