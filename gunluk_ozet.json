@@ -257,5 +257,13 @@
   ],
   "basarili": [],
   "stop": [],
-  "iptal": []
+  "iptal": [
+    {
+      "sembol": "BIENY",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "OBO",
+      "fiyat": 12.7
+    }
+  ]
 }

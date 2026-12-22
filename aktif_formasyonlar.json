@@ -421,20 +421,6 @@
     "durum": "AKTIF",
     "message_id": 552
   },
-  "BIENY_1d_FORMASYON_OBO_ASAGI": {
-    "sembol": "BIENY",
-    "periyot": "1d",
-    "kategori": "FORMASYON",
-    "formasyon": "OBO",
-    "yon": "ASAGI",
-    "boyun": 11.78,
-    "hedef": 6.71,
-    "stop": 15.15,
-    "giris_fiyat": 12.41,
-    "tarih": "2026-12-21 18:13",
-    "durum": "AKTIF",
-    "message_id": 553
-  },
   "BRYAT_1d_FIBO_Fib Dip AL (Erken)_YUKARI": {
     "sembol": "BRYAT",
     "periyot": "1d",
@@ -1371,7 +1357,7 @@
     "kategori": "FORMASYON",
     "formasyon": "Simetrik Üçgen",
     "yon": "YUKARI",
-    "asama": "ON_UYARI",
+    "asama": "TEYITLI",
     "boyun": 28.44,
     "hedef": 38.13,
     "stop": 27.12,
