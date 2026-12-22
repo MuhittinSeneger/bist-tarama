@@ -1,7 +1,7 @@
 {
   "tarih": "2026-12-22",
   "sabah_gonderildi": false,
-  "ogle_gonderildi": false,
+  "ogle_gonderildi": true,
   "rapor_gonderildi": false,
   "yeni": [
     {
@@ -293,10 +293,48 @@
       "ikon": "○",
       "fark_str": "%-1.35",
       "fiyat": 2.2
+    },
+    {
+      "sembol": "BAKAB",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-0.79",
+      "fiyat": 22.6
+    },
+    {
+      "sembol": "BNTAS",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "İkili Dip",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-2.37",
+      "fiyat": 4.95
+    },
+    {
+      "sembol": "LXGYO",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-0.18",
+      "fiyat": 5.45
     }
   ],
   "basarili": [],
-  "stop": [],
+  "stop": [
+    {
+      "sembol": "BIGTK",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "fiyat": 37.58
+    }
+  ],
   "iptal": [
     {
       "sembol": "BIENY",
