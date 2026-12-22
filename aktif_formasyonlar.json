@@ -1417,7 +1417,7 @@
     "kategori": "FORMASYON",
     "formasyon": "Alçalan Kama",
     "yon": "YUKARI",
-    "asama": "ON_UYARI",
+    "asama": "TEYITLI",
     "boyun": 2.93,
     "hedef": 3.43,
     "stop": 2.76,
@@ -1492,7 +1492,7 @@
     "kategori": "FIBO",
     "formasyon": "Fib Dip Bölgesi AL",
     "yon": "YUKARI",
-    "asama": "ON_UYARI",
+    "asama": "TEYITLI",
     "boyun": 5.46,
     "hedef": 7.92,
     "stop": 5.2,
@@ -1500,5 +1500,35 @@
     "tarih": "2026-12-22 13:36",
     "durum": "AKTIF",
     "message_id": 737
+  },
+  "AKSEN_1d_FORMASYON_Simetrik Üçgen_YUKARI": {
+    "sembol": "AKSEN",
+    "periyot": "1d",
+    "kategori": "FORMASYON",
+    "formasyon": "Simetrik Üçgen",
+    "yon": "YUKARI",
+    "asama": "ON_UYARI",
+    "boyun": 65.71,
+    "hedef": 74.08,
+    "stop": 61.31,
+    "giris_fiyat": 64.2,
+    "tarih": "2026-12-22 14:27",
+    "durum": "AKTIF",
+    "message_id": 741
+  },
+  "BASGZ_1h_FORMASYON_İkili Dip_YUKARI": {
+    "sembol": "BASGZ",
+    "periyot": "1h",
+    "kategori": "FORMASYON",
+    "formasyon": "İkili Dip",
+    "yon": "YUKARI",
+    "asama": "ON_UYARI",
+    "boyun": 31.8,
+    "hedef": 33.06,
+    "stop": 30.36,
+    "giris_fiyat": 31.14,
+    "tarih": "2026-12-22 14:28",
+    "durum": "AKTIF",
+    "message_id": 742
   }
 }

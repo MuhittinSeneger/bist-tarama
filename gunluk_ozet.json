@@ -323,6 +323,26 @@
       "ikon": "○",
       "fark_str": "%-0.18",
       "fiyat": 5.45
+    },
+    {
+      "sembol": "AKSEN",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Simetrik Üçgen",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-2.30",
+      "fiyat": 64.2
+    },
+    {
+      "sembol": "BASGZ",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "İkili Dip",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-2.08",
+      "fiyat": 31.14
     }
   ],
   "basarili": [],
