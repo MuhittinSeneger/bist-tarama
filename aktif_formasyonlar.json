@@ -1264,21 +1264,6 @@
     "durum": "AKTIF",
     "message_id": 715
   },
-  "ORCAY_1h_FORMASYON_Simetrik Üçgen_YUKARI": {
-    "sembol": "ORCAY",
-    "periyot": "1h",
-    "kategori": "FORMASYON",
-    "formasyon": "Simetrik Üçgen",
-    "yon": "YUKARI",
-    "asama": "TEYITLI",
-    "boyun": 1.4,
-    "hedef": 1.53,
-    "stop": 1.36,
-    "giris_fiyat": 1.4,
-    "tarih": "2026-12-22 10:27",
-    "durum": "AKTIF",
-    "message_id": 716
-  },
   "PNLSN_1d_FORMASYON_Simetrik Üçgen_YUKARI": {
     "sembol": "PNLSN",
     "periyot": "1d",
@@ -1324,21 +1309,6 @@
     "durum": "AKTIF",
     "message_id": 719
   },
-  "VAKFN_1h_FORMASYON_Alçalan Üçgen_ASAGI": {
-    "sembol": "VAKFN",
-    "periyot": "1h",
-    "kategori": "FORMASYON",
-    "formasyon": "Alçalan Üçgen",
-    "yon": "ASAGI",
-    "asama": "TEYITLI",
-    "boyun": 0.77,
-    "hedef": 0.74,
-    "stop": 0.8,
-    "giris_fiyat": 0.78,
-    "tarih": "2026-12-22 10:28",
-    "durum": "AKTIF",
-    "message_id": 721
-  },
   "MEGMT_1h_FORMASYON_Ters Fincan Kulp_ASAGI": {
     "sembol": "MEGMT",
     "periyot": "1h",
@@ -1353,21 +1323,6 @@
     "tarih": "2026-12-22 12:39",
     "durum": "AKTIF",
     "message_id": 727
-  },
-  "MERCN_1d_FORMASYON_Alçalan Kama_YUKARI": {
-    "sembol": "MERCN",
-    "periyot": "1d",
-    "kategori": "FORMASYON",
-    "formasyon": "Alçalan Kama",
-    "yon": "YUKARI",
-    "asama": "TEYITLI",
-    "boyun": 2.93,
-    "hedef": 3.43,
-    "stop": 2.76,
-    "giris_fiyat": 2.89,
-    "tarih": "2026-12-22 12:40",
-    "durum": "AKTIF",
-    "message_id": 728
   },
   "RNPOL_1h_FIBO_Fib Dip Bölgesi AL_YUKARI": {
     "sembol": "RNPOL",
@@ -1690,7 +1645,7 @@
     "kategori": "FIBO",
     "formasyon": "Fib Dip Bölgesi AL",
     "yon": "YUKARI",
-    "asama": "ON_UYARI",
+    "asama": "TEYITLI",
     "boyun": 10.44,
     "hedef": 10.99,
     "stop": 10.06,
@@ -1848,5 +1803,35 @@
     "tarih": "2026-12-22 17:41",
     "durum": "AKTIF",
     "message_id": 777
+  },
+  "AKSEN_1d_FORMASYON_Simetrik Üçgen_ASAGI": {
+    "sembol": "AKSEN",
+    "periyot": "1d",
+    "kategori": "FORMASYON",
+    "formasyon": "Simetrik Üçgen",
+    "yon": "ASAGI",
+    "asama": "ON_UYARI",
+    "boyun": 60.28,
+    "hedef": 51.91,
+    "stop": 64.37,
+    "giris_fiyat": 61.6,
+    "tarih": "2026-12-22 18:34",
+    "durum": "AKTIF",
+    "message_id": 782
+  },
+  "SANKO_1d_FORMASYON_Alçalan Üçgen_ASAGI": {
+    "sembol": "SANKO",
+    "periyot": "1d",
+    "kategori": "FORMASYON",
+    "formasyon": "Alçalan Üçgen",
+    "yon": "ASAGI",
+    "asama": "ON_UYARI",
+    "boyun": 18.29,
+    "hedef": 15.14,
+    "stop": 19.5,
+    "giris_fiyat": 18.66,
+    "tarih": "2026-12-22 18:39",
+    "durum": "AKTIF",
+    "message_id": 783
   }
 }
