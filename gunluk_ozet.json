@@ -343,6 +343,36 @@
       "ikon": "○",
       "fark_str": "%-2.08",
       "fiyat": 31.14
+    },
+    {
+      "sembol": "KMPUR",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "İkili Tepe",
+      "yon": "ASAGI",
+      "ikon": "○",
+      "fark_str": "%+2.43",
+      "fiyat": 10.54
+    },
+    {
+      "sembol": "MAKTK",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-1.43",
+      "fiyat": 4.81
+    },
+    {
+      "sembol": "TRCAS",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Alçalan Kama",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-0.92",
+      "fiyat": 34.3
     }
   ],
   "basarili": [],
@@ -353,6 +383,13 @@
       "periyot_kisa": "1S",
       "formasyon": "Fib Dip Bölgesi AL",
       "fiyat": 37.58
+    },
+    {
+      "sembol": "TRCAS",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Yükselen Kama",
+      "fiyat": 34.34
     }
   ],
   "iptal": [
@@ -369,6 +406,13 @@
       "periyot_kisa": "G",
       "formasyon": "Fib Dip Bölgesi AL",
       "fiyat": 20.2
+    },
+    {
+      "sembol": "NETCD",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "İkili Dip",
+      "fiyat": 68.5
     }
   ]
 }
