@@ -533,6 +533,76 @@
       "ikon": "○",
       "fark_str": "%+1.18",
       "fiyat": 51.55
+    },
+    {
+      "sembol": "XU030",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "İkili Dip",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-1.88",
+      "fiyat": 13872.72
+    },
+    {
+      "sembol": "AKMGY",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Alçalan Üçgen",
+      "yon": "ASAGI",
+      "ikon": "○",
+      "fark_str": "%+0.41",
+      "fiyat": 171.4
+    },
+    {
+      "sembol": "CONSE",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Ters Fincan Kulp",
+      "yon": "ASAGI",
+      "ikon": "●",
+      "fark_str": "%-0.85",
+      "fiyat": 1.17
+    },
+    {
+      "sembol": "ETILR",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Yükselen Üçgen",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-1.94",
+      "fiyat": 6.05
+    },
+    {
+      "sembol": "OTKAR",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Alçalan Üçgen",
+      "yon": "ASAGI",
+      "ikon": "○",
+      "fark_str": "%+0.51",
+      "fiyat": 293.75
+    },
+    {
+      "sembol": "PENTA",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-1.88",
+      "fiyat": 7.84
+    },
+    {
+      "sembol": "ULAS",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-2.03",
+      "fiyat": 9.18
     }
   ],
   "basarili": [],
@@ -550,6 +620,13 @@
       "periyot_kisa": "1S",
       "formasyon": "Yükselen Kama",
       "fiyat": 34.34
+    },
+    {
+      "sembol": "MRGYO",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "fiyat": 0.78
     }
   ],
   "iptal": [
