@@ -5,6 +5,190 @@
   "rapor_gonderildi": false,
   "yeni": [],
   "basarili": [],
-  "stop": [],
-  "iptal": []
+  "stop": [
+    {
+      "sembol": "ADEL",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Fib Dip AL (Erken)",
+      "fiyat": 20.6
+    },
+    {
+      "sembol": "BASGZ",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Fib Dip AL (Erken)",
+      "fiyat": 32.54
+    },
+    {
+      "sembol": "GOKNR",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Fib Dip AL (Erken)",
+      "fiyat": 11.63
+    },
+    {
+      "sembol": "ISCTR",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Fib Dip AL (Erken)",
+      "fiyat": 12.21
+    },
+    {
+      "sembol": "LIDFA",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Fib Dip AL (Erken)",
+      "fiyat": 1.52
+    },
+    {
+      "sembol": "ARTMS",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Simetrik Üçgen",
+      "fiyat": 28.5
+    },
+    {
+      "sembol": "ISCTR",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Alçalan Kama",
+      "fiyat": 12.21
+    },
+    {
+      "sembol": "RAYSG",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Alçalan Kama",
+      "fiyat": 82.85
+    },
+    {
+      "sembol": "AAGYO",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "fiyat": 8.08
+    },
+    {
+      "sembol": "ISGSY",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Alçalan Kama",
+      "fiyat": 10.21
+    },
+    {
+      "sembol": "ADEL",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "fiyat": 20.6
+    },
+    {
+      "sembol": "GOKNR",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "fiyat": 11.63
+    },
+    {
+      "sembol": "KLGYO",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Alçalan Kama",
+      "fiyat": 2.9
+    },
+    {
+      "sembol": "KLGYO",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "fiyat": 2.9
+    },
+    {
+      "sembol": "SANFM",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Yükselen Kama",
+      "fiyat": 5.58
+    },
+    {
+      "sembol": "PNLSN",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Simetrik Üçgen",
+      "fiyat": 26.0
+    }
+  ],
+  "iptal": [
+    {
+      "sembol": "ALBRK",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "İkili Dip",
+      "fiyat": 6.67
+    },
+    {
+      "sembol": "ATAKP",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "İkili Dip",
+      "fiyat": 31.5
+    },
+    {
+      "sembol": "KONKA",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Fib Dip AL (Erken)",
+      "fiyat": 6.04
+    },
+    {
+      "sembol": "KZGYO",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "İkili Dip",
+      "fiyat": 15.92
+    },
+    {
+      "sembol": "SEGYO",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "OBO",
+      "fiyat": 2.08
+    },
+    {
+      "sembol": "SISE",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "İkili Dip",
+      "fiyat": 30.74
+    },
+    {
+      "sembol": "BNTAS",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "İkili Dip",
+      "fiyat": 4.81
+    },
+    {
+      "sembol": "ATAGY",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Alçalan Kama",
+      "fiyat": 6.4
+    },
+    {
+      "sembol": "ISMEN",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Yükselen Üçgen",
+      "fiyat": 25.3
+    },
+    {
+      "sembol": "ISMEN",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "fiyat": 25.3
+    }
+  ]
 }
