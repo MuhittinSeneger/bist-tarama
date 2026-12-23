@@ -193,6 +193,116 @@
       "ikon": "○",
       "fark_str": "%-1.18",
       "fiyat": 2.51
+    },
+    {
+      "sembol": "XU100",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Yükselen Üçgen",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-0.11",
+      "fiyat": 10995.78
+    },
+    {
+      "sembol": "AAGYO",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-2.04",
+      "fiyat": 7.69
+    },
+    {
+      "sembol": "BRKSN",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Düşen Trend Kırılımı",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-0.22",
+      "fiyat": 4.63
+    },
+    {
+      "sembol": "ISGSY",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Alçalan Kama",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-2.05",
+      "fiyat": 10.53
+    },
+    {
+      "sembol": "ISMEN",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Yükselen Üçgen",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-1.74",
+      "fiyat": 25.92
+    },
+    {
+      "sembol": "ISMEN",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-2.08",
+      "fiyat": 25.92
+    },
+    {
+      "sembol": "KAREL",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Alçalan Kama",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-0.54",
+      "fiyat": 3.71
+    },
+    {
+      "sembol": "KAREL",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-1.33",
+      "fiyat": 3.71
+    },
+    {
+      "sembol": "NIBAS",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-1.01",
+      "fiyat": 1.96
+    },
+    {
+      "sembol": "OYLUM",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "OBO",
+      "yon": "ASAGI",
+      "ikon": "○",
+      "fark_str": "%+1.58",
+      "fiyat": 5.8
+    },
+    {
+      "sembol": "RODRG",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-1.75",
+      "fiyat": 9.0
     }
   ],
   "basarili": [],
@@ -240,5 +350,13 @@
       "fiyat": 58.8
     }
   ],
-  "iptal": []
+  "iptal": [
+    {
+      "sembol": "INTET",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Simetrik Üçgen",
+      "fiyat": 31.78
+    }
+  ]
 }
