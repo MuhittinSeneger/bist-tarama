@@ -393,9 +393,88 @@
       "ikon": "○",
       "fark_str": "%-0.89",
       "fiyat": 15.55
+    },
+    {
+      "sembol": "AGESA",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Alçalan Üçgen",
+      "yon": "ASAGI",
+      "ikon": "○",
+      "fark_str": "%+1.36",
+      "fiyat": 204.8
+    },
+    {
+      "sembol": "AVGYO",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Alçalan Kama",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-0.86",
+      "fiyat": 12.69
+    },
+    {
+      "sembol": "EDATA",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Simetrik Üçgen",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-0.94",
+      "fiyat": 3.15
+    },
+    {
+      "sembol": "EDATA",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-1.25",
+      "fiyat": 3.15
+    },
+    {
+      "sembol": "PARSN",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-1.91",
+      "fiyat": 40.0
+    },
+    {
+      "sembol": "TUKAS",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-0.57",
+      "fiyat": 1.73
+    },
+    {
+      "sembol": "YATAS",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-1.38",
+      "fiyat": 17.18
     }
   ],
-  "basarili": [],
+  "basarili": [
+    {
+      "sembol": "POLHO",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Golden Zone AL",
+      "durum_detay": "HEDEF TAMAM",
+      "fiyat": 23.0
+    }
+  ],
   "stop": [
     {
       "sembol": "AKSEN",
