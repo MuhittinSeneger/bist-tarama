@@ -1250,6 +1250,14 @@ def aktif_formasyonlari_kontrol_et(aktifler, ozet):
 
 def gun_sonu_raporu_gonder(aktifler, ozet):
     simdi = tr_simdi()
+    manuel_mi = os.getenv("GITHUB_EVENT_NAME") == "workflow_dispatch"
+    if manuel_mi:
+        aktif_sayisi = sum(1 for v in aktifler.values() if v.get("durum") == "AKTIF")
+        gorsel = ozet_tablo_gorseli_olustur(ozet, aktifler, rapor_baslik="MANUEL TEST ÖZET KARNESİ")
+        caption = f"📊 *MSNGR Test Özet Raporu* ({simdi.strftime('%d.%m.%Y %H:%M')})\nAktif Takip: *{aktif_sayisi}*"
+        if gorsel:
+            telegram_foto_gonder(gorsel, caption)
+        return
     if simdi.weekday() >= 5:
         return
     aktif_sayisi = sum(1 for v in aktifler.values() if v.get("durum") == "AKTIF")
