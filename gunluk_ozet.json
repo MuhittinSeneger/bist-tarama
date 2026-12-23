@@ -2,7 +2,7 @@
   "tarih": "2026-12-23",
   "sabah_gonderildi": false,
   "ogle_gonderildi": false,
-  "rapor_gonderildi": false,
+  "rapor_gonderildi": true,
   "yeni": [
     {
       "sembol": "ISVEA",
@@ -773,6 +773,26 @@
       "ikon": "●",
       "fark_str": "%+0.00",
       "fiyat": 5.62
+    },
+    {
+      "sembol": "PNLSN",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Simetrik Üçgen",
+      "yon": "ASAGI",
+      "ikon": "○",
+      "fark_str": "%+1.17",
+      "fiyat": 26.0
+    },
+    {
+      "sembol": "SSAAT",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Simetrik Üçgen",
+      "yon": "ASAGI",
+      "ikon": "○",
+      "fark_str": "%+0.95",
+      "fiyat": 20.18
     }
   ],
   "basarili": [
@@ -899,6 +919,41 @@
       "periyot_kisa": "1S",
       "formasyon": "Fib Dip Bölgesi AL",
       "fiyat": 25.06
+    },
+    {
+      "sembol": "PNLSN",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Simetrik Üçgen",
+      "fiyat": 26.0
+    },
+    {
+      "sembol": "DUNYH",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "fiyat": 10.07
+    },
+    {
+      "sembol": "TKNKA",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Alçalan Kama",
+      "fiyat": 31.14
+    },
+    {
+      "sembol": "DAGI",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Alçalan Kama",
+      "fiyat": 4.24
+    },
+    {
+      "sembol": "YAYLA",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "fiyat": 6.89
     }
   ],
   "iptal": [
