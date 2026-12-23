@@ -463,6 +463,26 @@
       "ikon": "○",
       "fark_str": "%-1.38",
       "fiyat": 17.18
+    },
+    {
+      "sembol": "GARFA",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Düşen Trend Kırılımı",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-0.44",
+      "fiyat": 18.0
+    },
+    {
+      "sembol": "GARFA",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-1.21",
+      "fiyat": 18.0
     }
   ],
   "basarili": [
@@ -473,6 +493,14 @@
       "formasyon": "Fib Golden Zone AL",
       "durum_detay": "HEDEF TAMAM",
       "fiyat": 23.0
+    },
+    {
+      "sembol": "INVEO",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "İkili Dip",
+      "durum_detay": "HEDEF (%85+)",
+      "fiyat": 3.42
     }
   ],
   "stop": [
@@ -517,6 +545,20 @@
       "periyot_kisa": "1S",
       "formasyon": "Fib Dip Bölgesi AL",
       "fiyat": 58.8
+    },
+    {
+      "sembol": "INVEO",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Alçalan Üçgen",
+      "fiyat": 3.42
+    },
+    {
+      "sembol": "MACKO",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "fiyat": 20.46
     }
   ],
   "iptal": [
