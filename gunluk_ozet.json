@@ -483,6 +483,186 @@
       "ikon": "○",
       "fark_str": "%-1.21",
       "fiyat": 18.0
+    },
+    {
+      "sembol": "ADEL",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-0.73",
+      "fiyat": 20.38
+    },
+    {
+      "sembol": "ANHYT",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Alçalan Üçgen",
+      "yon": "ASAGI",
+      "ikon": "○",
+      "fark_str": "%+0.94",
+      "fiyat": 80.25
+    },
+    {
+      "sembol": "BALSU",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Yükselen Kama",
+      "yon": "ASAGI",
+      "ikon": "○",
+      "fark_str": "%+1.29",
+      "fiyat": 7.05
+    },
+    {
+      "sembol": "BINBN",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Simetrik Üçgen",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-1.43",
+      "fiyat": 27.6
+    },
+    {
+      "sembol": "BLUME",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Ters Fincan Kulp",
+      "yon": "ASAGI",
+      "ikon": "○",
+      "fark_str": "%+1.17",
+      "fiyat": 30.14
+    },
+    {
+      "sembol": "DUNYH",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-1.13",
+      "fiyat": 10.52
+    },
+    {
+      "sembol": "GEDIK",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-1.08",
+      "fiyat": 4.6
+    },
+    {
+      "sembol": "GENIL",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Ters Fincan Kulp",
+      "yon": "ASAGI",
+      "ikon": "●",
+      "fark_str": "%-0.25",
+      "fiyat": 4.01
+    },
+    {
+      "sembol": "GOKNR",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-1.19",
+      "fiyat": 11.65
+    },
+    {
+      "sembol": "KLGYO",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Alçalan Kama",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-0.34",
+      "fiyat": 2.95
+    },
+    {
+      "sembol": "KLGYO",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-1.01",
+      "fiyat": 2.95
+    },
+    {
+      "sembol": "LUKSK",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Alçalan Kama",
+      "yon": "YUKARI",
+      "ikon": "●",
+      "fark_str": "%+0.03",
+      "fiyat": 39.7
+    },
+    {
+      "sembol": "SANFM",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Yükselen Kama",
+      "yon": "ASAGI",
+      "ikon": "○",
+      "fark_str": "%+2.30",
+      "fiyat": 5.78
+    },
+    {
+      "sembol": "SOKM",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-0.64",
+      "fiyat": 34.24
+    },
+    {
+      "sembol": "SONME",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-1.49",
+      "fiyat": 81.9
+    },
+    {
+      "sembol": "TKNKA",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Alçalan Kama",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-2.27",
+      "fiyat": 35.28
+    },
+    {
+      "sembol": "TSGYO",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Alçalan Üçgen",
+      "yon": "ASAGI",
+      "ikon": "○",
+      "fark_str": "%+0.26",
+      "fiyat": 3.87
+    },
+    {
+      "sembol": "VERTU",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Simetrik Üçgen",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-2.02",
+      "fiyat": 25.22
     }
   ],
   "basarili": [
@@ -501,6 +681,14 @@
       "formasyon": "İkili Dip",
       "durum_detay": "HEDEF (%85+)",
       "fiyat": 3.42
+    },
+    {
+      "sembol": "BASGZ",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "İkili Dip",
+      "durum_detay": "HEDEF (%85+)",
+      "fiyat": 32.98
     }
   ],
   "stop": [
@@ -559,6 +747,27 @@
       "periyot_kisa": "1S",
       "formasyon": "Fib Dip Bölgesi AL",
       "fiyat": 20.46
+    },
+    {
+      "sembol": "GLYHO",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Ters Fincan Kulp",
+      "fiyat": 15.39
+    },
+    {
+      "sembol": "GLRYH",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Simetrik Üçgen",
+      "fiyat": 1.06
+    },
+    {
+      "sembol": "GOKNR",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Simetrik Üçgen",
+      "fiyat": 11.72
     }
   ],
   "iptal": [
