@@ -916,7 +916,7 @@ def grafik_ciz(df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, 
         ax_card.text(0.07, bar_y - 0.04, f"Stop: {stop:.2f}", color="#ef4444", fontsize=8.0, fontweight="bold", ha="left")
         ax_card.text(0.93, bar_y - 0.04, f"Hedef: {hedef:.2f}", color="#22c55e", fontsize=8.0, fontweight="bold", ha="right")
 
-                hedef_pct = ((hedef - fiyat) / fiyat * 100.0) if fiyat > 0 else 0.0
+        hedef_pct = ((hedef - fiyat) / fiyat * 100.0) if fiyat > 0 else 0.0
         stop_pct = ((stop - fiyat) / fiyat * 100.0) if fiyat > 0 else 0.0
 
         seviyeler = [
