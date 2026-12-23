@@ -303,6 +303,96 @@
       "ikon": "○",
       "fark_str": "%-1.75",
       "fiyat": 9.0
+    },
+    {
+      "sembol": "XU030",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Yükselen Üçgen",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-0.01",
+      "fiyat": 13960.09
+    },
+    {
+      "sembol": "BORSK",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Alçalan Kama",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-1.31",
+      "fiyat": 4.53
+    },
+    {
+      "sembol": "GIPTA",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Alçalan Kama",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-1.52",
+      "fiyat": 20.78
+    },
+    {
+      "sembol": "GOKNR",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Simetrik Üçgen",
+      "yon": "ASAGI",
+      "ikon": "○",
+      "fark_str": "%+1.49",
+      "fiyat": 10.9
+    },
+    {
+      "sembol": "IMASM",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Golden Zone AL",
+      "yon": "YUKARI",
+      "ikon": "●",
+      "fark_str": "%+0.00",
+      "fiyat": 1.44
+    },
+    {
+      "sembol": "MPARK",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "İkili Dip",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-1.45",
+      "fiyat": 440.5
+    },
+    {
+      "sembol": "ORZAX",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Golden Zone AL",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-0.51",
+      "fiyat": 64.45
+    },
+    {
+      "sembol": "OZKGY",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "İkili Dip",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-2.43",
+      "fiyat": 10.42
+    },
+    {
+      "sembol": "ZRGYO",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-0.89",
+      "fiyat": 15.55
     }
   ],
   "basarili": [],
