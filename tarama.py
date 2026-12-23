@@ -916,8 +916,40 @@ def grafik_ciz(df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, 
         ax_card.text(0.07, bar_y - 0.04, f"Stop: {stop:.2f}", color="#ef4444", fontsize=8.0, fontweight="bold", ha="left")
         ax_card.text(0.93, bar_y - 0.04, f"Hedef: {hedef:.2f}", color="#22c55e", fontsize=8.0, fontweight="bold", ha="right")
 
-        hedef_pct = ((hedef - fiyat) / fiyat * 100.0) if fiyat > 0 else 0.0
+                hedef_pct = ((hedef - fiyat) / fiyat * 100.0) if fiyat > 0 else 0.0
         stop_pct = ((stop - fiyat) / fiyat * 100.0) if fiyat > 0 else 0.0
+
+        seviyeler = [
+            ("Kırılım Eşiği:", f"{boyun:.2f} TL", "#ffffff", 0.475),
+            ("Teorik Hedef (%100):", f"{hedef:.2f} TL (%{hedef_pct:+.2f})", "#22c55e", 0.420),
+            ("Stop Seviyesi (%3):", f"{stop:.2f} TL (%{stop_pct:+.2f})", "#ef4444", 0.365),
+        ]
+
+        for lbl, val, clr, yp in seviyeler:
+            ax_card.text(0.06, yp, lbl, color="#cbd5e1", fontsize=8.8, ha="left", va="center")
+            ax_card.text(0.94, yp, val, color=clr, fontsize=8.8, fontweight="bold", ha="right", va="center")
+            ax_card.plot([0.06, 0.94], [yp - 0.025, yp - 0.025], color="#1e293b", linewidth=0.9)
+
+        kutular = [
+            ("Risk / Ödül (R/R):", f"{rr}", 0.06, 0.215),
+            ("Hacim Oranı:", f"{hacim_orani}x", 0.52, 0.215),
+            ("RSI (14):", f"{rsi}", 0.06, 0.105),
+            ("F/K | PD/DD:", f"{fk_str} | {pddd_str}", 0.52, 0.105),
+        ]
+        for k_baslik, k_deger, kx, ky in kutular:
+            box = patches.FancyBboxPatch((kx, ky), 0.42, 0.088, boxstyle="round,pad=0.008", facecolor=bg_kutu, edgecolor=border_renk, linewidth=0.9)
+            ax_card.add_patch(box)
+            ax_card.text(kx + 0.03, ky + 0.062, k_baslik, color="#cbd5e1", fontsize=7.8, ha="left", va="center")
+            ax_card.text(kx + 0.03, ky + 0.025, k_deger, color="#ffffff", fontsize=10.5, fontweight="bold", ha="left", va="center")
+
+        ax_card.text(0.06, 0.04, f"MSNGR • {tr_simdi().strftime('%d.%m.%Y %H:%M')}\nYatırım tavsiyesi değildir.", color="#ffffff", fontsize=7.5, ha="left", va="center")
+
+        fig_mpf.savefig(dosya, dpi=140, bbox_inches="tight", facecolor=bg_ana)
+        plt.close(fig_mpf)
+        return dosya if os.path.exists(dosya) else None
+    except Exception as e:
+        print(f"[GRAFIK-HATA] {sembol} {periyot}: {e}", flush=True)
+        return None
 
 # ==================== SABAH BÜLTENİ & ÖZET PANOSU ====================
 def sabah_bulteni_olustur_ve_gonder(semboller, tedbirli_sayisi, ozet, xu100_durum_txt="XU100: Nötr", xu100_renk="#38bdf8"):
