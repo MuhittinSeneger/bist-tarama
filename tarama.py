@@ -68,6 +68,7 @@ def ozet_yukle():
         "basarili": [],
         "stop": [],
         "iptal": [],
+        "uyarilar": [],
     }
     veri = json_yukle(OZET_DOSYASI, varsayilan)
     if veri.get("tarih") != bugun:
@@ -985,24 +986,16 @@ def ozet_tablo_gorseli_olustur(ozet, aktifler, rapor_baslik="GÜN SONU ÖZET KAR
     kat_ucgen, kat_klasik, kat_fibo, kat_sonuc = [], [], [], []
 
     for _, kayit in aktifler.items():
-        if kayit.get("durum") != "AKTIF":
+        if kayit.get("durum") != "AKTIF" or kayit.get("yon") != "YUKARI":
             continue
         sembol = kayit.get("sembol", "")
         kisa_tf = PERIYOT_KISA.get(kayit.get("periyot", "1d"), "G")
         f_ad = str(kayit.get("formasyon", ""))
-        yon = kayit.get("yon", "YUKARI")
         ikon = "●" if kayit.get("asama") == "TEYITLI" else "○"
 
         giris = float(kayit.get("giris_fiyat", 0))
         guncel = float(kayit.get("son_fiyat", giris))
-
-        if giris > 0:
-            if yon == "YUKARI":
-                kz_pct = ((guncel - giris) / giris) * 100.0
-            else:
-                kz_pct = ((giris - guncel) / giris) * 100.0
-        else:
-            kz_pct = 0.0
+        kz_pct = ((guncel - giris) / giris) * 100.0 if giris > 0 else 0.0
 
         renk = "#22c55e" if kz_pct >= 0 else "#ef4444"
         metin_sol = f"{ikon} {sembol} ({kisa_tf}) • {f_ad} •"
@@ -1042,10 +1035,10 @@ def ozet_tablo_gorseli_olustur(ozet, aktifler, rapor_baslik="GÜN SONU ÖZET KAR
     ax.text(0.97, 0.94, f"MSNGR PRO  |  {simdi_str}", color="#ffffff", fontsize=10.5, fontweight="bold", ha="right", va="center")
 
     kpi_bilgiler = [
-        (f"Aktif Takip: {aktif_sayisi}", "#1e3a8a", 0.03),
-        (f"Yeni Sinyal: {len(yeni)}", "#0e7490", 0.21),
-        (f"Hedef Tamam: {len(basarili)}", "#15803d", 0.39),
-        (f"Stop: {len(stop)}", "#b91c1c", 0.58),
+        (f"Aktif Alış Takip: {aktif_sayisi}", "#1e3a8a", 0.03),
+        (f"Yeni Alım: {len(yeni)}", "#0e7490", 0.23),
+        (f"Hedef Tamam: {len(basarili)}", "#15803d", 0.40),
+        (f"Stop: {len(stop)}", "#b91c1c", 0.59),
         (f"İptal: {len(iptal)}", "#b45309", 0.74),
     ]
     for metin, bg_renk, x_bas in kpi_bilgiler:
@@ -1139,7 +1132,8 @@ def telegram_mesaj_gonder(mesaj, reply_to_message_id=None):
 def aktif_formasyonlari_kontrol_et(aktifler, ozet):
     degisen_anahtarlar = []
     for anahtar, kayit in list(aktifler.items()):
-        if kayit.get("durum") != "AKTIF":
+        if kayit.get("durum") != "AKTIF" or kayit.get("yon") != "YUKARI":
+            degisen_anahtarlar.append(anahtar)
             continue
         sembol = kayit.get("sembol")
         periyot = kayit.get("periyot")
@@ -1166,8 +1160,7 @@ def aktif_formasyonlari_kontrol_et(aktifler, ozet):
 
         # 1. Ön Uyarı -> Teyitli Kırılım
         if kayit.get("asama") == "ON_UYARI" and boyun > 0:
-            kirildi = (yon == "YUKARI" and son_fiyat >= boyun) or (yon == "ASAGI" and son_fiyat <= boyun)
-            if kirildi:
+            if son_fiyat >= boyun:
                 kayit["asama"] = "TEYITLI"
                 teyit_msg = (
                     f"🟢 *TEYİTLİ KIRILIM ONAYI* (MSNGR)\n"
@@ -1181,7 +1174,7 @@ def aktif_formasyonlari_kontrol_et(aktifler, ozet):
 
         # 2. İz Süren Stop (Breakeven: +%3 kâra geçince stopu maliyete çek)
         if not kayit.get("maliyete_cekildi") and giris > 0:
-            if yon == "YUKARI" and son_fiyat >= giris * 1.03 and stop < giris:
+            if son_fiyat >= giris * 1.03 and stop < giris:
                 kayit["stop"] = round(giris, 2)
                 kayit["maliyete_cekildi"] = True
                 stop = kayit["stop"]
@@ -1192,34 +1185,16 @@ def aktif_formasyonlari_kontrol_et(aktifler, ozet):
                     reply_to_message_id=msg_id,
                 )
                 time.sleep(0.4)
-            elif yon == "ASAGI" and son_fiyat <= giris * 0.97 and stop > giris:
-                kayit["stop"] = round(giris, 2)
-                kayit["maliyete_cekildi"] = True
-                stop = kayit["stop"]
-                telegram_mesaj_gonder(
-                    f"🛡️ *STOP MALİYETİNE ÇEKİLDİ* (MSNGR)\n"
-                    f"• *{sembol}* ({etiket_tf}) +%3 kâra ulaştı.\n"
-                    f"• Yeni Stop: *{stop:.2f} TL* (Risk Sıfırlandı)",
-                    reply_to_message_id=msg_id,
-                )
-                time.sleep(0.4)
+                continue
 
-        # 3. %100 Teorik Hedef ve Kapanmış Mum Stop Kontrolü
+        # 3. %100 Teorik Hedef ve Güncel Fiyat Stop Kontrolü
         sonuc_durum, durum_detay = None, ""
-        if yon == "YUKARI":
-            if son_fiyat >= hedef:
-                sonuc_durum, durum_detay = "BASARILI", "HEDEF TAMAM"
-            elif kapanis_fiyat <= stop:
-                sonuc_durum, durum_detay = "STOP", "STOP"
-            elif boyun > 0 and kapanis_fiyat < boyun * 0.95:
-                sonuc_durum, durum_detay = "IPTAL", "İPTAL"
-        elif yon == "ASAGI":
-            if son_fiyat <= hedef:
-                sonuc_durum, durum_detay = "BASARILI", "HEDEF TAMAM"
-            elif kapanis_fiyat >= stop:
-                sonuc_durum, durum_detay = "STOP", "STOP"
-            elif boyun > 0 and kapanis_fiyat > boyun * 1.05:
-                sonuc_durum, durum_detay = "IPTAL", "İPTAL"
+        if son_fiyat >= hedef:
+            sonuc_durum, durum_detay = "BASARILI", "HEDEF TAMAM"
+        elif son_fiyat <= stop:
+            sonuc_durum, durum_detay = "STOP", "STOP"
+        elif boyun > 0 and kapanis_fiyat < boyun * 0.95:
+            sonuc_durum, durum_detay = "IPTAL", "İPTAL"
 
         if sonuc_durum:
             kayit["durum"] = sonuc_durum
@@ -1252,18 +1227,18 @@ def gun_sonu_raporu_gonder(aktifler, ozet):
     simdi = tr_simdi()
     manuel_mi = os.getenv("GITHUB_EVENT_NAME") == "workflow_dispatch"
     if manuel_mi:
-        aktif_sayisi = sum(1 for v in aktifler.values() if v.get("durum") == "AKTIF")
+        aktif_sayisi = sum(1 for v in aktifler.values() if v.get("durum") == "AKTIF" and v.get("yon") == "YUKARI")
         gorsel = ozet_tablo_gorseli_olustur(ozet, aktifler, rapor_baslik="MANUEL TEST ÖZET KARNESİ")
-        caption = f"📊 *MSNGR Test Özet Raporu* ({simdi.strftime('%d.%m.%Y %H:%M')})\nAktif Takip: *{aktif_sayisi}*"
+        caption = f"📊 *MSNGR Test Özet Raporu* ({simdi.strftime('%d.%m.%Y %H:%M')})\nAktif Alış Takip: *{aktif_sayisi}*"
         if gorsel:
             telegram_foto_gonder(gorsel, caption)
         return
     if simdi.weekday() >= 5:
         return
-    aktif_sayisi = sum(1 for v in aktifler.values() if v.get("durum") == "AKTIF")
+    aktif_sayisi = sum(1 for v in aktifler.values() if v.get("durum") == "AKTIF" and v.get("yon") == "YUKARI")
     if (13, 0) <= (simdi.hour, simdi.minute) <= (14, 30) and not ozet.get("ogle_gonderildi"):
         gorsel = ozet_tablo_gorseli_olustur(ozet, aktifler, rapor_baslik="SABAH SEANSI KARNESİ (13:02)")
-        caption = f"📊 *MSNGR Sabah Seansı Özeti* ({ozet.get('tarih')})\nAktif: *{aktif_sayisi}* | Yeni: *{len(ozet.get('yeni', []))}* | Hedef Tamam: *{len(ozet.get('basarili', []))}*"
+        caption = f"📊 *MSNGR Sabah Seansı Özeti* ({ozet.get('tarih')})\nAktif Alış Takip: *{aktif_sayisi}* | Yeni Alım: *{len(ozet.get('yeni', []))}* | Hedef Tamam: *{len(ozet.get('basarili', []))}*"
         mid = telegram_foto_gonder(gorsel, caption) if gorsel else telegram_mesaj_gonder(caption)
         if mid:
             ozet["ogle_gonderildi"] = True
@@ -1272,7 +1247,7 @@ def gun_sonu_raporu_gonder(aktifler, ozet):
         gorsel = ozet_tablo_gorseli_olustur(ozet, aktifler, rapor_baslik="GÜN SONU ÖZET KARNESİ (18:15)")
         caption = (
             f"📊 *MSNGR Gün Sonu Özet Raporu* ({ozet.get('tarih')})\n"
-            f"Aktif: *{aktif_sayisi}* | Yeni: *{len(ozet.get('yeni', []))}* | "
+            f"Aktif Alış Takip: *{aktif_sayisi}* | Yeni Alım: *{len(ozet.get('yeni', []))}* | "
             f"Hedef Tamam: *{len(ozet.get('basarili', []))}* | Stop: *{len(ozet.get('stop', []))}*"
         )
         mid = telegram_foto_gonder(gorsel, caption) if gorsel else telegram_mesaj_gonder(caption)
@@ -1300,6 +1275,9 @@ def _sinyal_isle(df, sembol, periyot, sonuc, kategori, aktifler, ozet, xu100_guc
     if not rr_ok:
         return
     anahtar = f"{sembol}_{periyot}_{kategori}_{formasyon_ad}_{yon}"
+    uyari_listesi = ozet.setdefault("uyarilar", [])
+    if anahtar in uyari_listesi:
+        return
     mevcut = aktifler.get(anahtar)
     if mevcut and mevcut.get("durum") == "AKTIF":
         return
@@ -1342,6 +1320,26 @@ def _sinyal_isle(df, sembol, periyot, sonuc, kategori, aktifler, ozet, xu100_guc
         df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, yon,
         kirilim_etiket, rr, rsi, hacim_orani, skor=skor, fk_str=fk_str, pddd_str=pddd_str
     )
+
+    # AŞAĞI YÖNLÜ İSE SADECE PORTFÖY KORUMA/SATIŞ UYARISI AT, TAKİP VE KAR/ZARAR LİSTESİNE EKLEME
+    if yon == "ASAGI":
+        uyari_mesaj = (
+            f"⚠️ *DÜŞÜŞ / SATIŞ BASKISI UYARISI* (MSNGR)\n"
+            f"• *{sembol}* (*{etiket_tf}*) | *{kirilim_etiket}* | ★ *{skor}/10*\n"
+            f"• {kategori}: *{formasyon_ad}* (Aşağı Kırılım)\n"
+            f"• Fiyat: *{fiyat:.2f}* | Destek/Boyun: *{boyun:.2f}* (%{fark_pct:+.2f})\n"
+            f"• Olası Düşüş Hedefi: *{hedef:.2f}* | İptal/Stop: *{stop:.2f}*\n"
+            f"• RSI(14): *{rsi}* | Hacim: *{hacim_orani}x*\n"
+            f"📌 _Portföyde varsa koruma/satış değerlendirilebilir; nakitteyseniz dönüş sinyali beklenmelidir._"
+        )
+        mid = telegram_foto_gonder(grafik_yolu, uyari_mesaj) if grafik_yolu else telegram_mesaj_gonder(uyari_mesaj)
+        if mid:
+            uyari_listesi.append(anahtar)
+            json_kaydet(OZET_DOSYASI, ozet)
+            time.sleep(1.2)
+        return
+
+    # YUKARI YÖNLÜ ALIM SİNYALİ (TAKİP + KARNE DAHİL)
     mesaj = (
         f"{durum_ikon} *{sembol}* (*{etiket_tf}*) | *{kirilim_etiket}* | ★ *{skor}/10*\n"
         f"• {kategori}: *{formasyon_ad}* ({yon})\n"
