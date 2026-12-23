@@ -123,6 +123,76 @@
       "ikon": "○",
       "fark_str": "%+1.41",
       "fiyat": 0.72
+    },
+    {
+      "sembol": "ATAGY",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Alçalan Kama",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-2.48",
+      "fiyat": 6.69
+    },
+    {
+      "sembol": "DYOBY",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-2.20",
+      "fiyat": 7.1
+    },
+    {
+      "sembol": "MACKO",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-0.94",
+      "fiyat": 20.98
+    },
+    {
+      "sembol": "MEDTR",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Alçalan Kama",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-2.26",
+      "fiyat": 16.0
+    },
+    {
+      "sembol": "POLTK",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-1.96",
+      "fiyat": 1896.0
+    },
+    {
+      "sembol": "RAYSG",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Alçalan Kama",
+      "yon": "YUKARI",
+      "ikon": "●",
+      "fark_str": "%+0.00",
+      "fiyat": 82.85
+    },
+    {
+      "sembol": "TURSG",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-1.18",
+      "fiyat": 2.51
     }
   ],
   "basarili": [],
@@ -140,6 +210,34 @@
       "periyot_kisa": "1S",
       "formasyon": "Fib Dip Bölgesi AL",
       "fiyat": 1.21
+    },
+    {
+      "sembol": "BAKAB",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "fiyat": 21.92
+    },
+    {
+      "sembol": "MAKTK",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "fiyat": 4.65
+    },
+    {
+      "sembol": "MNDTR",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "fiyat": 2.48
+    },
+    {
+      "sembol": "TMPOL",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "fiyat": 58.8
     }
   ],
   "iptal": []
