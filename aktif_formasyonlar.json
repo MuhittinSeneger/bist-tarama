@@ -209,7 +209,8 @@
     "giris_fiyat": 11090.73,
     "tarih": "2026-12-21 18:11",
     "durum": "AKTIF",
-    "message_id": 536
+    "message_id": 536,
+    "son_fiyat": 10949.43
   },
   "AAGYO_1d_FIBO_Fib Dip AL (Erken)_YUKARI": {
     "sembol": "AAGYO",
@@ -224,7 +225,8 @@
     "tarih": "2026-12-21 18:11",
     "durum": "AKTIF",
     "message_id": 537,
-    "maliyete_cekildi": true
+    "maliyete_cekildi": true,
+    "son_fiyat": 8.08
   },
   "AFYON_1d_FIBO_Fib Dip AL (Erken)_YUKARI": {
     "sembol": "AFYON",
@@ -238,7 +240,8 @@
     "giris_fiyat": 10.09,
     "tarih": "2026-12-21 18:11",
     "durum": "AKTIF",
-    "message_id": 540
+    "message_id": 540,
+    "son_fiyat": 9.66
   },
   "AGYO_1d_FORMASYON_İkili Dip_YUKARI": {
     "sembol": "AGYO",
@@ -252,7 +255,8 @@
     "giris_fiyat": 5.65,
     "tarih": "2026-12-21 18:11",
     "durum": "AKTIF",
-    "message_id": 541
+    "message_id": 541,
+    "son_fiyat": 5.47
   },
   "ALARK_1d_FORMASYON_İkili Dip_YUKARI": {
     "sembol": "ALARK",
@@ -266,7 +270,8 @@
     "giris_fiyat": 107.4,
     "tarih": "2026-12-21 18:12",
     "durum": "AKTIF",
-    "message_id": 542
+    "message_id": 542,
+    "son_fiyat": 104.9
   },
   "ANSGR_1d_FIBO_Fib Dip AL (Erken)_YUKARI": {
     "sembol": "ANSGR",
@@ -280,7 +285,8 @@
     "giris_fiyat": 20.96,
     "tarih": "2026-12-21 18:12",
     "durum": "AKTIF",
-    "message_id": 544
+    "message_id": 544,
+    "son_fiyat": 21.0
   },
   "ARDYZ_1d_FIBO_Fib Dip AL (Erken)_YUKARI": {
     "sembol": "ARDYZ",
@@ -294,7 +300,8 @@
     "giris_fiyat": 47.66,
     "tarih": "2026-12-21 18:12",
     "durum": "AKTIF",
-    "message_id": 545
+    "message_id": 545,
+    "son_fiyat": 45.26
   },
   "ATAGY_1d_FIBO_Fib Dip AL (Erken)_YUKARI": {
     "sembol": "ATAGY",
@@ -308,7 +315,8 @@
     "giris_fiyat": 6.49,
     "tarih": "2026-12-21 18:12",
     "durum": "AKTIF",
-    "message_id": 546
+    "message_id": 546,
+    "son_fiyat": 6.4
   },
   "ATAKP_1d_FIBO_Fib Dip AL (Erken)_YUKARI": {
     "sembol": "ATAKP",
@@ -322,7 +330,8 @@
     "giris_fiyat": 32.44,
     "tarih": "2026-12-21 18:12",
     "durum": "AKTIF",
-    "message_id": 548
+    "message_id": 548,
+    "son_fiyat": 31.5
   },
   "AYGAZ_1d_FIBO_Fib Dip AL (Erken)_YUKARI": {
     "sembol": "AYGAZ",
@@ -336,7 +345,8 @@
     "giris_fiyat": 241.9,
     "tarih": "2026-12-21 18:13",
     "durum": "AKTIF",
-    "message_id": 549
+    "message_id": 549,
+    "son_fiyat": 235.7
   },
   "BEGYO_1d_FORMASYON_OBO_ASAGI": {
     "sembol": "BEGYO",
@@ -350,7 +360,8 @@
     "giris_fiyat": 2.28,
     "tarih": "2026-12-21 18:13",
     "durum": "AKTIF",
-    "message_id": 551
+    "message_id": 551,
+    "son_fiyat": 2.37
   },
   "BETAE_1d_FIBO_Fib Dip AL (Erken)_YUKARI": {
     "sembol": "BETAE",
@@ -364,7 +375,8 @@
     "giris_fiyat": 46.28,
     "tarih": "2026-12-21 18:13",
     "durum": "AKTIF",
-    "message_id": 552
+    "message_id": 552,
+    "son_fiyat": 44.12
   },
   "BRYAT_1d_FIBO_Fib Dip AL (Erken)_YUKARI": {
     "sembol": "BRYAT",
@@ -378,7 +390,8 @@
     "giris_fiyat": 1175.0,
     "tarih": "2026-12-21 18:14",
     "durum": "AKTIF",
-    "message_id": 554
+    "message_id": 554,
+    "son_fiyat": 1111.0
   },
   "CELHA_1d_FORMASYON_İkili Tepe_ASAGI": {
     "sembol": "CELHA",
@@ -392,7 +405,8 @@
     "giris_fiyat": 31.08,
     "tarih": "2026-12-21 18:14",
     "durum": "AKTIF",
-    "message_id": 555
+    "message_id": 555,
+    "son_fiyat": 30.4
   },
   "DEVA_1d_FIBO_Fib Dip AL (Erken)_YUKARI": {
     "sembol": "DEVA",
@@ -406,7 +420,8 @@
     "giris_fiyat": 68.7,
     "tarih": "2026-12-21 18:15",
     "durum": "AKTIF",
-    "message_id": 557
+    "message_id": 557,
+    "son_fiyat": 69.95
   },
   "DGGYO_1d_FIBO_Fib Dip AL (Erken)_YUKARI": {
     "sembol": "DGGYO",
@@ -420,7 +435,8 @@
     "giris_fiyat": 21.88,
     "tarih": "2026-12-21 18:15",
     "durum": "AKTIF",
-    "message_id": 558
+    "message_id": 558,
+    "son_fiyat": 19.65
   },
   "ENJSA_1d_FORMASYON_Ters Fincan Kulp_ASAGI": {
     "sembol": "ENJSA",
@@ -434,7 +450,8 @@
     "giris_fiyat": 106.3,
     "tarih": "2026-12-21 18:16",
     "durum": "AKTIF",
-    "message_id": 560
+    "message_id": 560,
+    "son_fiyat": 103.7
   },
   "FONET_1d_FIBO_Fib Dip AL (Erken)_YUKARI": {
     "sembol": "FONET",
@@ -448,7 +465,8 @@
     "giris_fiyat": 3.47,
     "tarih": "2026-12-21 18:16",
     "durum": "AKTIF",
-    "message_id": 561
+    "message_id": 561,
+    "son_fiyat": 3.37
   },
   "FROTO_1d_FIBO_Fib Dip AL (Erken)_YUKARI": {
     "sembol": "FROTO",
@@ -462,7 +480,8 @@
     "giris_fiyat": 62.9,
     "tarih": "2026-12-21 18:16",
     "durum": "AKTIF",
-    "message_id": 562
+    "message_id": 562,
+    "son_fiyat": 60.7
   },
   "GRSEL_1d_FIBO_Fib Dip AL (Erken)_YUKARI": {
     "sembol": "GRSEL",
@@ -476,7 +495,8 @@
     "giris_fiyat": 215.4,
     "tarih": "2026-12-21 18:17",
     "durum": "AKTIF",
-    "message_id": 566
+    "message_id": 566,
+    "son_fiyat": 216.0
   },
   "IHYAY_1d_FORMASYON_OBO_ASAGI": {
     "sembol": "IHYAY",
@@ -490,7 +510,8 @@
     "giris_fiyat": 0.74,
     "tarih": "2026-12-21 18:17",
     "durum": "AKTIF",
-    "message_id": 569
+    "message_id": 569,
+    "son_fiyat": 0.73
   },
   "ISGYO_1d_FIBO_Fib Dip AL (Erken)_YUKARI": {
     "sembol": "ISGYO",
@@ -504,7 +525,8 @@
     "giris_fiyat": 16.53,
     "tarih": "2026-12-21 18:18",
     "durum": "AKTIF",
-    "message_id": 571
+    "message_id": 571,
+    "son_fiyat": 16.03
   },
   "ISMEN_1d_FIBO_Fib Dip AL (Erken)_YUKARI": {
     "sembol": "ISMEN",
@@ -518,7 +540,8 @@
     "giris_fiyat": 25.46,
     "tarih": "2026-12-21 18:18",
     "durum": "AKTIF",
-    "message_id": 572
+    "message_id": 572,
+    "son_fiyat": 25.3
   },
   "KATMR_1d_FORMASYON_OBO_ASAGI": {
     "sembol": "KATMR",
@@ -533,7 +556,8 @@
     "tarih": "2026-12-21 18:18",
     "durum": "AKTIF",
     "message_id": 573,
-    "maliyete_cekildi": true
+    "maliyete_cekildi": true,
+    "son_fiyat": 1.03
   },
   "KCHOL_1d_FORMASYON_Ters Fincan Kulp_ASAGI": {
     "sembol": "KCHOL",
@@ -547,7 +571,8 @@
     "giris_fiyat": 181.4,
     "tarih": "2026-12-21 18:18",
     "durum": "AKTIF",
-    "message_id": 574
+    "message_id": 574,
+    "son_fiyat": 180.3
   },
   "KUVVA_1d_FIBO_Fib Dip AL (Erken)_YUKARI": {
     "sembol": "KUVVA",
@@ -561,7 +586,8 @@
     "giris_fiyat": 68.6,
     "tarih": "2026-12-21 18:19",
     "durum": "AKTIF",
-    "message_id": 576
+    "message_id": 576,
+    "son_fiyat": 64.9
   },
   "LILAK_1d_FIBO_Fib Dip AL (Erken)_YUKARI": {
     "sembol": "LILAK",
@@ -575,7 +601,8 @@
     "giris_fiyat": 18.14,
     "tarih": "2026-12-21 18:19",
     "durum": "AKTIF",
-    "message_id": 578
+    "message_id": 578,
+    "son_fiyat": 17.3
   },
   "LOGO_1d_FORMASYON_İkili Tepe_ASAGI": {
     "sembol": "LOGO",
@@ -589,7 +616,8 @@
     "giris_fiyat": 118.5,
     "tarih": "2026-12-21 18:19",
     "durum": "AKTIF",
-    "message_id": 579
+    "message_id": 579,
+    "son_fiyat": 115.3
   },
   "LXGYO_1d_FIBO_Fib Dip AL (Erken)_YUKARI": {
     "sembol": "LXGYO",
@@ -604,7 +632,8 @@
     "tarih": "2026-12-21 18:19",
     "durum": "AKTIF",
     "message_id": 581,
-    "maliyete_cekildi": true
+    "maliyete_cekildi": true,
+    "son_fiyat": 5.5
   },
   "MAKIM_1d_FIBO_Fib Dip AL (Erken)_YUKARI": {
     "sembol": "MAKIM",
@@ -618,7 +647,8 @@
     "giris_fiyat": 11.24,
     "tarih": "2026-12-21 18:19",
     "durum": "AKTIF",
-    "message_id": 583
+    "message_id": 583,
+    "son_fiyat": 10.48
   },
   "MEPET_1d_FIBO_Fib Dip AL (Erken)_YUKARI": {
     "sembol": "MEPET",
@@ -632,7 +662,8 @@
     "giris_fiyat": 14.69,
     "tarih": "2026-12-21 18:20",
     "durum": "AKTIF",
-    "message_id": 584
+    "message_id": 584,
+    "son_fiyat": 13.56
   },
   "MPARK_1d_FORMASYON_TOBO_YUKARI": {
     "sembol": "MPARK",
@@ -646,7 +677,8 @@
     "giris_fiyat": 450.0,
     "tarih": "2026-12-21 18:20",
     "durum": "AKTIF",
-    "message_id": 585
+    "message_id": 585,
+    "son_fiyat": 441.25
   },
   "OYAKC_1d_FIBO_Fib Dip AL (Erken)_YUKARI": {
     "sembol": "OYAKC",
@@ -660,7 +692,8 @@
     "giris_fiyat": 17.55,
     "tarih": "2026-12-21 18:21",
     "durum": "AKTIF",
-    "message_id": 588
+    "message_id": 588,
+    "son_fiyat": 16.41
   },
   "PLTUR_1d_FIBO_Fib Dip AL (Erken)_YUKARI": {
     "sembol": "PLTUR",
@@ -674,7 +707,8 @@
     "giris_fiyat": 13.54,
     "tarih": "2026-12-21 18:21",
     "durum": "AKTIF",
-    "message_id": 589
+    "message_id": 589,
+    "son_fiyat": 12.93
   },
   "RGYAS_1d_FIBO_Fib Dip AL (Erken)_YUKARI": {
     "sembol": "RGYAS",
@@ -688,7 +722,8 @@
     "giris_fiyat": 154.7,
     "tarih": "2026-12-21 18:22",
     "durum": "AKTIF",
-    "message_id": 591
+    "message_id": 591,
+    "son_fiyat": 149.2
   },
   "RYSAS_1d_FIBO_Fib Dip AL (Erken)_YUKARI": {
     "sembol": "RYSAS",
@@ -702,7 +737,8 @@
     "giris_fiyat": 22.68,
     "tarih": "2026-12-21 18:22",
     "durum": "AKTIF",
-    "message_id": 592
+    "message_id": 592,
+    "son_fiyat": 22.56
   },
   "SAHOL_1d_FIBO_Fib Dip AL (Erken)_YUKARI": {
     "sembol": "SAHOL",
@@ -716,7 +752,8 @@
     "giris_fiyat": 75.7,
     "tarih": "2026-12-21 18:22",
     "durum": "AKTIF",
-    "message_id": 593
+    "message_id": 593,
+    "son_fiyat": 74.1
   },
   "THYAO_1d_FORMASYON_Fincan Kulp_YUKARI": {
     "sembol": "THYAO",
@@ -730,7 +767,8 @@
     "giris_fiyat": 339.5,
     "tarih": "2026-12-21 18:23",
     "durum": "AKTIF",
-    "message_id": 597
+    "message_id": 597,
+    "son_fiyat": 339.0
   },
   "TKNSA_1d_FORMASYON_OBO_ASAGI": {
     "sembol": "TKNSA",
@@ -744,7 +782,8 @@
     "giris_fiyat": 10.67,
     "tarih": "2026-12-21 18:23",
     "durum": "AKTIF",
-    "message_id": 598
+    "message_id": 598,
+    "son_fiyat": 10.83
   },
   "TSGYO_1d_FIBO_Fib Dip AL (Erken)_YUKARI": {
     "sembol": "TSGYO",
@@ -758,7 +797,8 @@
     "giris_fiyat": 4.14,
     "tarih": "2026-12-21 18:23",
     "durum": "AKTIF",
-    "message_id": 599
+    "message_id": 599,
+    "son_fiyat": 3.78
   },
   "ULUFA_1d_FORMASYON_Ters Fincan Kulp_ASAGI": {
     "sembol": "ULUFA",
@@ -772,7 +812,8 @@
     "giris_fiyat": 1.41,
     "tarih": "2026-12-21 18:24",
     "durum": "AKTIF",
-    "message_id": 601
+    "message_id": 601,
+    "son_fiyat": 1.45
   },
   "ULUSE_1d_FORMASYON_OBO_ASAGI": {
     "sembol": "ULUSE",
@@ -787,7 +828,8 @@
     "tarih": "2026-12-21 18:24",
     "durum": "AKTIF",
     "message_id": 602,
-    "maliyete_cekildi": true
+    "maliyete_cekildi": true,
+    "son_fiyat": 106.2
   },
   "YKBNK_1d_FORMASYON_Ters Fincan Kulp_ASAGI": {
     "sembol": "YKBNK",
@@ -801,7 +843,8 @@
     "giris_fiyat": 31.6,
     "tarih": "2026-12-21 18:24",
     "durum": "AKTIF",
-    "message_id": 604
+    "message_id": 604,
+    "son_fiyat": 31.82
   },
   "YKBNK_1d_FIBO_Fib Dip AL (Erken)_YUKARI": {
     "sembol": "YKBNK",
@@ -815,7 +858,8 @@
     "giris_fiyat": 31.6,
     "tarih": "2026-12-21 18:24",
     "durum": "AKTIF",
-    "message_id": 605
+    "message_id": 605,
+    "son_fiyat": 31.82
   },
   "ATATP_1d_FIBO_Fib Dip AL (Erken)_YUKARI": {
     "sembol": "ATATP",
@@ -829,7 +873,8 @@
     "giris_fiyat": 190.8,
     "tarih": "2026-12-21 19:09",
     "durum": "AKTIF",
-    "message_id": 644
+    "message_id": 644,
+    "son_fiyat": 177.0
   },
   "AVPGY_1d_FORMASYON_İkili Tepe_ASAGI": {
     "sembol": "AVPGY",
@@ -844,7 +889,8 @@
     "tarih": "2026-12-21 19:10",
     "durum": "AKTIF",
     "message_id": 645,
-    "maliyete_cekildi": true
+    "maliyete_cekildi": true,
+    "son_fiyat": 45.62
   },
   "XU030_1d_FIBO_Fib Dip Bölgesi AL_YUKARI": {
     "sembol": "XU030",
@@ -859,7 +905,8 @@
     "giris_fiyat": 14054.83,
     "tarih": "2026-12-22 00:59",
     "durum": "AKTIF",
-    "message_id": 695
+    "message_id": 695,
+    "son_fiyat": 13892.73
   },
   "ATAGY_1d_FIBO_Fib Dip Bölgesi AL_YUKARI": {
     "sembol": "ATAGY",
@@ -874,7 +921,8 @@
     "giris_fiyat": 6.42,
     "tarih": "2026-12-22 01:00",
     "durum": "AKTIF",
-    "message_id": 697
+    "message_id": 697,
+    "son_fiyat": 6.4
   },
   "CCOLA_1d_FORMASYON_Simetrik Üçgen_ASAGI": {
     "sembol": "CCOLA",
@@ -889,7 +937,8 @@
     "giris_fiyat": 77.5,
     "tarih": "2026-12-22 01:00",
     "durum": "AKTIF",
-    "message_id": 698
+    "message_id": 698,
+    "son_fiyat": 76.45
   },
   "DARDL_1d_FORMASYON_Alçalan Üçgen_ASAGI": {
     "sembol": "DARDL",
@@ -905,7 +954,8 @@
     "tarih": "2026-12-22 01:01",
     "durum": "AKTIF",
     "message_id": 699,
-    "maliyete_cekildi": true
+    "maliyete_cekildi": true,
+    "son_fiyat": 0.73
   },
   "ECZYT_1d_FORMASYON_Simetrik Üçgen_ASAGI": {
     "sembol": "ECZYT",
@@ -921,7 +971,8 @@
     "tarih": "2026-12-22 01:01",
     "durum": "AKTIF",
     "message_id": 701,
-    "maliyete_cekildi": true
+    "maliyete_cekildi": true,
+    "son_fiyat": 126.7
   },
   "GSDDE_1d_FORMASYON_Alçalan Üçgen_ASAGI": {
     "sembol": "GSDDE",
@@ -936,7 +987,8 @@
     "giris_fiyat": 8.39,
     "tarih": "2026-12-22 01:02",
     "durum": "AKTIF",
-    "message_id": 702
+    "message_id": 702,
+    "son_fiyat": 8.3
   },
   "KAPLM_1d_FORMASYON_Alçalan Üçgen_ASAGI": {
     "sembol": "KAPLM",
@@ -952,7 +1004,8 @@
     "tarih": "2026-12-22 01:02",
     "durum": "AKTIF",
     "message_id": 705,
-    "maliyete_cekildi": true
+    "maliyete_cekildi": true,
+    "son_fiyat": 76.9
   },
   "KOTON_1d_FORMASYON_Alçalan Üçgen_ASAGI": {
     "sembol": "KOTON",
@@ -968,7 +1021,8 @@
     "tarih": "2026-12-22 01:02",
     "durum": "AKTIF",
     "message_id": 706,
-    "maliyete_cekildi": true
+    "maliyete_cekildi": true,
+    "son_fiyat": 7.2
   },
   "TSKB_1d_FORMASYON_Alçalan Üçgen_ASAGI": {
     "sembol": "TSKB",
@@ -983,7 +1037,8 @@
     "giris_fiyat": 8.46,
     "tarih": "2026-12-22 01:03",
     "durum": "AKTIF",
-    "message_id": 708
+    "message_id": 708,
+    "son_fiyat": 8.47
   },
   "VAKKO_1d_FORMASYON_Alçalan Üçgen_ASAGI": {
     "sembol": "VAKKO",
@@ -999,7 +1054,8 @@
     "tarih": "2026-12-22 01:03",
     "durum": "AKTIF",
     "message_id": 709,
-    "maliyete_cekildi": true
+    "maliyete_cekildi": true,
+    "son_fiyat": 38.52
   },
   "AKMGY_1d_FORMASYON_Alçalan Kama_YUKARI": {
     "sembol": "AKMGY",
@@ -1014,7 +1070,8 @@
     "giris_fiyat": 176.1,
     "tarih": "2026-12-22 01:38",
     "durum": "AKTIF",
-    "message_id": 710
+    "message_id": 710,
+    "son_fiyat": 169.6
   },
   "ENKAI_1h_FIBO_Fib Tepe SAT_ASAGI": {
     "sembol": "ENKAI",
@@ -1029,7 +1086,8 @@
     "giris_fiyat": 80.35,
     "tarih": "2026-12-22 10:24",
     "durum": "AKTIF",
-    "message_id": 714
+    "message_id": 714,
+    "son_fiyat": 78.6
   },
   "IHLGM_1h_FORMASYON_Yükselen Kama_ASAGI": {
     "sembol": "IHLGM",
@@ -1044,7 +1102,8 @@
     "giris_fiyat": 1.25,
     "tarih": "2026-12-22 10:25",
     "durum": "AKTIF",
-    "message_id": 715
+    "message_id": 715,
+    "son_fiyat": 1.23
   },
   "SMRTG_1h_FORMASYON_Yükselen Kama_ASAGI": {
     "sembol": "SMRTG",
@@ -1060,7 +1119,8 @@
     "tarih": "2026-12-22 10:28",
     "durum": "AKTIF",
     "message_id": 719,
-    "maliyete_cekildi": true
+    "maliyete_cekildi": true,
+    "son_fiyat": 3.25
   },
   "MEGMT_1h_FORMASYON_Ters Fincan Kulp_ASAGI": {
     "sembol": "MEGMT",
@@ -1076,7 +1136,8 @@
     "tarih": "2026-12-22 12:39",
     "durum": "AKTIF",
     "message_id": 727,
-    "maliyete_cekildi": true
+    "maliyete_cekildi": true,
+    "son_fiyat": 2.78
   },
   "LXGYO_1d_FIBO_Fib Dip Bölgesi AL_YUKARI": {
     "sembol": "LXGYO",
@@ -1091,7 +1152,8 @@
     "giris_fiyat": 5.45,
     "tarih": "2026-12-22 13:36",
     "durum": "AKTIF",
-    "message_id": 737
+    "message_id": 737,
+    "son_fiyat": 5.5
   },
   "KMPUR_1h_FORMASYON_İkili Tepe_ASAGI": {
     "sembol": "KMPUR",
@@ -1106,7 +1168,8 @@
     "giris_fiyat": 10.54,
     "tarih": "2026-12-22 15:31",
     "durum": "AKTIF",
-    "message_id": 748
+    "message_id": 748,
+    "son_fiyat": 10.3
   },
   "TRCAS_1d_FORMASYON_Alçalan Kama_YUKARI": {
     "sembol": "TRCAS",
@@ -1121,7 +1184,8 @@
     "giris_fiyat": 34.3,
     "tarih": "2026-12-22 15:33",
     "durum": "AKTIF",
-    "message_id": 750
+    "message_id": 750,
+    "son_fiyat": 33.8
   },
   "XU100_1h_FORMASYON_İkili Dip_YUKARI": {
     "sembol": "XU100",
@@ -1136,7 +1200,8 @@
     "giris_fiyat": 10951.04,
     "tarih": "2026-12-22 16:46",
     "durum": "AKTIF",
-    "message_id": 754
+    "message_id": 754,
+    "son_fiyat": 10949.43
   },
   "ALGYO_1h_FIBO_Fib Dip Bölgesi AL_YUKARI": {
     "sembol": "ALGYO",
@@ -1151,7 +1216,8 @@
     "giris_fiyat": 2.26,
     "tarih": "2026-12-22 16:47",
     "durum": "AKTIF",
-    "message_id": 755
+    "message_id": 755,
+    "son_fiyat": 2.25
   },
   "ARSAN_1h_FIBO_Fib Dip Bölgesi AL_YUKARI": {
     "sembol": "ARSAN",
@@ -1166,7 +1232,8 @@
     "giris_fiyat": 2.93,
     "tarih": "2026-12-22 16:47",
     "durum": "AKTIF",
-    "message_id": 756
+    "message_id": 756,
+    "son_fiyat": 2.97
   },
   "ASGYO_1h_FORMASYON_İkili Dip_YUKARI": {
     "sembol": "ASGYO",
@@ -1181,7 +1248,8 @@
     "giris_fiyat": 8.07,
     "tarih": "2026-12-22 16:48",
     "durum": "AKTIF",
-    "message_id": 757
+    "message_id": 757,
+    "son_fiyat": 8.17
   },
   "DNISI_1h_FIBO_Fib Dip Bölgesi AL_YUKARI": {
     "sembol": "DNISI",
@@ -1196,7 +1264,8 @@
     "giris_fiyat": 3.01,
     "tarih": "2026-12-22 16:48",
     "durum": "AKTIF",
-    "message_id": 758
+    "message_id": 758,
+    "son_fiyat": 3.0
   },
   "GLCVY_1h_FIBO_Fib Dip Bölgesi AL_YUKARI": {
     "sembol": "GLCVY",
@@ -1211,7 +1280,8 @@
     "giris_fiyat": 30.2,
     "tarih": "2026-12-22 16:50",
     "durum": "AKTIF",
-    "message_id": 759
+    "message_id": 759,
+    "son_fiyat": 29.8
   },
   "MEDTR_1h_FIBO_Fib Dip Bölgesi AL_YUKARI": {
     "sembol": "MEDTR",
@@ -1226,7 +1296,8 @@
     "giris_fiyat": 15.98,
     "tarih": "2026-12-22 16:52",
     "durum": "AKTIF",
-    "message_id": 764
+    "message_id": 764,
+    "son_fiyat": 15.73
   },
   "RUBNS_1h_FIBO_Fib Dip Bölgesi AL_YUKARI": {
     "sembol": "RUBNS",
@@ -1241,7 +1312,8 @@
     "giris_fiyat": 10.32,
     "tarih": "2026-12-22 16:52",
     "durum": "AKTIF",
-    "message_id": 766
+    "message_id": 766,
+    "son_fiyat": 10.25
   },
   "TABGD_1h_FIBO_Fib Dip Bölgesi AL_YUKARI": {
     "sembol": "TABGD",
@@ -1257,7 +1329,8 @@
     "tarih": "2026-12-22 16:53",
     "durum": "AKTIF",
     "message_id": 767,
-    "maliyete_cekildi": true
+    "maliyete_cekildi": true,
+    "son_fiyat": 166.8
   },
   "TTKOM_1d_FORMASYON_Alçalan Üçgen_ASAGI": {
     "sembol": "TTKOM",
@@ -1272,7 +1345,8 @@
     "giris_fiyat": 40.08,
     "tarih": "2026-12-22 16:53",
     "durum": "AKTIF",
-    "message_id": 768
+    "message_id": 768,
+    "son_fiyat": 40.42
   },
   "USHOL_1h_FORMASYON_Alçalan Üçgen_ASAGI": {
     "sembol": "USHOL",
@@ -1288,7 +1362,8 @@
     "tarih": "2026-12-22 16:53",
     "durum": "AKTIF",
     "message_id": 769,
-    "maliyete_cekildi": true
+    "maliyete_cekildi": true,
+    "son_fiyat": 50.0
   },
   "XU030_1h_FORMASYON_İkili Dip_YUKARI": {
     "sembol": "XU030",
@@ -1303,7 +1378,8 @@
     "giris_fiyat": 13872.72,
     "tarih": "2026-12-22 17:33",
     "durum": "AKTIF",
-    "message_id": 771
+    "message_id": 771,
+    "son_fiyat": 13892.73
   },
   "AKMGY_1d_FORMASYON_Alçalan Üçgen_ASAGI": {
     "sembol": "AKMGY",
@@ -1318,7 +1394,8 @@
     "giris_fiyat": 171.4,
     "tarih": "2026-12-22 17:33",
     "durum": "AKTIF",
-    "message_id": 772
+    "message_id": 772,
+    "son_fiyat": 169.6
   },
   "CONSE_1h_FORMASYON_Ters Fincan Kulp_ASAGI": {
     "sembol": "CONSE",
@@ -1334,7 +1411,8 @@
     "tarih": "2026-12-22 17:35",
     "durum": "AKTIF",
     "message_id": 773,
-    "maliyete_cekildi": true
+    "maliyete_cekildi": true,
+    "son_fiyat": 1.13
   },
   "ETILR_1h_FORMASYON_Yükselen Üçgen_YUKARI": {
     "sembol": "ETILR",
@@ -1349,7 +1427,8 @@
     "giris_fiyat": 6.05,
     "tarih": "2026-12-22 17:36",
     "durum": "AKTIF",
-    "message_id": 774
+    "message_id": 774,
+    "son_fiyat": 5.92
   },
   "OTKAR_1d_FORMASYON_Alçalan Üçgen_ASAGI": {
     "sembol": "OTKAR",
@@ -1364,7 +1443,8 @@
     "giris_fiyat": 293.75,
     "tarih": "2026-12-22 17:39",
     "durum": "AKTIF",
-    "message_id": 775
+    "message_id": 775,
+    "son_fiyat": 290.0
   },
   "PENTA_1h_FIBO_Fib Dip Bölgesi AL_YUKARI": {
     "sembol": "PENTA",
@@ -1379,7 +1459,8 @@
     "giris_fiyat": 7.84,
     "tarih": "2026-12-22 17:39",
     "durum": "AKTIF",
-    "message_id": 776
+    "message_id": 776,
+    "son_fiyat": 7.83
   },
   "ULAS_1h_FIBO_Fib Dip Bölgesi AL_YUKARI": {
     "sembol": "ULAS",
@@ -1394,7 +1475,8 @@
     "giris_fiyat": 9.18,
     "tarih": "2026-12-22 17:41",
     "durum": "AKTIF",
-    "message_id": 777
+    "message_id": 777,
+    "son_fiyat": 9.0
   },
   "AKSEN_1d_FORMASYON_Simetrik Üçgen_ASAGI": {
     "sembol": "AKSEN",
@@ -1409,7 +1491,8 @@
     "giris_fiyat": 61.6,
     "tarih": "2026-12-22 18:34",
     "durum": "AKTIF",
-    "message_id": 782
+    "message_id": 782,
+    "son_fiyat": 60.3
   },
   "SANKO_1d_FORMASYON_Alçalan Üçgen_ASAGI": {
     "sembol": "SANKO",
@@ -1424,7 +1507,8 @@
     "giris_fiyat": 18.66,
     "tarih": "2026-12-22 18:39",
     "durum": "AKTIF",
-    "message_id": 783
+    "message_id": 783,
+    "son_fiyat": 18.71
   },
   "ISVEA_1h_FORMASYON_Alçalan Kama_YUKARI": {
     "sembol": "ISVEA",
@@ -1439,7 +1523,8 @@
     "giris_fiyat": 17.51,
     "tarih": "2026-12-23 10:27",
     "durum": "AKTIF",
-    "message_id": 791
+    "message_id": 791,
+    "son_fiyat": 17.25
   },
   "ISVEA_1h_FIBO_Fib Dip Bölgesi AL_YUKARI": {
     "sembol": "ISVEA",
@@ -1454,7 +1539,8 @@
     "giris_fiyat": 17.51,
     "tarih": "2026-12-23 10:27",
     "durum": "AKTIF",
-    "message_id": 792
+    "message_id": 792,
+    "son_fiyat": 17.25
   },
   "MOPAS_1h_FORMASYON_Alçalan Kama_YUKARI": {
     "sembol": "MOPAS",
@@ -1469,7 +1555,8 @@
     "giris_fiyat": 12.5,
     "tarih": "2026-12-23 10:28",
     "durum": "AKTIF",
-    "message_id": 793
+    "message_id": 793,
+    "son_fiyat": 12.35
   },
   "MOPAS_1h_FIBO_Fib Dip Bölgesi AL_YUKARI": {
     "sembol": "MOPAS",
@@ -1484,7 +1571,8 @@
     "giris_fiyat": 12.5,
     "tarih": "2026-12-23 10:28",
     "durum": "AKTIF",
-    "message_id": 794
+    "message_id": 794,
+    "son_fiyat": 12.35
   },
   "SISE_1h_FORMASYON_Simetrik Üçgen_YUKARI": {
     "sembol": "SISE",
@@ -1499,7 +1587,8 @@
     "giris_fiyat": 30.78,
     "tarih": "2026-12-23 10:29",
     "durum": "AKTIF",
-    "message_id": 795
+    "message_id": 795,
+    "son_fiyat": 30.74
   },
   "TABGD_1h_FORMASYON_İkili Dip_YUKARI": {
     "sembol": "TABGD",
@@ -1514,7 +1603,8 @@
     "giris_fiyat": 165.3,
     "tarih": "2026-12-23 10:29",
     "durum": "AKTIF",
-    "message_id": 796
+    "message_id": 796,
+    "son_fiyat": 166.8
   },
   "TSKB_1h_FORMASYON_Alçalan Kama_YUKARI": {
     "sembol": "TSKB",
@@ -1529,7 +1619,8 @@
     "giris_fiyat": 8.32,
     "tarih": "2026-12-23 10:31",
     "durum": "AKTIF",
-    "message_id": 799
+    "message_id": 799,
+    "son_fiyat": 8.47
   },
   "UNLU_1h_FIBO_Fib Dip Bölgesi AL_YUKARI": {
     "sembol": "UNLU",
@@ -1544,7 +1635,8 @@
     "giris_fiyat": 7.03,
     "tarih": "2026-12-23 10:32",
     "durum": "AKTIF",
-    "message_id": 800
+    "message_id": 800,
+    "son_fiyat": 6.98
   },
   "VRGYO_1h_FORMASYON_Ters Fincan Kulp_ASAGI": {
     "sembol": "VRGYO",
@@ -1559,7 +1651,8 @@
     "giris_fiyat": 0.72,
     "tarih": "2026-12-23 10:32",
     "durum": "AKTIF",
-    "message_id": 802
+    "message_id": 802,
+    "son_fiyat": 0.71
   },
   "DYOBY_1h_FIBO_Fib Dip Bölgesi AL_YUKARI": {
     "sembol": "DYOBY",
@@ -1574,7 +1667,8 @@
     "giris_fiyat": 7.1,
     "tarih": "2026-12-23 11:26",
     "durum": "AKTIF",
-    "message_id": 810
+    "message_id": 810,
+    "son_fiyat": 7.12
   },
   "MEDTR_1h_FORMASYON_Alçalan Kama_YUKARI": {
     "sembol": "MEDTR",
@@ -1589,7 +1683,8 @@
     "giris_fiyat": 16.0,
     "tarih": "2026-12-23 11:30",
     "durum": "AKTIF",
-    "message_id": 812
+    "message_id": 812,
+    "son_fiyat": 15.73
   },
   "POLTK_1h_FIBO_Fib Dip Bölgesi AL_YUKARI": {
     "sembol": "POLTK",
@@ -1604,7 +1699,8 @@
     "giris_fiyat": 1896.0,
     "tarih": "2026-12-23 11:31",
     "durum": "AKTIF",
-    "message_id": 813
+    "message_id": 813,
+    "son_fiyat": 1882.0
   },
   "TURSG_1h_FIBO_Fib Dip Bölgesi AL_YUKARI": {
     "sembol": "TURSG",
@@ -1619,7 +1715,8 @@
     "giris_fiyat": 2.51,
     "tarih": "2026-12-23 11:32",
     "durum": "AKTIF",
-    "message_id": 815
+    "message_id": 815,
+    "son_fiyat": 2.49
   },
   "XU100_1h_FORMASYON_Yükselen Üçgen_YUKARI": {
     "sembol": "XU100",
@@ -1634,7 +1731,8 @@
     "giris_fiyat": 10995.78,
     "tarih": "2026-12-23 12:35",
     "durum": "AKTIF",
-    "message_id": 823
+    "message_id": 823,
+    "son_fiyat": 10949.43
   },
   "BRKSN_1d_FORMASYON_Düşen Trend Kırılımı_YUKARI": {
     "sembol": "BRKSN",
@@ -1649,7 +1747,8 @@
     "giris_fiyat": 4.63,
     "tarih": "2026-12-23 12:37",
     "durum": "AKTIF",
-    "message_id": 825
+    "message_id": 825,
+    "son_fiyat": 4.57
   },
   "KAREL_1h_FORMASYON_Alçalan Kama_YUKARI": {
     "sembol": "KAREL",
@@ -1664,7 +1763,8 @@
     "giris_fiyat": 3.71,
     "tarih": "2026-12-23 12:42",
     "durum": "AKTIF",
-    "message_id": 829
+    "message_id": 829,
+    "son_fiyat": 3.69
   },
   "KAREL_1h_FIBO_Fib Dip Bölgesi AL_YUKARI": {
     "sembol": "KAREL",
@@ -1679,7 +1779,8 @@
     "giris_fiyat": 3.71,
     "tarih": "2026-12-23 12:42",
     "durum": "AKTIF",
-    "message_id": 830
+    "message_id": 830,
+    "son_fiyat": 3.69
   },
   "NIBAS_1h_FIBO_Fib Dip Bölgesi AL_YUKARI": {
     "sembol": "NIBAS",
@@ -1694,7 +1795,8 @@
     "giris_fiyat": 1.96,
     "tarih": "2026-12-23 12:42",
     "durum": "AKTIF",
-    "message_id": 831
+    "message_id": 831,
+    "son_fiyat": 1.95
   },
   "OYLUM_1h_FORMASYON_OBO_ASAGI": {
     "sembol": "OYLUM",
@@ -1709,7 +1811,8 @@
     "giris_fiyat": 5.8,
     "tarih": "2026-12-23 12:42",
     "durum": "AKTIF",
-    "message_id": 832
+    "message_id": 832,
+    "son_fiyat": 5.69
   },
   "RODRG_1h_FIBO_Fib Dip Bölgesi AL_YUKARI": {
     "sembol": "RODRG",
@@ -1724,7 +1827,8 @@
     "giris_fiyat": 9.0,
     "tarih": "2026-12-23 12:42",
     "durum": "AKTIF",
-    "message_id": 833
+    "message_id": 833,
+    "son_fiyat": 9.16
   },
   "XU030_1h_FORMASYON_Yükselen Üçgen_YUKARI": {
     "sembol": "XU030",
@@ -1739,7 +1843,8 @@
     "giris_fiyat": 13960.09,
     "tarih": "2026-12-23 13:34",
     "durum": "AKTIF",
-    "message_id": 836
+    "message_id": 836,
+    "son_fiyat": 13892.73
   },
   "BORSK_1d_FORMASYON_Alçalan Kama_YUKARI": {
     "sembol": "BORSK",
@@ -1754,7 +1859,8 @@
     "giris_fiyat": 4.53,
     "tarih": "2026-12-23 13:36",
     "durum": "AKTIF",
-    "message_id": 837
+    "message_id": 837,
+    "son_fiyat": 4.51
   },
   "GIPTA_1h_FORMASYON_Alçalan Kama_YUKARI": {
     "sembol": "GIPTA",
@@ -1769,7 +1875,8 @@
     "giris_fiyat": 20.78,
     "tarih": "2026-12-23 13:37",
     "durum": "AKTIF",
-    "message_id": 838
+    "message_id": 838,
+    "son_fiyat": 20.32
   },
   "IMASM_1h_FIBO_Fib Golden Zone AL_YUKARI": {
     "sembol": "IMASM",
@@ -1785,7 +1892,8 @@
     "tarih": "2026-12-23 13:38",
     "durum": "AKTIF",
     "message_id": 840,
-    "maliyete_cekildi": true
+    "maliyete_cekildi": true,
+    "son_fiyat": 1.51
   },
   "MPARK_1h_FORMASYON_İkili Dip_YUKARI": {
     "sembol": "MPARK",
@@ -1800,7 +1908,8 @@
     "giris_fiyat": 440.5,
     "tarih": "2026-12-23 13:40",
     "durum": "AKTIF",
-    "message_id": 841
+    "message_id": 841,
+    "son_fiyat": 441.25
   },
   "ORZAX_1h_FIBO_Fib Golden Zone AL_YUKARI": {
     "sembol": "ORZAX",
@@ -1815,7 +1924,8 @@
     "giris_fiyat": 64.45,
     "tarih": "2026-12-23 13:40",
     "durum": "AKTIF",
-    "message_id": 842
+    "message_id": 842,
+    "son_fiyat": 63.1
   },
   "OZKGY_1h_FORMASYON_İkili Dip_YUKARI": {
     "sembol": "OZKGY",
@@ -1830,7 +1940,8 @@
     "giris_fiyat": 10.42,
     "tarih": "2026-12-23 13:40",
     "durum": "AKTIF",
-    "message_id": 843
+    "message_id": 843,
+    "son_fiyat": 10.3
   },
   "ZRGYO_1h_FIBO_Fib Dip Bölgesi AL_YUKARI": {
     "sembol": "ZRGYO",
@@ -1845,7 +1956,8 @@
     "giris_fiyat": 15.55,
     "tarih": "2026-12-23 13:42",
     "durum": "AKTIF",
-    "message_id": 844
+    "message_id": 844,
+    "son_fiyat": 15.7
   },
   "AGESA_1h_FORMASYON_Alçalan Üçgen_ASAGI": {
     "sembol": "AGESA",
@@ -1860,7 +1972,8 @@
     "giris_fiyat": 204.8,
     "tarih": "2026-12-23 14:28",
     "durum": "AKTIF",
-    "message_id": 848
+    "message_id": 848,
+    "son_fiyat": 207.1
   },
   "AVGYO_1h_FORMASYON_Alçalan Kama_YUKARI": {
     "sembol": "AVGYO",
@@ -1875,7 +1988,8 @@
     "giris_fiyat": 12.69,
     "tarih": "2026-12-23 14:29",
     "durum": "AKTIF",
-    "message_id": 849
+    "message_id": 849,
+    "son_fiyat": 12.65
   },
   "EDATA_1h_FORMASYON_Simetrik Üçgen_YUKARI": {
     "sembol": "EDATA",
@@ -1890,7 +2004,8 @@
     "giris_fiyat": 3.15,
     "tarih": "2026-12-23 14:30",
     "durum": "AKTIF",
-    "message_id": 850
+    "message_id": 850,
+    "son_fiyat": 3.14
   },
   "EDATA_1h_FIBO_Fib Dip Bölgesi AL_YUKARI": {
     "sembol": "EDATA",
@@ -1905,7 +2020,8 @@
     "giris_fiyat": 3.15,
     "tarih": "2026-12-23 14:31",
     "durum": "AKTIF",
-    "message_id": 851
+    "message_id": 851,
+    "son_fiyat": 3.14
   },
   "PARSN_1h_FIBO_Fib Dip Bölgesi AL_YUKARI": {
     "sembol": "PARSN",
@@ -1920,7 +2036,8 @@
     "giris_fiyat": 40.0,
     "tarih": "2026-12-23 14:33",
     "durum": "AKTIF",
-    "message_id": 852
+    "message_id": 852,
+    "son_fiyat": 39.48
   },
   "TUKAS_1h_FIBO_Fib Dip Bölgesi AL_YUKARI": {
     "sembol": "TUKAS",
@@ -1935,7 +2052,8 @@
     "giris_fiyat": 1.73,
     "tarih": "2026-12-23 14:34",
     "durum": "AKTIF",
-    "message_id": 853
+    "message_id": 853,
+    "son_fiyat": 1.71
   },
   "YATAS_1h_FIBO_Fib Dip Bölgesi AL_YUKARI": {
     "sembol": "YATAS",
@@ -1950,7 +2068,8 @@
     "giris_fiyat": 17.18,
     "tarih": "2026-12-23 14:35",
     "durum": "AKTIF",
-    "message_id": 854
+    "message_id": 854,
+    "son_fiyat": 17.35
   },
   "GARFA_1h_FORMASYON_Düşen Trend Kırılımı_YUKARI": {
     "sembol": "GARFA",
@@ -1965,7 +2084,8 @@
     "giris_fiyat": 18.0,
     "tarih": "2026-12-23 15:30",
     "durum": "AKTIF",
-    "message_id": 862
+    "message_id": 862,
+    "son_fiyat": 18.02
   },
   "GARFA_1h_FIBO_Fib Dip Bölgesi AL_YUKARI": {
     "sembol": "GARFA",
@@ -1980,7 +2100,8 @@
     "giris_fiyat": 18.0,
     "tarih": "2026-12-23 15:31",
     "durum": "AKTIF",
-    "message_id": 863
+    "message_id": 863,
+    "son_fiyat": 18.02
   },
   "ANHYT_1h_FORMASYON_Alçalan Üçgen_ASAGI": {
     "sembol": "ANHYT",
@@ -1995,7 +2116,8 @@
     "giris_fiyat": 80.25,
     "tarih": "2026-12-23 16:47",
     "durum": "AKTIF",
-    "message_id": 872
+    "message_id": 872,
+    "son_fiyat": 80.25
   },
   "BALSU_1h_FORMASYON_Yükselen Kama_ASAGI": {
     "sembol": "BALSU",
@@ -2010,7 +2132,8 @@
     "giris_fiyat": 7.05,
     "tarih": "2026-12-23 16:48",
     "durum": "AKTIF",
-    "message_id": 873
+    "message_id": 873,
+    "son_fiyat": 6.84
   },
   "BINBN_1h_FORMASYON_Simetrik Üçgen_YUKARI": {
     "sembol": "BINBN",
@@ -2025,7 +2148,8 @@
     "giris_fiyat": 27.6,
     "tarih": "2026-12-23 16:48",
     "durum": "AKTIF",
-    "message_id": 874
+    "message_id": 874,
+    "son_fiyat": 27.16
   },
   "BLUME_1h_FORMASYON_Ters Fincan Kulp_ASAGI": {
     "sembol": "BLUME",
@@ -2040,7 +2164,8 @@
     "giris_fiyat": 30.14,
     "tarih": "2026-12-23 16:49",
     "durum": "AKTIF",
-    "message_id": 875
+    "message_id": 875,
+    "son_fiyat": 30.48
   },
   "GEDIK_1d_FIBO_Fib Dip Bölgesi AL_YUKARI": {
     "sembol": "GEDIK",
@@ -2055,7 +2180,8 @@
     "giris_fiyat": 4.6,
     "tarih": "2026-12-23 16:50",
     "durum": "AKTIF",
-    "message_id": 877
+    "message_id": 877,
+    "son_fiyat": 4.51
   },
   "GENIL_1h_FORMASYON_Ters Fincan Kulp_ASAGI": {
     "sembol": "GENIL",
@@ -2070,7 +2196,8 @@
     "giris_fiyat": 4.01,
     "tarih": "2026-12-23 16:51",
     "durum": "AKTIF",
-    "message_id": 878
+    "message_id": 878,
+    "son_fiyat": 3.95
   },
   "LUKSK_1d_FORMASYON_Alçalan Kama_YUKARI": {
     "sembol": "LUKSK",
@@ -2085,7 +2212,8 @@
     "giris_fiyat": 39.7,
     "tarih": "2026-12-23 16:52",
     "durum": "AKTIF",
-    "message_id": 882
+    "message_id": 882,
+    "son_fiyat": 38.74
   },
   "SOKM_1h_FIBO_Fib Dip Bölgesi AL_YUKARI": {
     "sembol": "SOKM",
@@ -2100,7 +2228,8 @@
     "giris_fiyat": 34.24,
     "tarih": "2026-12-23 16:53",
     "durum": "AKTIF",
-    "message_id": 884
+    "message_id": 884,
+    "son_fiyat": 34.28
   },
   "SONME_1h_FIBO_Fib Dip Bölgesi AL_YUKARI": {
     "sembol": "SONME",
@@ -2115,7 +2244,8 @@
     "giris_fiyat": 81.9,
     "tarih": "2026-12-23 16:53",
     "durum": "AKTIF",
-    "message_id": 885
+    "message_id": 885,
+    "son_fiyat": 82.35
   },
   "TSGYO_1h_FORMASYON_Alçalan Üçgen_ASAGI": {
     "sembol": "TSGYO",
@@ -2130,7 +2260,8 @@
     "giris_fiyat": 3.87,
     "tarih": "2026-12-23 16:54",
     "durum": "AKTIF",
-    "message_id": 887
+    "message_id": 887,
+    "son_fiyat": 3.78
   },
   "VERTU_1h_FORMASYON_Simetrik Üçgen_YUKARI": {
     "sembol": "VERTU",
@@ -2145,7 +2276,8 @@
     "giris_fiyat": 25.22,
     "tarih": "2026-12-23 16:54",
     "durum": "AKTIF",
-    "message_id": 888
+    "message_id": 888,
+    "son_fiyat": 25.04
   },
   "ALCAR_1h_FIBO_Fib Golden Zone AL_YUKARI": {
     "sembol": "ALCAR",
@@ -2160,7 +2292,8 @@
     "giris_fiyat": 687.5,
     "tarih": "2026-12-23 17:37",
     "durum": "AKTIF",
-    "message_id": 899
+    "message_id": 899,
+    "son_fiyat": 687.0
   },
   "ATAKP_1h_FORMASYON_Alçalan Üçgen_ASAGI": {
     "sembol": "ATAKP",
@@ -2175,7 +2308,8 @@
     "giris_fiyat": 31.58,
     "tarih": "2026-12-23 17:37",
     "durum": "AKTIF",
-    "message_id": 900
+    "message_id": 900,
+    "son_fiyat": 31.5
   },
   "DAGI_1h_FIBO_Fib Dip Bölgesi AL_YUKARI": {
     "sembol": "DAGI",
@@ -2190,7 +2324,8 @@
     "giris_fiyat": 4.34,
     "tarih": "2026-12-23 17:38",
     "durum": "AKTIF",
-    "message_id": 902
+    "message_id": 902,
+    "son_fiyat": 4.24
   },
   "EUREN_1h_FORMASYON_Alçalan Üçgen_ASAGI": {
     "sembol": "EUREN",
@@ -2205,7 +2340,8 @@
     "giris_fiyat": 2.01,
     "tarih": "2026-12-23 17:39",
     "durum": "AKTIF",
-    "message_id": 903
+    "message_id": 903,
+    "son_fiyat": 1.99
   },
   "NUHCM_1h_FORMASYON_Alçalan Kama_YUKARI": {
     "sembol": "NUHCM",
@@ -2220,7 +2356,8 @@
     "giris_fiyat": 162.1,
     "tarih": "2026-12-23 17:41",
     "durum": "AKTIF",
-    "message_id": 904
+    "message_id": 904,
+    "son_fiyat": 162.2
   },
   "RODRG_1d_FORMASYON_Alçalan Kama_YUKARI": {
     "sembol": "RODRG",
@@ -2235,7 +2372,8 @@
     "giris_fiyat": 9.22,
     "tarih": "2026-12-23 17:42",
     "durum": "AKTIF",
-    "message_id": 905
+    "message_id": 905,
+    "son_fiyat": 9.16
   },
   "RYSAS_1h_FORMASYON_Alçalan Üçgen_ASAGI": {
     "sembol": "RYSAS",
@@ -2250,7 +2388,8 @@
     "giris_fiyat": 22.56,
     "tarih": "2026-12-23 17:42",
     "durum": "AKTIF",
-    "message_id": 906
+    "message_id": 906,
+    "son_fiyat": 22.56
   },
   "YATAS_1h_FORMASYON_İkili Dip_YUKARI": {
     "sembol": "YATAS",
@@ -2265,7 +2404,8 @@
     "giris_fiyat": 17.25,
     "tarih": "2026-12-23 17:44",
     "durum": "AKTIF",
-    "message_id": 907
+    "message_id": 907,
+    "son_fiyat": 17.35
   },
   "YYLGD_1h_FORMASYON_Düşen Trend Kırılımı_YUKARI": {
     "sembol": "YYLGD",
@@ -2280,7 +2420,8 @@
     "giris_fiyat": 5.62,
     "tarih": "2026-12-23 17:44",
     "durum": "AKTIF",
-    "message_id": 909
+    "message_id": 909,
+    "son_fiyat": 5.62
   },
   "SSAAT_1d_FORMASYON_Simetrik Üçgen_ASAGI": {
     "sembol": "SSAAT",
@@ -2295,6 +2436,7 @@
     "giris_fiyat": 20.18,
     "tarih": "2026-12-23 18:42",
     "durum": "AKTIF",
-    "message_id": 918
+    "message_id": 918,
+    "son_fiyat": 20.18
   }
 }
