@@ -21,6 +21,8 @@ TAKIP_DOSYASI = "aktif_formasyonlar.json"
 OZET_DOSYASI = "gunluk_ozet.json"
 OZET_GORSEL_DOSYASI = "gunluk_ozet_tablo.png"
 SABAH_GORSEL_DOSYASI = "sabah_bulteni.png"
+ARSIV_DOSYASI = "islem_arsivi.json"
+PERYODIK_GORSEL_DOSYASI = "periyodik_performans.png"
 ENDEKSLER = ["XU030", "XU100"]
 MIN_RR_ORANI = 1.75               # %3 stop için en az %5.25 teorik hedef
 MIN_HACIM_ORANI = 1.3             # Hacim ortalamanın en az 1.3 katı olmalı
@@ -1021,10 +1023,10 @@ def ozet_tablo_gorseli_olustur(ozet, aktifler, rapor_baslik="GÜN SONU ÖZET KAR
         kat_sonuc.append((f"⚠️ {item.get('sembol')} ({item.get('periyot_kisa', 'G')}) • İPTAL • {item.get('fiyat')}", "#f59e0b"))
 
     aktif_sayisi = len(kat_ucgen) + len(kat_klasik) + len(kat_fibo)
-    LIMIT = 30
     max_satir = max(len(kat_ucgen), len(kat_klasik), len(kat_fibo), len(kat_sonuc), 4)
-    gosterilen = min(max_satir, LIMIT)
-    fig_h = max(6.2, 2.6 + gosterilen * 0.35)
+    fig_h = max(6.2, 2.6 + max_satir * 0.24)
+    satir_adimi = 0.58 / max(max_satir, 1)
+
     fig = plt.figure(figsize=(14.5, fig_h), facecolor="#0b1120")
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_facecolor("#0b1120")
@@ -1065,7 +1067,7 @@ def ozet_tablo_gorseli_olustur(ozet, aktifler, rapor_baslik="GÜN SONU ÖZET KAR
         if not liste:
             ax.text(x0 + 0.015, y_satir, "Henüz kayıt yok", color="#cbd5e1", fontsize=8.8, ha="left", va="center", zorder=4)
         else:
-            for eleman in liste[:LIMIT]:
+            for eleman in liste:
                 if performans_kolonu:
                     _, m_sol, m_sag, p_renk = eleman
                     ax.text(x0 + 0.013, y_satir, m_sol[:31], color="#ffffff", fontsize=8.0, fontweight="bold", ha="left", va="center", zorder=4)
@@ -1073,9 +1075,7 @@ def ozet_tablo_gorseli_olustur(ozet, aktifler, rapor_baslik="GÜN SONU ÖZET KAR
                 else:
                     txt, c_renk = eleman
                     ax.text(x0 + 0.014, y_satir, txt[:38], color=c_renk, fontsize=8.2, fontweight="bold", ha="left", va="center", zorder=4)
-                y_satir -= 0.020
-            if len(liste) > LIMIT:
-                ax.text(x0 + 0.014, y_satir, f"... ve +{len(liste) - LIMIT} kayıt daha", color="#ffffff", fontsize=8.0, style="italic", ha="left", va="center", zorder=4)
+                y_satir -= satir_adimi
 
     ax.text(
         0.5, 0.045,
@@ -1090,6 +1090,100 @@ def ozet_tablo_gorseli_olustur(ozet, aktifler, rapor_baslik="GÜN SONU ÖZET KAR
         plt.close(fig)
         print(f"[OZET-GORSEL-HATA] {e}", flush=True)
         return None
+
+def arsiv_islem_ekle(kayit, sonuc_durum, kapanis_fiyat):
+    arsiv = json_yukle(ARSIV_DOSYASI, [])
+    giris = float(kayit.get("giris_fiyat", 0))
+    kz_pct = ((kapanis_fiyat - giris) / giris * 100.0) if giris > 0 else 0.0
+    arsiv.append({
+        "sembol": kayit.get("sembol"),
+        "periyot": kayit.get("periyot", "1d"),
+        "periyot_kisa": PERIYOT_KISA.get(kayit.get("periyot", "1d"), "G"),
+        "formasyon": kayit.get("formasyon"),
+        "giris_fiyat": round(giris, 2),
+        "kapanis_fiyat": round(kapanis_fiyat, 2),
+        "kz_pct": round(kz_pct, 2),
+        "durum": sonuc_durum,
+        "tarih": tr_simdi().strftime("%Y-%m-%d"),
+    })
+    json_kaydet(ARSIV_DOSYASI, arsiv)
+
+def periyodik_performans_gorseli_olustur(gun_sayisi=7, baslik="HAFTALIK PERFORMANS KARNESİ"):
+    arsiv = json_yukle(ARSIV_DOSYASI, [])
+    sinir_tarih = (tr_simdi() - timedelta(days=gun_sayisi)).strftime("%Y-%m-%d")
+    kayitlar = [x for x in arsiv if x.get("tarih", "") >= sinir_tarih]
+
+    basarili = [x for x in kayitlar if x.get("durum") == "BASARILI"]
+    stop = [x for x in kayitlar if x.get("durum") == "STOP"]
+    net_islem = len(basarili) + len(stop)
+    basari_orani = (len(basarili) / net_islem * 100.0) if net_islem > 0 else 0.0
+    ort_getiri = (sum(x.get("kz_pct", 0) for x in kayitlar) / len(kayitlar)) if kayitlar else 0.0
+
+    sirali = sorted(kayitlar, key=lambda x: x.get("kz_pct", 0), reverse=True)
+    satir_sayisi = max(len(sirali), 4)
+    fig_h = max(6.0, 2.8 + satir_sayisi * 0.26)
+    satir_adimi = 0.58 / max(satir_sayisi, 1)
+
+    fig = plt.figure(figsize=(13.5, fig_h), facecolor="#0b1120")
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_facecolor("#0b1120")
+    ax.axis("off")
+
+    simdi_str = tr_simdi().strftime("%d.%m.%Y %H:%M")
+    fig.text(0.5, 0.48, "MSNGR", fontsize=110, fontweight="bold", color="#ffffff", alpha=0.045, ha="center", va="center", rotation=22)
+    ax.text(0.03, 0.94, f"MSNGR • BIST {baslik}", color="#ffffff", fontsize=15, fontweight="bold", ha="left", va="center")
+    ax.text(0.97, 0.94, f"MSNGR PRO  |  {simdi_str}", color="#ffffff", fontsize=10.5, fontweight="bold", ha="right", va="center")
+
+    kpi_bilgiler = [
+        (f"Toplam Kapanan: {len(kayitlar)}", "#1e3a8a", 0.03),
+        (f"Hedef Tamam: {len(basarili)}", "#15803d", 0.23),
+        (f"Stop: {len(stop)}", "#b91c1c", 0.41),
+        (f"Başarı Oranı: %{basari_orani:.1f}", "#0e7490", 0.54),
+        (f"Ort. Getiri: %{ort_getiri:+.2f}", "#15803d" if ort_getiri >= 0 else "#b91c1c", 0.74),
+    ]
+    for metin, bg_renk, x_bas in kpi_bilgiler:
+        ax.text(
+            x_bas, 0.865, f"  {metin}  ", color="#ffffff", fontsize=9.6, fontweight="bold", ha="left", va="center",
+            bbox=dict(boxstyle="round,pad=0.4", facecolor=bg_renk, edgecolor="#ffffff", linewidth=0.6)
+        )
+
+    rect = plt.Rectangle((0.03, 0.10), 0.94, 0.70, facecolor="#111827", edgecolor="#334155", linewidth=1.0, alpha=0.92)
+    ax.add_patch(rect)
+    ax.text(0.05, 0.765, "HİSSE & FORMASYON", color="#38bdf8", fontsize=9.8, fontweight="bold", ha="left", va="center")
+    ax.text(0.42, 0.765, "GİRİŞ -> KAPANIŞ", color="#38bdf8", fontsize=9.8, fontweight="bold", ha="center", va="center")
+    ax.text(0.65, 0.765, "DURUM", color="#38bdf8", fontsize=9.8, fontweight="bold", ha="center", va="center")
+    ax.text(0.82, 0.765, "TARİH", color="#38bdf8", fontsize=9.8, fontweight="bold", ha="center", va="center")
+    ax.text(0.95, 0.765, "NET KÂR / ZARAR", color="#38bdf8", fontsize=9.8, fontweight="bold", ha="right", va="center")
+    ax.plot([0.04, 0.96], [0.74, 0.74], color="#334155", linewidth=1.0)
+
+    y_satir = 0.710
+    if not sirali:
+        ax.text(0.05, y_satir, "Bu dönem içinde kapanan işlem kaydı bulunmuyor.", color="#cbd5e1", fontsize=9.2, ha="left", va="center")
+    else:
+        for item in sirali:
+            kz = float(item.get("kz_pct", 0))
+            durum = item.get("durum", "")
+            renk = "#22c55e" if kz >= 0 else "#ef4444"
+            ikon = "🎯" if durum == "BASARILI" else ("🛑" if durum == "STOP" else "⚠️")
+            sol_txt = f"{ikon} {item.get('sembol')} ({item.get('periyot_kisa', 'G')}) • {item.get('formasyon')}"
+            fiyat_txt = f"{item.get('giris_fiyat')} TL -> {item.get('kapanis_fiyat')} TL"
+            ax.text(0.05, y_satir, sol_txt[:45], color="#ffffff", fontsize=8.5, fontweight="bold", ha="left", va="center")
+            ax.text(0.42, y_satir, fiyat_txt, color="#cbd5e1", fontsize=8.5, ha="center", va="center")
+            ax.text(0.65, y_satir, durum, color=renk, fontsize=8.5, fontweight="bold", ha="center", va="center")
+            ax.text(0.82, y_satir, item.get("tarih", ""), color="#94a3b8", fontsize=8.3, ha="center", va="center")
+            ax.text(0.95, y_satir, f"%{kz:+.2f}", color=renk, fontsize=8.8, fontweight="bold", ha="right", va="center")
+            y_satir -= satir_adimi
+
+    ax.text(0.5, 0.045, "MSNGR Otomatik Performans Arşivi • Kârdan Zarara Sıralı • Yatırım tavsiyesi değildir.", color="#ffffff", fontsize=8.6, ha="center", va="center")
+    try:
+        plt.savefig(PERYODIK_GORSEL_DOSYASI, dpi=140, bbox_inches="tight", facecolor="#0b1120")
+        plt.close(fig)
+        return PERYODIK_GORSEL_DOSYASI if os.path.exists(PERYODIK_GORSEL_DOSYASI) else None
+    except Exception as e:
+        plt.close(fig)
+        print(f"[PERIYODIK-GORSEL-HATA] {e}", flush=True)
+        return None
+
 
 # ==================== TELEGRAM & TAKİP ====================
 def _tg_istek_retry(url, data=None, files=None, deneme=3):
@@ -1201,6 +1295,8 @@ def aktif_formasyonlari_kontrol_et(aktifler, ozet):
             kayit["kapanis_fiyat"] = round(son_fiyat, 2)
             kayit["kapanis_zamani"] = tr_simdi().strftime("%Y-%m-%d %H:%M")
             degisen_anahtarlar.append(anahtar)
+            arsiv_islem_ekle(kayit, sonuc_durum, son_fiyat)
+
             if sonuc_durum == "BASARILI":
                 baslik = f"🎯 *HEDEFE GELDİ ({durum_detay})*"
                 ozet["basarili"].append({"sembol": sembol, "periyot": etiket_tf, "periyot_kisa": kisa_tf, "formasyon": form_ad, "durum_detay": durum_detay, "fiyat": round(son_fiyat, 2)})
