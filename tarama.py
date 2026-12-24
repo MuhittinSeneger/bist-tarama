@@ -1331,7 +1331,7 @@ def gun_sonu_raporu_gonder(aktifler, ozet):
         if mid:
             ozet["ogle_gonderildi"] = True
             json_kaydet(OZET_DOSYASI, ozet)
-        if (simdi.hour, simdi.minute) >= (18, 15) and not ozet.get("rapor_gonderildi"):
+    if (simdi.hour, simdi.minute) >= (18, 15) and not ozet.get("rapor_gonderildi"):
         gorsel = ozet_tablo_gorseli_olustur(ozet, aktifler, rapor_baslik="GÜN SONU ÖZET KARNESİ (18:15)")
         caption = (
             f"📊 *MSNGR Gün Sonu Özet Raporu* ({ozet.get('tarih')})\n"
@@ -1361,6 +1361,7 @@ def gun_sonu_raporu_gonder(aktifler, ozet):
             if mid:
                 ozet["aylik_gonderildi"] = True
                 json_kaydet(OZET_DOSYASI, ozet)
+
 
 
 
