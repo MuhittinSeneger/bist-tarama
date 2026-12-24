@@ -1411,7 +1411,7 @@ def gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet, rapor_etiket="GÜN SONU
     klasik_list = [x for x in aktif_list if any(k in x.get("formasyon", "") for k in ("TOBO", "İkili Dip", "Fincan Kulp"))]
     fibo_list = [x for x in aktif_list if "Fib" in x.get("formasyon", "")]
 
-        def _tek_satir_hazirla(kaynak_list):
+    def _tek_satir_hazirla(kaynak_list):
         rows = []
         for item in kaynak_list:
             pa = kisa_map.get(item.get("periyot", "1d"), "G")
