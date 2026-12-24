@@ -46,7 +46,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for f in aktif_formasyonlar.json gunluk_ozet.json; do
+          for f in aktif_formasyonlar.json gunluk_ozet.json islem_arsivi.json; do
+
             [ -f "$f" ] && git add "$f"
           done
           if git diff --staged --quiet; then
