@@ -75,5 +75,38 @@
     "kz_pct": 6.68,
     "durum": "BASARILI",
     "tarih": "2026-12-24"
+  },
+  {
+    "sembol": "ZRGYO",
+    "periyot": "1h",
+    "periyot_kisa": "1S",
+    "formasyon": "Fib Dip Bölgesi AL",
+    "giris_fiyat": 15.55,
+    "kapanis_fiyat": 17.0,
+    "kz_pct": 9.32,
+    "durum": "BASARILI",
+    "tarih": "2026-12-24"
+  },
+  {
+    "sembol": "AVGYO",
+    "periyot": "1h",
+    "periyot_kisa": "1S",
+    "formasyon": "Alçalan Kama",
+    "giris_fiyat": 12.69,
+    "kapanis_fiyat": 12.69,
+    "kz_pct": 0.0,
+    "durum": "STOP",
+    "tarih": "2026-12-24"
+  },
+  {
+    "sembol": "CRFSA",
+    "periyot": "1d",
+    "periyot_kisa": "G",
+    "formasyon": "Alçalan Kama",
+    "giris_fiyat": 137.6,
+    "kapanis_fiyat": 137.6,
+    "kz_pct": 0.0,
+    "durum": "IPTAL",
+    "tarih": "2026-12-24"
   }
 ]

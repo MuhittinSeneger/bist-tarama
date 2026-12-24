@@ -2,7 +2,7 @@
   "tarih": "2026-12-24",
   "sabah_gonderildi": false,
   "ogle_gonderildi": true,
-  "rapor_gonderildi": false,
+  "rapor_gonderildi": true,
   "yeni": [
     {
       "sembol": "ANSGR",
@@ -51,6 +51,14 @@
       "formasyon": "Fib Dip Bölgesi AL",
       "durum_detay": "HEDEF TAMAM",
       "fiyat": 4.63
+    },
+    {
+      "sembol": "ZRGYO",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "durum_detay": "HEDEF TAMAM",
+      "fiyat": 17.0
     }
   ],
   "stop": [
@@ -165,6 +173,13 @@
       "periyot_kisa": "G",
       "formasyon": "Simetrik Üçgen",
       "fiyat": 26.0
+    },
+    {
+      "sembol": "AVGYO",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Alçalan Kama",
+      "fiyat": 12.69
     }
   ],
   "iptal": [
@@ -272,6 +287,13 @@
       "periyot_kisa": "1S",
       "formasyon": "Fib Dip Bölgesi AL",
       "fiyat": 9.05
+    },
+    {
+      "sembol": "CRFSA",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Alçalan Kama",
+      "fiyat": 137.6
     }
   ],
   "uyarilar": [
