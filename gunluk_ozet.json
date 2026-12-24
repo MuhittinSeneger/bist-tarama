@@ -23,6 +23,14 @@
       "formasyon": "Fib Golden Zone AL",
       "durum_detay": "HEDEF TAMAM",
       "fiyat": 1.58
+    },
+    {
+      "sembol": "DAGI",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "durum_detay": "HEDEF TAMAM",
+      "fiyat": 4.63
     }
   ],
   "stop": [

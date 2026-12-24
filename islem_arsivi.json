@@ -64,5 +64,16 @@
     "kz_pct": 0.56,
     "durum": "IPTAL",
     "tarih": "2026-12-24"
+  },
+  {
+    "sembol": "DAGI",
+    "periyot": "1h",
+    "periyot_kisa": "1S",
+    "formasyon": "Fib Dip Bölgesi AL",
+    "giris_fiyat": 4.34,
+    "kapanis_fiyat": 4.63,
+    "kz_pct": 6.68,
+    "durum": "BASARILI",
+    "tarih": "2026-12-24"
   }
 ]
