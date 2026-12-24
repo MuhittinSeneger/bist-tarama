@@ -1923,13 +1923,12 @@ def tara():
         return
 
     aktifler = json_yukle(TAKIP_DOSYASI, {})
-        aktifler = json_yukle(TAKIP_DOSYASI, {})
     aktifler = {
         k: v for k, v in aktifler.items()
         if str(v.get("tarih", "")) >= "2026-12-21"
     }
-
     ozet = ozet_yukle()
+
 
     # 1. SABAH 08:30 BÜLTENİ (2 Sayfa Görsel + Detaylı Metin)
     if not manuel_mi and sabah_penceresi:
