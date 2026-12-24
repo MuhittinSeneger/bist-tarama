@@ -1321,14 +1321,6 @@ def aktif_formasyonlari_kontrol_et(aktifler, ozet):
 
 def gun_sonu_raporu_gonder(aktifler, ozet):
     simdi = tr_simdi()
-    manuel_mi = os.getenv("GITHUB_EVENT_NAME") == "workflow_dispatch"
-    if manuel_mi:
-        aktif_sayisi = sum(1 for v in aktifler.values() if v.get("durum") == "AKTIF" and v.get("yon") == "YUKARI")
-        gorsel = ozet_tablo_gorseli_olustur(ozet, aktifler, rapor_baslik="MANUEL TEST ÖZET KARNESİ")
-        caption = f"📊 *MSNGR Test Özet Raporu* ({simdi.strftime('%d.%m.%Y %H:%M')})\nAktif Alış Takip: *{aktif_sayisi}*"
-        if gorsel:
-            telegram_foto_gonder(gorsel, caption)
-        return
     if simdi.weekday() >= 5:
         return
     aktif_sayisi = sum(1 for v in aktifler.values() if v.get("durum") == "AKTIF" and v.get("yon") == "YUKARI")
@@ -1339,7 +1331,7 @@ def gun_sonu_raporu_gonder(aktifler, ozet):
         if mid:
             ozet["ogle_gonderildi"] = True
             json_kaydet(OZET_DOSYASI, ozet)
-    if (simdi.hour, simdi.minute) >= (18, 15) and not ozet.get("rapor_gonderildi"):
+        if (simdi.hour, simdi.minute) >= (18, 15) and not ozet.get("rapor_gonderildi"):
         gorsel = ozet_tablo_gorseli_olustur(ozet, aktifler, rapor_baslik="GÜN SONU ÖZET KARNESİ (18:15)")
         caption = (
             f"📊 *MSNGR Gün Sonu Özet Raporu* ({ozet.get('tarih')})\n"
@@ -1350,24 +1342,26 @@ def gun_sonu_raporu_gonder(aktifler, ozet):
         if mid:
             ozet["rapor_gonderildi"] = True
             json_kaydet(OZET_DOSYASI, ozet)
-         # Cuma günleri 18:15 sonrası Haftalık Performans Karnesi
- if simdi.weekday() == 4 and (simdi.hour, simdi.minute) >= (18, 15) and not ozet.get("haftalik_gonderildi"):
-     h_gorsel = periyodik_performans_gorseli_olustur(gun_sayisi=7, baslik="HAFTALIK PERFORMANS KARNESİ")
-     if h_gorsel:
-         mid = telegram_foto_gonder(h_gorsel, f"📅 *MSNGR Haftalık Performans Karnesi* ({ozet.get('tarih')})")
-         if mid:
-             ozet["haftalik_gonderildi"] = True
-             json_kaydet(OZET_DOSYASI, ozet)
 
- # Ayın son günü 18:15 sonrası Aylık Performans Karnesi
- yarin = simdi + timedelta(days=1)
- if yarin.day == 1 and (simdi.hour, simdi.minute) >= (18, 15) and not ozet.get("aylik_gonderildi"):
-     a_gorsel = periyodik_performans_gorseli_olustur(gun_sayisi=31, baslik="AYLIK PERFORMANS KARNESİ")
-     if a_gorsel:
-         mid = telegram_foto_gonder(a_gorsel, f"🗓️ *MSNGR Aylık Performans Karnesi* ({simdi.strftime('%m/%Y')})")
-         if mid:
-             ozet["aylik_gonderildi"] = True
-             json_kaydet(OZET_DOSYASI, ozet)
+    # Cuma günleri 18:15 sonrası Haftalık Performans Karnesi
+    if simdi.weekday() == 4 and (simdi.hour, simdi.minute) >= (18, 15) and not ozet.get("haftalik_gonderildi"):
+        h_gorsel = periyodik_performans_gorseli_olustur(gun_sayisi=7, baslik="HAFTALIK PERFORMANS KARNESİ")
+        if h_gorsel:
+            mid = telegram_foto_gonder(h_gorsel, f"📅 *MSNGR Haftalık Performans Karnesi* ({ozet.get('tarih')})")
+            if mid:
+                ozet["haftalik_gonderildi"] = True
+                json_kaydet(OZET_DOSYASI, ozet)
+
+    # Ayın son günü 18:15 sonrası Aylık Performans Karnesi
+    yarin = simdi + timedelta(days=1)
+    if yarin.day == 1 and (simdi.hour, simdi.minute) >= (18, 15) and not ozet.get("aylik_gonderildi"):
+        a_gorsel = periyodik_performans_gorseli_olustur(gun_sayisi=31, baslik="AYLIK PERFORMANS KARNESİ")
+        if a_gorsel:
+            mid = telegram_foto_gonder(a_gorsel, f"🗓️ *MSNGR Aylık Performans Karnesi* ({simdi.strftime('%m/%Y')})")
+            if mid:
+                ozet["aylik_gonderildi"] = True
+                json_kaydet(OZET_DOSYASI, ozet)
+
 
 
 def _sinyal_isle(df, sembol, periyot, sonuc, kategori, aktifler, ozet, xu100_guclu=True, gunluk_ema20_ustu=True):
