@@ -1,0 +1,57 @@
+[
+  {
+    "sembol": "AGYO",
+    "periyot": "1d",
+    "periyot_kisa": "G",
+    "formasyon": "İkili Dip",
+    "giris_fiyat": 5.65,
+    "kapanis_fiyat": 5.51,
+    "kz_pct": -2.48,
+    "durum": "IPTAL",
+    "tarih": "2026-12-24"
+  },
+  {
+    "sembol": "ALARK",
+    "periyot": "1d",
+    "periyot_kisa": "G",
+    "formasyon": "İkili Dip",
+    "giris_fiyat": 107.4,
+    "kapanis_fiyat": 105.5,
+    "kz_pct": -1.77,
+    "durum": "IPTAL",
+    "tarih": "2026-12-24"
+  },
+  {
+    "sembol": "TSGYO",
+    "periyot": "1d",
+    "periyot_kisa": "G",
+    "formasyon": "Fib Dip AL (Erken)",
+    "giris_fiyat": 4.14,
+    "kapanis_fiyat": 3.82,
+    "kz_pct": -7.73,
+    "durum": "IPTAL",
+    "tarih": "2026-12-24"
+  },
+  {
+    "sembol": "ULAS",
+    "periyot": "1h",
+    "periyot_kisa": "1S",
+    "formasyon": "Fib Dip Bölgesi AL",
+    "giris_fiyat": 9.18,
+    "kapanis_fiyat": 9.08,
+    "kz_pct": -1.09,
+    "durum": "IPTAL",
+    "tarih": "2026-12-24"
+  },
+  {
+    "sembol": "IMASM",
+    "periyot": "1h",
+    "periyot_kisa": "1S",
+    "formasyon": "Fib Golden Zone AL",
+    "giris_fiyat": 1.44,
+    "kapanis_fiyat": 1.58,
+    "kz_pct": 9.72,
+    "durum": "BASARILI",
+    "tarih": "2026-12-24"
+  }
+]

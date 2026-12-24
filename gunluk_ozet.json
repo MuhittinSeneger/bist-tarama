@@ -3,8 +3,28 @@
   "sabah_gonderildi": false,
   "ogle_gonderildi": false,
   "rapor_gonderildi": false,
-  "yeni": [],
-  "basarili": [],
+  "yeni": [
+    {
+      "sembol": "ANSGR",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "İkili Dip",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-0.28",
+      "fiyat": 21.38
+    }
+  ],
+  "basarili": [
+    {
+      "sembol": "IMASM",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Golden Zone AL",
+      "durum_detay": "HEDEF TAMAM",
+      "fiyat": 1.58
+    }
+  ],
   "stop": [
     {
       "sembol": "ADEL",
@@ -189,6 +209,34 @@
       "periyot_kisa": "G",
       "formasyon": "Fib Dip Bölgesi AL",
       "fiyat": 25.3
+    },
+    {
+      "sembol": "AGYO",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "İkili Dip",
+      "fiyat": 5.51
+    },
+    {
+      "sembol": "ALARK",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "İkili Dip",
+      "fiyat": 105.5
+    },
+    {
+      "sembol": "TSGYO",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Fib Dip AL (Erken)",
+      "fiyat": 3.82
+    },
+    {
+      "sembol": "ULAS",
+      "periyot": "SAATLİK (1S)",
+      "periyot_kisa": "1S",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "fiyat": 9.08
     }
   ],
   "uyarilar": []
