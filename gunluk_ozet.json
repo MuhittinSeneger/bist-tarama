@@ -23,6 +23,16 @@
       "ikon": "●",
       "fark_str": "%+1.04",
       "fiyat": 8.74
+    },
+    {
+      "sembol": "CRFSA",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Alçalan Kama",
+      "yon": "YUKARI",
+      "ikon": "●",
+      "fark_str": "%+0.00",
+      "fiyat": 137.6
     }
   ],
   "basarili": [
@@ -266,6 +276,7 @@
   ],
   "uyarilar": [
     "OYAKC_1d_FORMASYON_İkili Tepe_ASAGI",
-    "KRDMD_1d_FORMASYON_İkili Tepe_ASAGI"
+    "KRDMD_1d_FORMASYON_İkili Tepe_ASAGI",
+    "MEGMT_1h_FORMASYON_Ters Fincan Kulp_ASAGI"
   ]
 }
