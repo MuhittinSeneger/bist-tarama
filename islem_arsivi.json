@@ -53,5 +53,16 @@
     "kz_pct": 9.72,
     "durum": "BASARILI",
     "tarih": "2026-12-24"
+  },
+  {
+    "sembol": "RODRG",
+    "periyot": "1h",
+    "periyot_kisa": "1S",
+    "formasyon": "Fib Dip Bölgesi AL",
+    "giris_fiyat": 9.0,
+    "kapanis_fiyat": 9.05,
+    "kz_pct": 0.56,
+    "durum": "IPTAL",
+    "tarih": "2026-12-24"
   }
 ]
