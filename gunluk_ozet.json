@@ -1,7 +1,7 @@
 {
   "tarih": "2026-12-24",
   "sabah_gonderildi": false,
-  "ogle_gonderildi": false,
+  "ogle_gonderildi": true,
   "rapor_gonderildi": false,
   "yeni": [
     {
@@ -13,6 +13,16 @@
       "ikon": "○",
       "fark_str": "%-0.28",
       "fiyat": 21.38
+    },
+    {
+      "sembol": "TSKB",
+      "periyot": "GÜNLÜK (G)",
+      "periyot_kisa": "G",
+      "formasyon": "Alçalan Kama",
+      "yon": "YUKARI",
+      "ikon": "●",
+      "fark_str": "%+1.04",
+      "fiyat": 8.74
     }
   ],
   "basarili": [
