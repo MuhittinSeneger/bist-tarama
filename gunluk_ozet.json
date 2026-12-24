@@ -1,304 +1,76 @@
 {
-  "tarih": "2026-12-24",
+  "tarih": "2026-12-25",
   "sabah_gonderildi": false,
-  "ogle_gonderildi": true,
-  "rapor_gonderildi": true,
+  "ogle_gonderildi": false,
+  "rapor_gonderildi": false,
+  "haftalik_gonderildi": false,
+  "aylik_gonderildi": false,
   "yeni": [
     {
-      "sembol": "ANSGR",
-      "periyot": "GÜNLÜK (G)",
-      "periyot_kisa": "G",
-      "formasyon": "İkili Dip",
+      "sembol": "XU100",
+      "periyot": "4 SAAT",
+      "periyot_kisa": "4 SAAT",
+      "formasyon": "Yükselen Üçgen",
       "yon": "YUKARI",
       "ikon": "○",
-      "fark_str": "%-0.28",
-      "fiyat": 21.38
+      "fark_str": "%-0.39",
+      "fiyat": 11094.44
     },
     {
-      "sembol": "TSKB",
-      "periyot": "GÜNLÜK (G)",
-      "periyot_kisa": "G",
-      "formasyon": "Alçalan Kama",
+      "sembol": "XU030",
+      "periyot": "4 SAAT",
+      "periyot_kisa": "4 SAAT",
+      "formasyon": "Yükselen Üçgen",
       "yon": "YUKARI",
-      "ikon": "●",
-      "fark_str": "%+1.04",
-      "fiyat": 8.74
+      "ikon": "○",
+      "fark_str": "%-0.54",
+      "fiyat": 14071.11
+    },
+    {
+      "sembol": "ANSGR",
+      "periyot": "GÜNLÜK",
+      "periyot_kisa": "GÜNLÜK",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-0.14",
+      "fiyat": 21.42
     },
     {
       "sembol": "CRFSA",
-      "periyot": "GÜNLÜK (G)",
-      "periyot_kisa": "G",
+      "periyot": "GÜNLÜK",
+      "periyot_kisa": "GÜNLÜK",
       "formasyon": "Alçalan Kama",
       "yon": "YUKARI",
       "ikon": "●",
       "fark_str": "%+0.00",
       "fiyat": 137.6
-    }
-  ],
-  "basarili": [
-    {
-      "sembol": "IMASM",
-      "periyot": "SAATLİK (1S)",
-      "periyot_kisa": "1S",
-      "formasyon": "Fib Golden Zone AL",
-      "durum_detay": "HEDEF TAMAM",
-      "fiyat": 1.58
     },
     {
-      "sembol": "DAGI",
-      "periyot": "SAATLİK (1S)",
-      "periyot_kisa": "1S",
-      "formasyon": "Fib Dip Bölgesi AL",
-      "durum_detay": "HEDEF TAMAM",
-      "fiyat": 4.63
+      "sembol": "CVKMD",
+      "periyot": "GÜNLÜK",
+      "periyot_kisa": "GÜNLÜK",
+      "formasyon": "Alçalan Kama",
+      "yon": "YUKARI",
+      "ikon": "●",
+      "fark_str": "%+0.00",
+      "fiyat": 11.05
     },
     {
-      "sembol": "ZRGYO",
-      "periyot": "SAATLİK (1S)",
-      "periyot_kisa": "1S",
-      "formasyon": "Fib Dip Bölgesi AL",
-      "durum_detay": "HEDEF TAMAM",
-      "fiyat": 17.0
-    }
-  ],
-  "stop": [
-    {
-      "sembol": "ADEL",
-      "periyot": "GÜNLÜK (G)",
-      "periyot_kisa": "G",
-      "formasyon": "Fib Dip AL (Erken)",
-      "fiyat": 20.6
-    },
-    {
-      "sembol": "BASGZ",
-      "periyot": "GÜNLÜK (G)",
-      "periyot_kisa": "G",
-      "formasyon": "Fib Dip AL (Erken)",
-      "fiyat": 32.54
-    },
-    {
-      "sembol": "GOKNR",
-      "periyot": "GÜNLÜK (G)",
-      "periyot_kisa": "G",
-      "formasyon": "Fib Dip AL (Erken)",
-      "fiyat": 11.63
-    },
-    {
-      "sembol": "ISCTR",
-      "periyot": "GÜNLÜK (G)",
-      "periyot_kisa": "G",
-      "formasyon": "Fib Dip AL (Erken)",
-      "fiyat": 12.21
-    },
-    {
-      "sembol": "LIDFA",
-      "periyot": "GÜNLÜK (G)",
-      "periyot_kisa": "G",
-      "formasyon": "Fib Dip AL (Erken)",
-      "fiyat": 1.52
-    },
-    {
-      "sembol": "ARTMS",
-      "periyot": "GÜNLÜK (G)",
-      "periyot_kisa": "G",
+      "sembol": "GENIL",
+      "periyot": "GÜNLÜK",
+      "periyot_kisa": "GÜNLÜK",
       "formasyon": "Simetrik Üçgen",
-      "fiyat": 28.5
-    },
-    {
-      "sembol": "ISCTR",
-      "periyot": "GÜNLÜK (G)",
-      "periyot_kisa": "G",
-      "formasyon": "Alçalan Kama",
-      "fiyat": 12.21
-    },
-    {
-      "sembol": "RAYSG",
-      "periyot": "GÜNLÜK (G)",
-      "periyot_kisa": "G",
-      "formasyon": "Alçalan Kama",
-      "fiyat": 82.85
-    },
-    {
-      "sembol": "AAGYO",
-      "periyot": "GÜNLÜK (G)",
-      "periyot_kisa": "G",
-      "formasyon": "Fib Dip Bölgesi AL",
-      "fiyat": 8.08
-    },
-    {
-      "sembol": "ISGSY",
-      "periyot": "GÜNLÜK (G)",
-      "periyot_kisa": "G",
-      "formasyon": "Alçalan Kama",
-      "fiyat": 10.21
-    },
-    {
-      "sembol": "ADEL",
-      "periyot": "GÜNLÜK (G)",
-      "periyot_kisa": "G",
-      "formasyon": "Fib Dip Bölgesi AL",
-      "fiyat": 20.6
-    },
-    {
-      "sembol": "GOKNR",
-      "periyot": "GÜNLÜK (G)",
-      "periyot_kisa": "G",
-      "formasyon": "Fib Dip Bölgesi AL",
-      "fiyat": 11.63
-    },
-    {
-      "sembol": "KLGYO",
-      "periyot": "SAATLİK (1S)",
-      "periyot_kisa": "1S",
-      "formasyon": "Alçalan Kama",
-      "fiyat": 2.9
-    },
-    {
-      "sembol": "KLGYO",
-      "periyot": "SAATLİK (1S)",
-      "periyot_kisa": "1S",
-      "formasyon": "Fib Dip Bölgesi AL",
-      "fiyat": 2.9
-    },
-    {
-      "sembol": "SANFM",
-      "periyot": "GÜNLÜK (G)",
-      "periyot_kisa": "G",
-      "formasyon": "Yükselen Kama",
-      "fiyat": 5.58
-    },
-    {
-      "sembol": "PNLSN",
-      "periyot": "GÜNLÜK (G)",
-      "periyot_kisa": "G",
-      "formasyon": "Simetrik Üçgen",
-      "fiyat": 26.0
-    },
-    {
-      "sembol": "AVGYO",
-      "periyot": "SAATLİK (1S)",
-      "periyot_kisa": "1S",
-      "formasyon": "Alçalan Kama",
-      "fiyat": 12.69
+      "yon": "YUKARI",
+      "ikon": "●",
+      "fark_str": "%+0.00",
+      "fiyat": 4.34
     }
   ],
-  "iptal": [
-    {
-      "sembol": "ALBRK",
-      "periyot": "GÜNLÜK (G)",
-      "periyot_kisa": "G",
-      "formasyon": "İkili Dip",
-      "fiyat": 6.67
-    },
-    {
-      "sembol": "ATAKP",
-      "periyot": "GÜNLÜK (G)",
-      "periyot_kisa": "G",
-      "formasyon": "İkili Dip",
-      "fiyat": 31.5
-    },
-    {
-      "sembol": "KONKA",
-      "periyot": "GÜNLÜK (G)",
-      "periyot_kisa": "G",
-      "formasyon": "Fib Dip AL (Erken)",
-      "fiyat": 6.04
-    },
-    {
-      "sembol": "KZGYO",
-      "periyot": "GÜNLÜK (G)",
-      "periyot_kisa": "G",
-      "formasyon": "İkili Dip",
-      "fiyat": 15.92
-    },
-    {
-      "sembol": "SEGYO",
-      "periyot": "GÜNLÜK (G)",
-      "periyot_kisa": "G",
-      "formasyon": "OBO",
-      "fiyat": 2.08
-    },
-    {
-      "sembol": "SISE",
-      "periyot": "GÜNLÜK (G)",
-      "periyot_kisa": "G",
-      "formasyon": "İkili Dip",
-      "fiyat": 30.74
-    },
-    {
-      "sembol": "BNTAS",
-      "periyot": "GÜNLÜK (G)",
-      "periyot_kisa": "G",
-      "formasyon": "İkili Dip",
-      "fiyat": 4.81
-    },
-    {
-      "sembol": "ATAGY",
-      "periyot": "GÜNLÜK (G)",
-      "periyot_kisa": "G",
-      "formasyon": "Alçalan Kama",
-      "fiyat": 6.4
-    },
-    {
-      "sembol": "ISMEN",
-      "periyot": "GÜNLÜK (G)",
-      "periyot_kisa": "G",
-      "formasyon": "Yükselen Üçgen",
-      "fiyat": 25.3
-    },
-    {
-      "sembol": "ISMEN",
-      "periyot": "GÜNLÜK (G)",
-      "periyot_kisa": "G",
-      "formasyon": "Fib Dip Bölgesi AL",
-      "fiyat": 25.3
-    },
-    {
-      "sembol": "AGYO",
-      "periyot": "GÜNLÜK (G)",
-      "periyot_kisa": "G",
-      "formasyon": "İkili Dip",
-      "fiyat": 5.51
-    },
-    {
-      "sembol": "ALARK",
-      "periyot": "GÜNLÜK (G)",
-      "periyot_kisa": "G",
-      "formasyon": "İkili Dip",
-      "fiyat": 105.5
-    },
-    {
-      "sembol": "TSGYO",
-      "periyot": "GÜNLÜK (G)",
-      "periyot_kisa": "G",
-      "formasyon": "Fib Dip AL (Erken)",
-      "fiyat": 3.82
-    },
-    {
-      "sembol": "ULAS",
-      "periyot": "SAATLİK (1S)",
-      "periyot_kisa": "1S",
-      "formasyon": "Fib Dip Bölgesi AL",
-      "fiyat": 9.08
-    },
-    {
-      "sembol": "RODRG",
-      "periyot": "SAATLİK (1S)",
-      "periyot_kisa": "1S",
-      "formasyon": "Fib Dip Bölgesi AL",
-      "fiyat": 9.05
-    },
-    {
-      "sembol": "CRFSA",
-      "periyot": "GÜNLÜK (G)",
-      "periyot_kisa": "G",
-      "formasyon": "Alçalan Kama",
-      "fiyat": 137.6
-    }
-  ],
+  "basarili": [],
+  "stop": [],
+  "iptal": [],
   "uyarilar": [
-    "OYAKC_1d_FORMASYON_İkili Tepe_ASAGI",
-    "KRDMD_1d_FORMASYON_İkili Tepe_ASAGI",
-    "MEGMT_1h_FORMASYON_Ters Fincan Kulp_ASAGI"
+    "OYAKC_1d_FORMASYON_İkili Tepe_ASAGI"
   ]
 }
