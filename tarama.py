@@ -1350,6 +1350,25 @@ def gun_sonu_raporu_gonder(aktifler, ozet):
         if mid:
             ozet["rapor_gonderildi"] = True
             json_kaydet(OZET_DOSYASI, ozet)
+         # Cuma günleri 18:15 sonrası Haftalık Performans Karnesi
+ if simdi.weekday() == 4 and (simdi.hour, simdi.minute) >= (18, 15) and not ozet.get("haftalik_gonderildi"):
+     h_gorsel = periyodik_performans_gorseli_olustur(gun_sayisi=7, baslik="HAFTALIK PERFORMANS KARNESİ")
+     if h_gorsel:
+         mid = telegram_foto_gonder(h_gorsel, f"📅 *MSNGR Haftalık Performans Karnesi* ({ozet.get('tarih')})")
+         if mid:
+             ozet["haftalik_gonderildi"] = True
+             json_kaydet(OZET_DOSYASI, ozet)
+
+ # Ayın son günü 18:15 sonrası Aylık Performans Karnesi
+ yarin = simdi + timedelta(days=1)
+ if yarin.day == 1 and (simdi.hour, simdi.minute) >= (18, 15) and not ozet.get("aylik_gonderildi"):
+     a_gorsel = periyodik_performans_gorseli_olustur(gun_sayisi=31, baslik="AYLIK PERFORMANS KARNESİ")
+     if a_gorsel:
+         mid = telegram_foto_gonder(a_gorsel, f"🗓️ *MSNGR Aylık Performans Karnesi* ({simdi.strftime('%m/%Y')})")
+         if mid:
+             ozet["aylik_gonderildi"] = True
+             json_kaydet(OZET_DOSYASI, ozet)
+
 
 def _sinyal_isle(df, sembol, periyot, sonuc, kategori, aktifler, ozet, xu100_guclu=True, gunluk_ema20_ustu=True):
     formasyon_ad, boyun, hedef, stop, cizgiler, yon = sonuc
