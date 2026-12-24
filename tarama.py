@@ -1261,31 +1261,41 @@ def gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet, rapor_etiket="GÜN SONU
 
     sektor_sonuclari = []
     for skod, sad in SEKTOR_LISTESI:
-        df_s = veri_cek(skod, "1d", tail_limit=5)
-        if df_s is not None and len(df_s) >= 2:
-            son = float(df_s["Close"].iloc[-1])
-            onc = float(df_s["Close"].iloc[-2])
-            deg = ((son - onc) / onc * 100.0) if onc > 0 else 0.0
-            sektor_sonuclari.append((f"{sad} ({skod})", round(deg, 2)))
+        try:
+            raw_s = bp.Index(skod).history(period="1mo", interval="1d")
+            if raw_s is not None and not raw_s.empty and len(raw_s) >= 2:
+                close_col = "Close" if "Close" in raw_s.columns else "close"
+                son = float(raw_s[close_col].iloc[-1])
+                onc = float(raw_s[close_col].iloc[-2])
+                deg = ((son - onc) / onc * 100.0) if onc > 0 else 0.0
+                sektor_sonuclari.append((f"{sad} ({skod})", round(deg, 2)))
+        except Exception:
+            continue
     sektor_sonuclari.sort(key=lambda x: x[1], reverse=True)
 
+    # BIST'teki tüm hisseleri (sınır olmadan) piyasa genişliği için tara
     semboller, _ = sembol_listesi_al()
+    imtiyazli_haric = {"ISATR", "ISBTR", "ISKUR", "KENT", "QNBFB", "TBORG"}
     gunluk_degisimler = []
-    yukselis_say, dusus_say = 0, 0
+    yukselis_say, dusus_say, yatay_say = 0, 0, 0
 
     def _gunluk_deg_cek(s):
-        if s in ENDEKSLER:
+        if s in ENDEKSLER or s in imtiyazli_haric:
             return None
-        df_d = veri_cek(s, "1d", tail_limit=3)
-        if df_d is not None and len(df_d) >= 2:
-            son = float(df_d["Close"].iloc[-1])
-            onc = float(df_d["Close"].iloc[-2])
-            if onc > 0:
-                return (s, round(son, 2), round((son - onc) / onc * 100.0, 2))
+        try:
+            raw_d = bp.Ticker(s).history(period="10d", interval="1d")
+            if raw_d is not None and not raw_d.empty and len(raw_d) >= 2:
+                close_col = "Close" if "Close" in raw_d.columns else "close"
+                son = float(raw_d[close_col].iloc[-1])
+                onc = float(raw_d[close_col].iloc[-2])
+                if onc > 0 and son < 50000:
+                    return (s, round(son, 2), round((son - onc) / onc * 100.0, 2))
+        except Exception:
+            pass
         return None
 
-    with ThreadPoolExecutor(max_workers=4) as ex:
-        for fut in as_completed({ex.submit(_gunluk_deg_cek, s): s for s in semboller[:350]}):
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        for fut in as_completed({ex.submit(_gunluk_deg_cek, s): s for s in semboller}):
             res = fut.result()
             if res:
                 gunluk_degisimler.append(res)
@@ -1293,75 +1303,94 @@ def gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet, rapor_etiket="GÜN SONU
                     yukselis_say += 1
                 elif res[2] < 0:
                     dusus_say += 1
+                else:
+                    yatay_say += 1
 
     gunluk_degisimler.sort(key=lambda x: x[2], reverse=True)
     en_cok_yukselen = gunluk_degisimler[:5]
     en_cok_dusen = sorted(gunluk_degisimler, key=lambda x: x[2])[:5]
 
-    # --- DOSYA 1: BIST GENEL PİYASA ÖZETİ ---
-    fig1 = plt.figure(figsize=(15.5, 9.2), facecolor="#0b1120")
+    # --- DOSYA 1: BÜYÜK PUNTOLU BIST GENEL PİYASA ÖZETİ ---
+    fig1 = plt.figure(figsize=(17.5, 10.2), facecolor="#060b19")
     ax1 = fig1.add_axes([0, 0, 1, 1])
-    ax1.set_facecolor("#0b1120")
+    ax1.set_facecolor("#060b19")
     ax1.axis("off")
 
-    ax1.text(0.03, 0.945, f"MSNGR • BIST GENEL PİYASA ÖZETİ ({rapor_etiket} 1/2)", color="#ffffff", fontsize=17.5, fontweight="bold", ha="left", va="center")
-    ax1.text(0.97, 0.945, simdi_str, color="#38bdf8", fontsize=13, fontweight="bold", ha="right", va="center")
+    ax1.add_patch(patches.Rectangle((0.0, 0.915), 1.0, 0.085, facecolor="#0f172a", edgecolor="none"))
+    ax1.text(0.025, 0.957, f"MSNGR PRO  •  BIST GENEL PİYASA ÖZETİ ({rapor_etiket} 1/2)", color="#ffffff", fontsize=20, fontweight="bold", ha="left", va="center")
+    ax1.text(0.975, 0.957, simdi_str, color="#38bdf8", fontsize=15, fontweight="bold", ha="right", va="center")
 
-    ax1.text(0.03, 0.87, f"  BIST 100: {bist100_str}  ", color="#ffffff", fontsize=12, fontweight="bold",
-             bbox=dict(boxstyle="round,pad=0.5", facecolor="#15803d", edgecolor="#334155"))
-    ax1.text(0.36, 0.87, f"  BIST 30: {bist30_str}  ", color="#ffffff", fontsize=12, fontweight="bold",
-             bbox=dict(boxstyle="round,pad=0.5", facecolor="#15803d", edgecolor="#334155"))
-    ax1.text(0.68, 0.87, f"  GENİŞLİK: {yukselis_say} ▲ / {dusus_say} ▼  ", color="#ffffff", fontsize=12, fontweight="bold",
-             bbox=dict(boxstyle="round,pad=0.5", facecolor="#1e293b", edgecolor="#334155"))
+    ax1.add_patch(patches.FancyBboxPatch((0.025, 0.825), 0.295, 0.072, boxstyle="round,pad=0.005", facecolor="#15803d", edgecolor="#4ade80", linewidth=1.3))
+    ax1.text(0.038, 0.861, f"BIST 100: {bist100_str}", color="#ffffff", fontsize=14.0, fontweight="bold", ha="left", va="center")
+
+    ax1.add_patch(patches.FancyBboxPatch((0.335, 0.825), 0.295, 0.072, boxstyle="round,pad=0.005", facecolor="#15803d", edgecolor="#4ade80", linewidth=1.3))
+    ax1.text(0.348, 0.861, f"BIST 30: {bist30_str}", color="#ffffff", fontsize=14.0, fontweight="bold", ha="left", va="center")
+
+    ax1.add_patch(patches.FancyBboxPatch((0.645, 0.825), 0.330, 0.072, boxstyle="round,pad=0.005", facecolor="#1e293b", edgecolor="#60a5fa", linewidth=1.3))
+    ax1.text(0.658, 0.861, f"GENİŞLİK: {yukselis_say}▲ / {dusus_say}▼ / {yatay_say}▬", color="#ffffff", fontsize=13.5, fontweight="bold", ha="left", va="center")
 
     kur_txt = (
         f"USD/TRY: {kuresel['USD/TRY'][0]} (%{kuresel['USD/TRY'][1]:+.2f})   |   "
         f"EUR/TRY: {kuresel['EUR/TRY'][0]} (%{kuresel['EUR/TRY'][1]:+.2f})   |   "
         f"ONS ALTIN: {kuresel['ONS ALTIN'][0]} $   |   BRENT: {kuresel['BRENT'][0]} $"
     )
-    ax1.add_patch(patches.FancyBboxPatch((0.03, 0.795), 0.94, 0.045, boxstyle="round,pad=0.005", facecolor="#1e293b", edgecolor="#334155"))
-    ax1.text(0.045, 0.817, kur_txt, color="#e2e8f0", fontsize=11, fontweight="bold", ha="left", va="center")
+    ax1.add_patch(patches.FancyBboxPatch((0.025, 0.752), 0.95, 0.052, boxstyle="round,pad=0.005", facecolor="#1e293b", edgecolor="#475569", linewidth=1.1))
+    ax1.text(0.04, 0.778, kur_txt, color="#f8fafc", fontsize=13.5, fontweight="bold", ha="left", va="center")
 
-    for baslik_yd, liste_yd, renk_yd, x_yd in [
-        ("BIST EN ÇOK YÜKSELENLER", en_cok_yukselen, "#22c55e", 0.03),
-        ("BIST EN ÇOK DÜŞENLER", en_cok_dusen, "#ef4444", 0.51),
+    for baslik_yd, liste_yd, renk_yd, rozet_yd, x_yd in [
+        ("BIST EN ÇOK YÜKSELENLER (İLK 5)", en_cok_yukselen, "#4ade80", "#16a34a", 0.025),
+        ("BIST EN ÇOK DÜŞENLER (İLK 5)", en_cok_dusen, "#f87171", "#dc2626", 0.51),
     ]:
-        ax1.add_patch(patches.FancyBboxPatch((x_yd, 0.44), 0.46, 0.33, boxstyle="round,pad=0.006", facecolor="#111827", edgecolor="#334155"))
-        ax1.add_patch(plt.Rectangle((x_yd, 0.44), 0.006, 0.33, facecolor=renk_yd, edgecolor="none"))
-        ax1.text(x_yd + 0.02, 0.74, baslik_yd, color="#ffffff", fontsize=12.5, fontweight="bold", ha="left", va="center")
-        y_row = 0.68
-        for kod_h, fyt_h, deg_h in liste_yd:
-            ax1.text(x_yd + 0.02, y_row, kod_h, color="#ffffff", fontsize=11.5, fontweight="bold", ha="left", va="center")
-            ax1.text(x_yd + 0.25, y_row, f"{fyt_h:.2f} TL", color="#cbd5e1", fontsize=11, ha="center", va="center")
-            ax1.text(x_yd + 0.44, y_row, f"%{deg_h:+.2f}", color=renk_yd, fontsize=11.5, fontweight="bold", ha="right", va="center")
+        ax1.add_patch(patches.FancyBboxPatch((x_yd, 0.405), 0.465, 0.325, boxstyle="round,pad=0.006", facecolor="#0f172a", edgecolor="#334155", linewidth=1.3))
+        ax1.add_patch(plt.Rectangle((x_yd, 0.675), 0.465, 0.055, facecolor="#1e293b", edgecolor="none"))
+        ax1.add_patch(plt.Rectangle((x_yd, 0.675), 0.007, 0.055, facecolor=renk_yd, edgecolor="none"))
+        ax1.text(x_yd + 0.018, 0.702, baslik_yd, color="#ffffff", fontsize=14.0, fontweight="bold", ha="left", va="center")
+        y_row = 0.640
+        for idx_y, (kod_h, fyt_h, deg_h) in enumerate(liste_yd):
+            if idx_y % 2 == 0:
+                ax1.add_patch(plt.Rectangle((x_yd + 0.008, y_row - 0.023), 0.449, 0.046, facecolor="#131c31", edgecolor="none"))
+            ax1.text(x_yd + 0.018, y_row, kod_h, color="#ffffff", fontsize=13.5, fontweight="bold", ha="left", va="center")
+            ax1.text(x_yd + 0.25, y_row, f"{fyt_h:.2f} TL", color="#e2e8f0", fontsize=13.0, fontweight="bold", ha="center", va="center")
+            ax1.text(x_yd + 0.448, y_row, f" %{deg_h:+.2f} ", color="#ffffff", fontsize=13.0, fontweight="bold", ha="right", va="center",
+                     bbox=dict(boxstyle="round,pad=0.22", facecolor=rozet_yd, edgecolor="none"))
             y_row -= 0.052
 
-    ax1.add_patch(patches.FancyBboxPatch((0.03, 0.08), 0.94, 0.33, boxstyle="round,pad=0.006", facecolor="#111827", edgecolor="#334155"))
-    ax1.text(0.05, 0.38, "SEKTÖR ENDEKSLERİ PERFORMANSI", color="#38bdf8", fontsize=12.5, fontweight="bold", ha="left", va="center")
+    ax1.add_patch(patches.FancyBboxPatch((0.025, 0.065), 0.95, 0.320, boxstyle="round,pad=0.006", facecolor="#0f172a", edgecolor="#334155", linewidth=1.3))
+    ax1.add_patch(plt.Rectangle((0.025, 0.330), 0.95, 0.055, facecolor="#1e293b", edgecolor="none"))
+    ax1.text(0.042, 0.357, "SEKTÖR ENDEKSLERİ GÜNLÜK PERFORMANSI", color="#38bdf8", fontsize=14.0, fontweight="bold", ha="left", va="center")
     max_abs = max([abs(x[1]) for x in sektor_sonuclari] + [1.0])
     for idx_s, (s_ad, s_deg) in enumerate(sektor_sonuclari[:10]):
         col_i = idx_s // 5
         row_i = idx_s % 5
-        bx = 0.05 + col_i * 0.47
-        by = 0.32 - row_i * 0.048
-        bar_renk = "#22c55e" if s_deg >= 0 else "#ef4444"
-        ax1.text(bx, by, s_ad, color="#e2e8f0", fontsize=10.5, fontweight="bold", ha="left", va="center")
-        bar_w = (abs(s_deg) / max_abs) * 0.14
-        ax1.add_patch(plt.Rectangle((bx + 0.21, by - 0.01), max(bar_w, 0.005), 0.02, facecolor=bar_renk, edgecolor="none"))
-        ax1.text(bx + 0.43, by, f"%{s_deg:+.2f}", color=bar_renk, fontsize=10.5, fontweight="bold", ha="right", va="center")
+        bx = 0.042 + col_i * 0.475
+        by = 0.295 - row_i * 0.048
+        bar_renk = "#16a34a" if s_deg >= 0 else "#dc2626"
+        txt_renk = "#4ade80" if s_deg >= 0 else "#f87171"
+        ax1.text(bx, by, s_ad, color="#f8fafc", fontsize=12.5, fontweight="bold", ha="left", va="center")
+        bar_w = (abs(s_deg) / max_abs) * 0.13
+        ax1.add_patch(plt.Rectangle((bx + 0.23, by - 0.011), max(bar_w, 0.006), 0.022, facecolor=bar_renk, edgecolor="none"))
+        ax1.text(bx + 0.44, by, f"%{s_deg:+.2f}", color=txt_renk, fontsize=12.8, fontweight="bold", ha="right", va="center")
 
-    ax1.text(0.5, 0.035, "MSNGR PRO • Borsa İstanbul Genel Piyasa Karnesi • Yatırım tavsiyesi değildir.", color="#94a3b8", fontsize=10.5, ha="center", va="center")
-    fig1.savefig(GUNSONU_GORSEL_1, dpi=190, bbox_inches="tight", facecolor="#0b1120")
+    ax1.text(0.5, 0.028, "MSNGR PRO  •  Borsa İstanbul Genel Piyasa Karnesi  •  Yatırım tavsiyesi değildir.", color="#cbd5e1", fontsize=12.0, fontweight="bold", ha="center", va="center")
+    fig1.savefig(GUNSONU_GORSEL_1, dpi=200, bbox_inches="tight", facecolor="#060b19")
     plt.close(fig1)
     if os.path.exists(GUNSONU_GORSEL_1):
         telegram_foto_gonder(GUNSONU_GORSEL_1, f"📊 *BIST GENEL PİYASA ÖZETİ ({rapor_etiket} 1/2)* — {simdi_str}")
         os.remove(GUNSONU_GORSEL_1)
 
-    # --- DOSYA 2: MSNGR TARAMA & PORTFÖY KARNESİ ---
+    # --- DOSYA 2: SINIRSIZ SATIRLI + BÜYÜK PUNTOLU 4 KATEGORİLİ STRATEJİ KARNESİ ---
+    kisa_map = {"1h": "1S", "4h": "4S", "1d": "G"}
     aktif_list = []
+    kategori_harita = {}
+
     for _, v in aktifler.items():
         if v.get("durum") != "AKTIF" or v.get("yon") != "YUKARI":
             continue
+        sem = v.get("sembol", "")
+        per = v.get("periyot", "1d")
+        kat = v.get("kategori", "FORMASYON")
+        kategori_harita.setdefault((sem, per), set()).add(kat)
+
         giris = float(v.get("giris_fiyat", 0))
         son = float(v.get("son_fiyat", giris))
         kz = ((son - giris) / giris * 100.0) if giris > 0 else 0.0
@@ -1369,97 +1398,28 @@ def gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet, rapor_etiket="GÜN SONU
         v_copy["kz_pct"] = round(kz, 2)
         aktif_list.append(v_copy)
 
+    cift_onay_set = {k for k, v in kategori_harita.items() if "FORMASYON" in v and "FIBO" in v}
+    for item in aktif_list:
+        item["cift_onay"] = (item.get("sembol", ""), item.get("periyot", "1d")) in cift_onay_set
+
     aktif_list.sort(key=lambda x: x["kz_pct"], reverse=True)
-    hedef_ustu_say = sum(1 for x in aktif_list if x.get("hedef_gecildi"))
+    hedef_ustu_list = [x for x in aktif_list if x.get("hedef_gecildi")]
     kapanan_list = ozet.get("stop", []) + ozet.get("basarili", [])
     yeni_list = ozet.get("yeni", [])
 
-    fig2 = plt.figure(figsize=(16, 9.2), facecolor="#0b1120")
-    ax2 = fig2.add_axes([0, 0, 1, 1])
-    ax2.set_facecolor("#0b1120")
-    ax2.axis("off")
+    trend_ucgen_list = [x for x in aktif_list if any(k in x.get("formasyon", "") for k in ("Düşen Trend", "Üçgen", "Kama"))]
+    klasik_list = [x for x in aktif_list if any(k in x.get("formasyon", "") for k in ("TOBO", "İkili Dip", "Fincan Kulp"))]
+    fibo_list = [x for x in aktif_list if "Fib" in x.get("formasyon", "")]
 
-    ax2.text(0.03, 0.945, f"MSNGR • TARAMA & PORTFÖY PERFORMANS KARNESİ ({rapor_etiket} 2/2)", color="#ffffff", fontsize=17.5, fontweight="bold", ha="left", va="center")
-    ax2.text(0.97, 0.945, simdi_str, color="#38bdf8", fontsize=13, fontweight="bold", ha="right", va="center")
+    def _tek_satir_hazirla(kaynak_list):
+        rows = []
+        for item in kaynak_list:
+            pa = kisa_map.get(item.get("periyot", "1d"), "G")
+            kp = item["kz_pct"]
+            yildiz = "⭐ " if item.get("cift_onay") else ("🚀 " if item.get("hedef_gecildi") else "")
+            form_kisa = (
+                item.get("formasyon", "")
 
-    kpi_kartlar = [
-        (f"Aktif Takip: {len(aktif_list)}", "#1e3a8a", 0.03),
-        (f"Yeni Alım: {len(yeni_list)}", "#0369a1", 0.27),
-        (f"1. Hedef Üstü (İz Süren): {hedef_ustu_say}", "#15803d", 0.50),
-        (f"Kapanan (Stop / Kâr Koruma): {len(kapanan_list)}", "#b91c1c", 0.76),
-    ]
-    for k_txt, k_bg, k_x in kpi_kartlar:
-        ax2.text(k_x, 0.87, f"  {k_txt}  ", color="#ffffff", fontsize=11.5, fontweight="bold",
-                 bbox=dict(boxstyle="round,pad=0.45", facecolor=k_bg, edgecolor="#334155"))
-
-    s1_rows = []
-    for item in aktif_list[:7]:
-        pa = PERIYOT_KISA.get(item.get("periyot", "1d"), "GÜNLÜK")
-        kp = item["kz_pct"]
-        yildiz = "🚀 " if item.get("hedef_gecildi") else ""
-        s1_rows.append((f"{yildiz}{item['sembol']} [{pa}]", f"{item.get('formasyon')} • %{kp:+.2f}", "#22c55e" if kp >= 0 else "#ef4444"))
-    if not s1_rows:
-        s1_rows.append(("Aktif Pozisyon Yok", "-", "#94a3b8"))
-
-    s2_rows = []
-    for item in kapanan_list[:7]:
-        pa = item.get("periyot_kisa", "GÜNLÜK")
-        kp = float(item.get("kz_pct", 0))
-        durum_ad = item.get("durum_detay", "STOP")
-        renk_k = "#22c55e" if kp >= 1.0 else ("#38bdf8" if kp >= -0.3 else "#ef4444")
-        s2_rows.append((f"{item['sembol']} [{pa}]", f"{durum_ad} • %{kp:+.2f}", renk_k))
-    if not s2_rows:
-        s2_rows.append(("Bugün Kapanan İşlem Yok", "Tüm pozisyonlar takipte", "#94a3b8"))
-
-    en_zayif_aktif = sorted(aktif_list, key=lambda x: x["kz_pct"])[:7]
-    s3_rows = []
-    for item in en_zayif_aktif:
-        pa = PERIYOT_KISA.get(item.get("periyot", "1d"), "GÜNLÜK")
-        kp = item["kz_pct"]
-        s3_rows.append((f"{item['sembol']} [{pa}]", f"{item.get('formasyon')} • %{kp:+.2f}", "#f59e0b" if kp >= -2.0 else "#ef4444"))
-    if not s3_rows:
-        s3_rows.append(("Kayıt Yok", "-", "#94a3b8"))
-
-    for baslik_p, renk_p, x_p, rows_p in [
-        ("1. DEVAM EDEN EN GÜÇLÜLER", "#22c55e", 0.03, s1_rows),
-        ("2. GÜN İÇİ KAPANANLAR (YÜZDE)", "#f59e0b", 0.355, s2_rows),
-        ("3. STOP SINIRINA YAKLAŞANLAR", "#ef4444", 0.68, s3_rows),
-    ]:
-        ax2.add_patch(patches.FancyBboxPatch((x_p, 0.09), 0.29, 0.72, boxstyle="round,pad=0.006", facecolor="#111827", edgecolor="#334155"))
-        ax2.add_patch(plt.Rectangle((x_p, 0.09), 0.006, 0.72, facecolor=renk_p, edgecolor="none"))
-        ax2.text(x_p + 0.018, 0.775, baslik_p, color="#ffffff", fontsize=12.5, fontweight="bold", ha="left", va="center")
-        ax2.plot([x_p + 0.015, x_p + 0.275], [0.745, 0.745], color="#334155", linewidth=1.2)
-        yp = 0.695
-        for sol, sag, cr in rows_p:
-            ax2.text(x_p + 0.018, yp, sol, color="#ffffff", fontsize=11.5, fontweight="bold", ha="left", va="center")
-            ax2.text(x_p + 0.275, yp - 0.032, sag, color=cr, fontsize=10.5, fontweight="bold", ha="right", va="center")
-            ax2.plot([x_p + 0.018, x_p + 0.275], [yp - 0.052, yp - 0.052], color="#1e293b", linewidth=0.8)
-            yp -= 0.085
-
-    ax2.text(0.5, 0.04, "MSNGR PRO • Tüm aktif hisselerin tam listesi alt metin mesajındadır • Yatırım tavsiyesi değildir.",
-             color="#94a3b8", fontsize=10.5, fontweight="bold", ha="center", va="center")
-    fig2.savefig(GUNSONU_GORSEL_2, dpi=190, bbox_inches="tight", facecolor="#0b1120")
-    plt.close(fig2)
-    if os.path.exists(GUNSONU_GORSEL_2):
-        telegram_foto_gonder(GUNSONU_GORSEL_2, f"🎯 *MSNGR TARAMA & PORTFÖY KARNESİ ({rapor_etiket} 2/2)* — {simdi_str}")
-        os.remove(GUNSONU_GORSEL_2)
-
-    ozet_metin = [f"📑 *{rapor_etiket} TAM PORTFÖY & PİYASA DÖKÜMÜ ({simdi_str})*"]
-    ozet_metin.append(f"• BIST 100: *{bist100_str}* | BIST 30: *{bist30_str}* | Yükselen/Düşen: *{yukselis_say} ▲ / {dusus_say} ▼*")
-    if kapanan_list:
-        ozet_metin.append("\n🔔 *Gün İçi Kapanan İşlemler:*")
-        for k in kapanan_list:
-            pa = k.get("periyot_kisa", "GÜNLÜK")
-            ozet_metin.append(f"• *{k['sembol']}* [{pa}] — {k.get('durum_detay', 'STOP')} | Net: *%{float(k.get('kz_pct', 0)):+.2f}*")
-    if aktif_list:
-        ozet_metin.append(f"\n📌 *Devam Eden Pozisyonlar ({len(aktif_list)} Adet - İlk 30):*")
-        for a in aktif_list[:30]:
-            pa = PERIYOT_KISA.get(a.get("periyot", "1d"), "GÜNLÜK")
-            hedef_etiket = " 🚀(1.Hedef Üstü)" if a.get("hedef_gecildi") else ""
-            ozet_metin.append(
-                f"• *{a['sembol']}* [{pa}] — {a.get('formasyon')} | Kâr: *%{a['kz_pct']:+.2f}* | Stop: *{a.get('stop')}*{hedef_etiket}"
-            )
-    telegram_mesaj_gonder("\n".join(ozet_metin))
 
 # ==================== TELEGRAM & HİBRİT İZ SÜREN STOP TAKİBİ ====================
 def _tg_istek_retry(url, data=None, files=None, deneme=3):
