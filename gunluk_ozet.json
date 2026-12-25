@@ -125,12 +125,25 @@
       "durum_detay": "KÂR KORUMA STOP",
       "kz_pct": 5.12,
       "fiyat": 3.9
+    },
+    {
+      "sembol": "POLTK",
+      "periyot": "1 SAAT",
+      "periyot_kisa": "1 SAAT",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "durum_detay": "KÂR KORUMA STOP",
+      "kz_pct": 3.5,
+      "fiyat": 1962.36
     }
   ],
   "iptal": [],
   "uyarilar": [
     "OYAKC_1d_FORMASYON_İkili Tepe_ASAGI",
     "XU030_4h_FORMASYON_Yükselen Kama_ASAGI",
-    "CATES_4h_FORMASYON_Ters Fincan Kulp_ASAGI"
+    "CATES_4h_FORMASYON_Ters Fincan Kulp_ASAGI",
+    "XU030_1h_FORMASYON_Alçalan Üçgen_ASAGI",
+    "XU100_1h_FORMASYON_Alçalan Üçgen_ASAGI",
+    "XU100_4h_FORMASYON_Simetrik Üçgen_ASAGI",
+    "NTHOL_4h_FORMASYON_Alçalan Üçgen_ASAGI"
   ]
 }

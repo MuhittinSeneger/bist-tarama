@@ -141,5 +141,16 @@
     "kz_pct": 5.12,
     "durum": "KÂR KORUMA STOP",
     "tarih": "2026-12-25"
+  },
+  {
+    "sembol": "POLTK",
+    "periyot": "1h",
+    "periyot_kisa": "1 SAAT",
+    "formasyon": "Fib Dip Bölgesi AL",
+    "giris_fiyat": 1896.0,
+    "kapanis_fiyat": 1962.36,
+    "kz_pct": 3.5,
+    "durum": "KÂR KORUMA STOP",
+    "tarih": "2026-12-25"
   }
 ]
