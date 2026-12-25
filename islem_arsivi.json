@@ -174,5 +174,16 @@
     "kz_pct": -2.51,
     "durum": "ZARAR-KES STOP",
     "tarih": "2026-12-25"
+  },
+  {
+    "sembol": "BRKSN",
+    "periyot": "1d",
+    "periyot_kisa": "GÜNLÜK",
+    "formasyon": "Düşen Trend Kırılımı",
+    "giris_fiyat": 4.63,
+    "kapanis_fiyat": 4.46,
+    "kz_pct": -3.67,
+    "durum": "ZARAR-KES STOP",
+    "tarih": "2026-12-25"
   }
 ]

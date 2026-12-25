@@ -95,6 +95,26 @@
       "ikon": "●",
       "fark_str": "%+0.00",
       "fiyat": 0.88
+    },
+    {
+      "sembol": "INTET",
+      "periyot": "4 SAAT",
+      "periyot_kisa": "4 SAAT",
+      "formasyon": "İkili Dip",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-0.23",
+      "fiyat": 35.3
+    },
+    {
+      "sembol": "PETKM",
+      "periyot": "GÜNLÜK",
+      "periyot_kisa": "GÜNLÜK",
+      "formasyon": "Alçalan Kama",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-0.27",
+      "fiyat": 14.87
     }
   ],
   "basarili": [],
@@ -152,6 +172,15 @@
       "durum_detay": "ZARAR-KES STOP",
       "kz_pct": -2.51,
       "fiyat": 17.07
+    },
+    {
+      "sembol": "BRKSN",
+      "periyot": "GÜNLÜK",
+      "periyot_kisa": "GÜNLÜK",
+      "formasyon": "Düşen Trend Kırılımı",
+      "durum_detay": "ZARAR-KES STOP",
+      "kz_pct": -3.67,
+      "fiyat": 4.46
     }
   ],
   "iptal": [],
@@ -165,6 +194,7 @@
     "NTHOL_4h_FORMASYON_Alçalan Üçgen_ASAGI",
     "SARKY_4h_FORMASYON_Ters Fincan Kulp_ASAGI",
     "TUKAS_4h_FORMASYON_Ters Fincan Kulp_ASAGI",
-    "VESTL_4h_FORMASYON_Alçalan Üçgen_ASAGI"
+    "VESTL_4h_FORMASYON_Alçalan Üçgen_ASAGI",
+    "AKHAN_1h_FORMASYON_Yükselen Kama_ASAGI"
   ]
 }
