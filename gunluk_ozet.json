@@ -2,8 +2,8 @@
   "tarih": "2026-12-25",
   "sabah_gonderildi": false,
   "ogle_gonderildi": true,
-  "rapor_gonderildi": false,
-  "haftalik_gonderildi": false,
+  "rapor_gonderildi": true,
+  "haftalik_gonderildi": true,
   "aylik_gonderildi": false,
   "yeni": [
     {
