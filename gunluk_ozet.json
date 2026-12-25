@@ -134,6 +134,24 @@
       "durum_detay": "KÂR KORUMA STOP",
       "kz_pct": 3.5,
       "fiyat": 1962.36
+    },
+    {
+      "sembol": "ISVEA",
+      "periyot": "1 SAAT",
+      "periyot_kisa": "1 SAAT",
+      "formasyon": "Alçalan Kama",
+      "durum_detay": "ZARAR-KES STOP",
+      "kz_pct": -2.51,
+      "fiyat": 17.07
+    },
+    {
+      "sembol": "ISVEA",
+      "periyot": "1 SAAT",
+      "periyot_kisa": "1 SAAT",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "durum_detay": "ZARAR-KES STOP",
+      "kz_pct": -2.51,
+      "fiyat": 17.07
     }
   ],
   "iptal": [],

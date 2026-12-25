@@ -152,5 +152,27 @@
     "kz_pct": 3.5,
     "durum": "KÂR KORUMA STOP",
     "tarih": "2026-12-25"
+  },
+  {
+    "sembol": "ISVEA",
+    "periyot": "1h",
+    "periyot_kisa": "1 SAAT",
+    "formasyon": "Alçalan Kama",
+    "giris_fiyat": 17.51,
+    "kapanis_fiyat": 17.07,
+    "kz_pct": -2.51,
+    "durum": "ZARAR-KES STOP",
+    "tarih": "2026-12-25"
+  },
+  {
+    "sembol": "ISVEA",
+    "periyot": "1h",
+    "periyot_kisa": "1 SAAT",
+    "formasyon": "Fib Dip Bölgesi AL",
+    "giris_fiyat": 17.51,
+    "kapanis_fiyat": 17.07,
+    "kz_pct": -2.51,
+    "durum": "ZARAR-KES STOP",
+    "tarih": "2026-12-25"
   }
 ]
