@@ -1,7 +1,7 @@
 {
   "tarih": "2026-12-25",
   "sabah_gonderildi": false,
-  "ogle_gonderildi": false,
+  "ogle_gonderildi": true,
   "rapor_gonderildi": false,
   "haftalik_gonderildi": false,
   "aylik_gonderildi": false,
@@ -144,6 +144,9 @@
     "XU030_1h_FORMASYON_Alçalan Üçgen_ASAGI",
     "XU100_1h_FORMASYON_Alçalan Üçgen_ASAGI",
     "XU100_4h_FORMASYON_Simetrik Üçgen_ASAGI",
-    "NTHOL_4h_FORMASYON_Alçalan Üçgen_ASAGI"
+    "NTHOL_4h_FORMASYON_Alçalan Üçgen_ASAGI",
+    "SARKY_4h_FORMASYON_Ters Fincan Kulp_ASAGI",
+    "TUKAS_4h_FORMASYON_Ters Fincan Kulp_ASAGI",
+    "VESTL_4h_FORMASYON_Alçalan Üçgen_ASAGI"
   ]
 }
