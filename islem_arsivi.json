@@ -108,5 +108,38 @@
     "kz_pct": 0.0,
     "durum": "IPTAL",
     "tarih": "2026-12-24"
+  },
+  {
+    "sembol": "AAGYO",
+    "periyot": "1d",
+    "periyot_kisa": "GÜNLÜK",
+    "formasyon": "Fib Dip AL (Erken)",
+    "giris_fiyat": 7.37,
+    "kapanis_fiyat": 8.06,
+    "kz_pct": 9.36,
+    "durum": "KÂR KORUMA STOP",
+    "tarih": "2026-12-25"
+  },
+  {
+    "sembol": "ETILR",
+    "periyot": "1h",
+    "periyot_kisa": "1 SAAT",
+    "formasyon": "Yükselen Üçgen",
+    "giris_fiyat": 6.05,
+    "kapanis_fiyat": 5.9,
+    "kz_pct": -2.48,
+    "durum": "ZARAR-KES STOP",
+    "tarih": "2026-12-25"
+  },
+  {
+    "sembol": "KAREL",
+    "periyot": "1h",
+    "periyot_kisa": "1 SAAT",
+    "formasyon": "Fib Dip Bölgesi AL",
+    "giris_fiyat": 3.71,
+    "kapanis_fiyat": 3.9,
+    "kz_pct": 5.12,
+    "durum": "KÂR KORUMA STOP",
+    "tarih": "2026-12-25"
   }
 ]

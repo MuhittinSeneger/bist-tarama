@@ -65,12 +65,72 @@
       "ikon": "●",
       "fark_str": "%+0.00",
       "fiyat": 4.34
+    },
+    {
+      "sembol": "ARDYZ",
+      "periyot": "4 SAAT",
+      "periyot_kisa": "4 SAAT",
+      "formasyon": "Yükselen Üçgen",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-0.58",
+      "fiyat": 47.96
+    },
+    {
+      "sembol": "ECILC",
+      "periyot": "GÜNLÜK",
+      "periyot_kisa": "GÜNLÜK",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "yon": "YUKARI",
+      "ikon": "●",
+      "fark_str": "%+1.18",
+      "fiyat": 47.96
+    },
+    {
+      "sembol": "MRGYO",
+      "periyot": "GÜNLÜK",
+      "periyot_kisa": "GÜNLÜK",
+      "formasyon": "Alçalan Kama",
+      "yon": "YUKARI",
+      "ikon": "●",
+      "fark_str": "%+0.00",
+      "fiyat": 0.88
     }
   ],
   "basarili": [],
-  "stop": [],
+  "stop": [
+    {
+      "sembol": "AAGYO",
+      "periyot": "GÜNLÜK",
+      "periyot_kisa": "GÜNLÜK",
+      "formasyon": "Fib Dip AL (Erken)",
+      "durum_detay": "KÂR KORUMA STOP",
+      "kz_pct": 9.36,
+      "fiyat": 8.06
+    },
+    {
+      "sembol": "ETILR",
+      "periyot": "1 SAAT",
+      "periyot_kisa": "1 SAAT",
+      "formasyon": "Yükselen Üçgen",
+      "durum_detay": "ZARAR-KES STOP",
+      "kz_pct": -2.48,
+      "fiyat": 5.9
+    },
+    {
+      "sembol": "KAREL",
+      "periyot": "1 SAAT",
+      "periyot_kisa": "1 SAAT",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "durum_detay": "KÂR KORUMA STOP",
+      "kz_pct": 5.12,
+      "fiyat": 3.9
+    }
+  ],
   "iptal": [],
   "uyarilar": [
-    "OYAKC_1d_FORMASYON_İkili Tepe_ASAGI"
+    "OYAKC_1d_FORMASYON_İkili Tepe_ASAGI",
+    "XU030_4h_FORMASYON_Yükselen Kama_ASAGI",
+    "CATES_4h_FORMASYON_Ters Fincan Kulp_ASAGI"
   ]
 }
