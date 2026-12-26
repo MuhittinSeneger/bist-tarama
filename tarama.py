@@ -328,27 +328,31 @@ def kuresel_ve_kur_bilgisi_al():
         "NASDAQ": ("-", 0.0),
     }
     sembol_map = [
-        ("USD/TRY", ["USDTRY=X", "USD/TRY"]),
-        ("EUR/TRY", ["EURTRY=X", "EUR/TRY"]),
-        ("ONS ALTIN", ["GC=F", "XAUUSD=X"]),
-        ("BRENT", ["BZ=F"]),
-        ("S&P 500", ["^GSPC"]),
-        ("NASDAQ", ["^IXIC"]),
+        ("USD/TRY", "USDTRY=X"),
+        ("EUR/TRY", "EURTRY=X"),
+        ("ONS ALTIN", "GC=F"),
+        ("BRENT", "BZ=F"),
+        ("S&P 500", "%5EGSPC"),
+        ("NASDAQ", "%5EIXIC"),
     ]
-    for etiket, adaylar in sembol_map:
-        for kod in adaylar:
-            try:
-                raw = bp.Ticker(kod).history(period="5d", interval="1d")
-                df = df_normalize(raw)
-                if df is not None and len(df) >= 2:
-                    son = float(df["Close"].iloc[-1])
-                    onc = float(df["Close"].iloc[-2])
+    headers = {"User-Agent": "Mozilla/5.0"}
+    for etiket, kod in sembol_map:
+        try:
+            url = f"https://yahoo.com{kod}?range=5d&interval=1d"
+            resp = requests.get(url, headers=headers, timeout=10)
+            if resp.ok:
+                data = resp.json()
+                meta = data["chart"]["result"][0]["meta"]
+                closes = [c for c in data["chart"]["result"][0]["indicators"]["quote"][0]["close"] if c is not None]
+                son = float(meta.get("regularMarketPrice") or (closes[-1] if closes else 0))
+                onc = float(closes[-2]) if len(closes) >= 2 else float(meta.get("previousClose") or son)
+                if son > 0:
                     deg = ((son - onc) / onc * 100.0) if onc > 0 else 0.0
                     sonuc[etiket] = (f"{son:,.2f}", round(deg, 2))
-                    break
-            except Exception:
-                continue
+        except Exception:
+            continue
     return sonuc
+
 
 def kap_bildirimleri_al():
     bildirimler = []
@@ -1248,29 +1252,31 @@ def gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet, rapor_etiket="GÜN SONU
     kuresel = kuresel_ve_kur_bilgisi_al()
 
     bist100_str, bist30_str = "-", "-"
+    bist100_deg, bist30_deg = 0.0, 0.0
     for kod in ("XU100", "XU030"):
-        df_e = veri_cek(kod, "1d", tail_limit=5)
+        df_e = veri_cek(kod, "1d", tail_limit=10)
         if df_e is not None and len(df_e) >= 2:
             son = float(df_e["Close"].iloc[-1])
             onc = float(df_e["Close"].iloc[-2])
             deg = ((son - onc) / onc * 100.0) if onc > 0 else 0.0
             if kod == "XU100":
                 bist100_str = f"{son:,.2f} (%{deg:+.2f})"
+                bist100_deg = deg
             else:
                 bist30_str = f"{son:,.2f} (%{deg:+.2f})"
-
+                bist30_deg = deg
     sektor_sonuclari = []
     for skod, sad in SEKTOR_LISTESI:
         try:
-            raw_s = bp.Index(skod).history(period="1mo", interval="1d")
-            if raw_s is not None and not raw_s.empty and len(raw_s) >= 2:
-                close_col = "Close" if "Close" in raw_s.columns else "close"
-                son = float(raw_s[close_col].iloc[-1])
-                onc = float(raw_s[close_col].iloc[-2])
+            df_s = veri_cek(skod, "1d", tail_limit=10)
+            if df_s is not None and len(df_s) >= 2:
+                son = float(df_s["Close"].iloc[-1])
+                onc = float(df_s["Close"].iloc[-2])
                 deg = ((son - onc) / onc * 100.0) if onc > 0 else 0.0
                 sektor_sonuclari.append((f"{sad} ({skod})", round(deg, 2)))
         except Exception:
             continue
+    
     sektor_sonuclari.sort(key=lambda x: x[1], reverse=True)
 
     # BIST'teki tüm hisseleri (sınır olmadan) piyasa genişliği için tara
@@ -1913,7 +1919,7 @@ def tara():
     manuel_mi = os.getenv("GITHUB_EVENT_NAME") == "workflow_dispatch"
     saat_dk = (simdi.hour, simdi.minute)
 
-    sabah_penceresi = (simdi.weekday() < 5) and ((8, 15) <= saat_dk <= (10, 0))
+    sabah_penceresi = (simdi.weekday() < 5) and ((6, 55) <= saat_dk <= (8, 30))
     seans_tarama_penceresi = (simdi.weekday() < 5) and ((10, 0) < saat_dk <= (17, 50))
     rapor_penceresi = (simdi.weekday() < 5) and ((18, 12) <= saat_dk <= (19, 30))
 
