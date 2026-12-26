@@ -1,1 +1,13 @@
-{}
+{
+  "XLMUSDT_15m_LONG": {
+    "sembol": "XLMUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 0.1155,
+    "hedef": 0.12092,
+    "stop": 0.11342100000000001,
+    "msg_id": 14,
+    "tarih": "2026-12-27 02:07"
+  }
+}
