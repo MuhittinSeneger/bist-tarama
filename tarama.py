@@ -1612,12 +1612,13 @@ def aktif_formasyonlari_kontrol_et(aktifler, ozet):
             if son_fiyat >= boyun:
                 kayit["asama"] = "TEYITLI"
                 teyit_msg = (
-                    f"🟢 *TEYİTLİ KIRILIM ONAYI* (MSNGR)\n"
-                    f"• Sembol: *{sembol}* [{etiket_tf}]\n"
+                    f"🟢 *{sembol}* [{etiket_tf}] • *TEYİTLİ KIRILIM ONAYI*\n"
                     f"• Sinyal: *{form_ad}* ({yon})\n"
                     f"• Fiyat: *{son_fiyat:.2f}* | Kırılım: *{boyun:.2f}*\n"
                     f"• 1. Hedef: *{hedef:.2f}* | Stop: *{stop:.2f}*"
                 )
+
+
                 telegram_mesaj_gonder(teyit_msg, reply_to_message_id=msg_id)
                 time.sleep(0.4)
 
@@ -1665,11 +1666,12 @@ def aktif_formasyonlari_kontrol_et(aktifler, ozet):
             kayit["maliyete_cekildi"] = True
             stop = yeni_stop
             telegram_mesaj_gonder(
-                f"🚀 *1. HEDEF GEÇİLDİ — İZ SÜREN STOP AKTİF* (MSNGR)\n"
-                f"• *{sembol}* [{etiket_tf}] 1. hedefini ({hedef:.2f}) aştı (Kâr: *%{kar_pct:+.2f}*).\n"
+                f"🚀 *{sembol}* [{etiket_tf}] • *1. HEDEF GEÇİLDİ — İZ SÜREN STOP AKTİF*\n"
+                f"• 1. hedefini ({hedef:.2f}) aştı (Kâr: *%{kar_pct:+.2f}*).\n"
                 f"• İşlem trend takibiyle sürüyor • Yeni Stop: *{stop:.2f} TL*",
                 reply_to_message_id=msg_id,
             )
+
             time.sleep(0.4)
 
         # 4. KADEMELİ KÂR KİLİTLEME & ZİRVE TAKİBİ
@@ -1686,8 +1688,8 @@ def aktif_formasyonlari_kontrol_et(aktifler, ozet):
             kayit["stop"] = round(giris, 2)
             kayit["maliyete_cekildi"] = True
             telegram_mesaj_gonder(
-                f"🛡️ *STOP MALİYETİNE ÇEKİLDİ* (MSNGR)\n"
-                f"• *{sembol}* [{etiket_tf}] +%3.5 kâra ulaştı • Yeni Stop: *{giris:.2f} TL*",
+                f"🛡️ *{sembol}* [{etiket_tf}] • *STOP MALİYETİNE ÇEKİLDİ*\n"
+                f"• Fiyat +%3.5 kâra ulaştı • Yeni Stop: *{giris:.2f} TL*",
                 reply_to_message_id=msg_id,
             )
             time.sleep(0.3)
@@ -1802,14 +1804,15 @@ def _sinyal_isle(df, sembol, periyot, sonuc, kategori, aktifler, ozet, xu100_guc
 
     if yon == "ASAGI":
         uyari_mesaj = (
-            f"⚠️ *DÜŞÜŞ / SATIŞ BASKISI UYARISI* (MSNGR)\n"
-            f"• *{sembol}* [{etiket_tf}] | *{kirilim_etiket}* | ★ *{skor}/10*\n"
+            f"⚠️ *{sembol}* [{etiket_tf}] • *DÜŞÜŞ / SATIŞ BASKISI UYARISI* | ★ *{skor}/10*\n"
+            f"• Durum: *{kirilim_etiket}*\n"
             f"• {kategori}: *{formasyon_ad}* (Aşağı Kırılım)\n"
             f"• Fiyat: *{fiyat:.2f}* | Destek/Boyun: *{boyun:.2f}* (%{fark_pct:+.2f})\n"
             f"• Olası Düşüş Hedefi: *{hedef:.2f}* | Stop: *{stop:.2f}*\n"
             f"• RSI(14): *{rsi}* | Hacim: *{hacim_orani}x*\n"
             f"📌 _Portföyde varsa koruma/satış değerlendirilebilir._"
         )
+
         mid = telegram_foto_gonder(grafik_yolu, uyari_mesaj) if grafik_yolu else telegram_mesaj_gonder(uyari_mesaj)
         if grafik_yolu and os.path.exists(grafik_yolu):
             os.remove(grafik_yolu)
