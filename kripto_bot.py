@@ -387,18 +387,18 @@ def grafik_ciz(df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, 
         mpf.make_addplot(rsi_ser, panel=2, color="#818cf8", width=1.2, ylabel="RSI"),
     ]
     hlines_dict = dict(hlines=[hedef, boyun, stop], colors=["#22c55e", "#f59e0b", "#ef4444"], linestyle=["--", "-.", "--"], linewidths=[1.4, 1.3, 1.4])
-    alines_kwargs = {}
-    if cizgiler:
-        valid_lines = [[(str(p[0]), float(p[1])) for p in c] for c in cizgiler if len(c) >= 2]
-    
-    if valid_lines:
-            alines_kwargs["alines"] = dict(lines=valid_lines, colors="#a78bfa", linewidths=1.5, alpha=0.9)
-
     fig, axes = mpf.plot(
         df, type="candle", style=style, volume=True, addplot=addplots,
         hlines=hlines_dict, panel_ratios=(5, 1.4, 1.6), figsize=(13, 7.2),
-        returnfig=True, tight_layout=False, **alines_kwargs
+        returnfig=True, tight_layout=False
     )
+    if cizgiler:
+        for c in cizgiler:
+            if len(c) >= 2:
+                xs = df.index.get_indexer([pd.Timestamp(p[0]) for p in c], method="nearest")
+                ys = [float(p[1]) for p in c]
+                axes[0].plot(xs, ys, color="#a78bfa", linewidth=1.7, alpha=0.92)
+
     fig.subplots_adjust(left=0.06, right=0.76, top=0.90, bottom=0.08)
     axes[0].set_title(f"{sembol} ({etiket}) • {formasyon_ad} [{yon}]", color="#ffffff", fontsize=13, fontweight="bold", loc="left", pad=12)
 
