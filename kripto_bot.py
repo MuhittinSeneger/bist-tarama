@@ -366,15 +366,8 @@ def fib_sinyal_bul(df, pencere=80, periyot="1h"):
 def grafik_ciz(df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, yon, durum_etiket, rr, rsi, hacim_orani, skor):
     dosya = f"kripto_{sembol}_{periyot}.png"
     etiket = PERIYOT_ETIKET.get(periyot, periyot)
-    stop_yuzde_bilgi = round(PERIYOT_MAX_STOP.get(periyot, 0.03) * 100, 1)
     fiyat = float(df["Close"].iloc[-1])
-    onceki = float(df["Close"].iloc[-2]) if len(df) >= 2 else fiyat
-    degisim_pct = ((fiyat - onceki) / onceki * 100.0) if onceki > 0 else 0.0
-
-    hedef_pct = abs((hedef - fiyat) / fiyat) * 100.0 if fiyat > 0 else 0.0
-    stop_pct = abs((fiyat - stop) / fiyat) * 100.0 if fiyat > 0 else 0.0
-    hedef_isaret = "+" if yon == "LONG" else "-"
-    stop_isaret = "-" if yon == "LONG" else "+"
+    yon_renk = "#22c55e" if yon == "LONG" else "#ef4444"
 
     bg_ana = "#0b1120"
     bg_kart = "#111827"
@@ -417,8 +410,7 @@ def grafik_ciz(df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, 
         returnfig=True, tight_layout=False
     )
 
-    # Sağ tarafa hafif boşluk bırakarak son mumların net görünmesini sağla
-    axes[0].set_xlim(-1, len(df) + 3)
+    axes[0].set_xlim(-1, len(df))
 
     if cizgiler:
         for c in cizgiler:
@@ -427,31 +419,27 @@ def grafik_ciz(df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, 
                 ys = [float(p[1]) for p in c]
                 axes[0].plot(xs, ys, color="#38bdf8", linewidth=1.8, alpha=0.95)
 
-        fig.subplots_adjust(left=0.055, right=0.695, top=0.90, bottom=0.10)
+    # Sol boşluk daraltıldı, sağ fiyat ekseni kartın altında kalmayacak şekilde hizalandı
+    fig.subplots_adjust(left=0.015, right=0.695, top=0.90, bottom=0.10)
 
     # Üst Sol Başlık ve Sağ Rozet
-    yon_tr = "YUKARI / LONG" if yon == "LONG" else "AŞAĞI / SHORT"
     fig.text(
-        0.055, 0.945,
+        0.025, 0.945,
         f"{sembol}  |  {etiket}  |  {formasyon_ad} ({yon}) • {durum_etiket}",
         color="#ffffff", fontsize=10.5, fontweight="bold", va="center"
     )
     fig.text(
-        0.74, 0.945,
+        0.745, 0.945,
         " [15M / 1S / 4S / G] MSNGR BOT ",
         color="#38bdf8", fontsize=8.8, fontweight="bold", ha="right", va="center",
         bbox=dict(boxstyle="round,pad=0.30", facecolor="#0f172a", edgecolor="#1e3a8a", linewidth=1.1)
     )
 
-
-    # RSI Paneli Üzeri Bilgi
     axes[4].text(0.01, 0.85, f"RSI(14): {rsi}", transform=axes[4].transAxes, color="#e2e8f0", fontsize=8.5, fontweight="bold")
+    fig.text(0.36, 0.50, "MSNGR", color="#ffffff", alpha=0.035, fontsize=68, fontweight="bold", ha="center", va="center", rotation=18)
 
-    # Arka Plan Silik Filigran
-    fig.text(0.39, 0.50, "MSNGR", color="#ffffff", alpha=0.035, fontsize=68, fontweight="bold", ha="center", va="center", rotation=18)
-
-    # Sağ Bilgi Kartı
-    ax_card = fig.add_axes([0.755, 0.06, 0.225, 0.89])
+    # Sağ Bilgi Kartı (FTMUSDT Tasarımı)
+    ax_card = fig.add_axes([0.765, 0.06, 0.215, 0.89])
     ax_card.set_facecolor(bg_kart)
     ax_card.set_xticks([])
     ax_card.set_yticks([])
@@ -459,75 +447,34 @@ def grafik_ciz(df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, 
         sp.set_edgecolor(border_renk)
         sp.set_linewidth(1.2)
 
-    # Kart Başlık & Skor Rozeti
-    ax_card.text(0.06, 0.945, "((•)) MSNGR SİNYAL KARTI", color="#38bdf8", fontsize=9.5, fontweight="bold", va="center")
+    ax_card.text(0.5, 0.935, f"{sembol}", color="#ffffff", fontsize=16, fontweight="bold", ha="center", va="center")
     ax_card.text(
-        0.94, 0.945, f" ★ {skor}/10 ", color="#ffffff", fontsize=8.5, fontweight="bold", ha="right", va="center",
-        bbox=dict(boxstyle="round,pad=0.25", facecolor="#15803d" if yon == "LONG" else "#b91c1c", edgecolor="none")
+        0.5, 0.875, f"  {yon} SİNYALİ  ", color="#ffffff", fontsize=10.5, fontweight="bold", ha="center", va="center",
+        bbox=dict(boxstyle="round,pad=0.38", facecolor=yon_renk, edgecolor="none")
     )
+    ax_card.text(0.5, 0.81, f"{etiket} • ★ {skor}/10", color="#cbd5e1", fontsize=9.8, fontweight="bold", ha="center", va="center")
 
-    # Fiyat Kutusu
-    ax_card.add_patch(patches.FancyBboxPatch((0.06, 0.81), 0.88, 0.095, boxstyle="round,pad=0.01", facecolor=bg_kutu, edgecolor=border_renk))
-    ax_card.text(0.11, 0.857, f"{fiyat_fmt(fiyat)} $", color="#ffffff", fontsize=14.5, fontweight="bold", va="center")
-    deg_bg = "#16a34a" if degisim_pct >= 0 else "#dc2626"
-    deg_ok = "▲" if degisim_pct >= 0 else "▼"
-    ax_card.text(
-        0.90, 0.857, f" %{degisim_pct:+.2f} {deg_ok} ", color="#ffffff", fontsize=9.0, fontweight="bold", ha="right", va="center",
-        bbox=dict(boxstyle="round,pad=0.28", facecolor=deg_bg, edgecolor="none")
-    )
-
-    # Durum & Formasyon Satırları
-    ax_card.text(0.06, 0.76, "Durum:", color="#94a3b8", fontsize=8.8, va="center")
-    durum_bg = "#d97706" if "YAKIN" in durum_etiket else "#16a34a"
-    ax_card.text(
-        0.27, 0.76, f" ● {durum_etiket} ", color="#ffffff", fontsize=7.8, fontweight="bold", va="center",
-        bbox=dict(boxstyle="round,pad=0.22", facecolor=durum_bg, edgecolor="none")
-    )
-    ax_card.text(0.06, 0.705, "Formasyon:", color="#94a3b8", fontsize=8.8, va="center")
-    ax_card.text(0.35, 0.705, f"{formasyon_ad} ({yon})", color="#38bdf8", fontsize=8.8, fontweight="bold", va="center")
-
-    # Stop - Giriş - Hedef İlerleme Çubuğu
-    ax_card.text(0.06, 0.635, f"Giriş: {fiyat_fmt(fiyat)}", color="#e2e8f0", fontsize=8.5, fontweight="bold")
-    bar_y = 0.60
-    ax_card.add_patch(patches.FancyBboxPatch((0.06, bar_y), 0.88, 0.016, boxstyle="round,pad=0.002", facecolor="#1e293b", edgecolor="none"))
-    ax_card.add_patch(patches.FancyBboxPatch((0.06, bar_y), 0.22, 0.016, boxstyle="round,pad=0.002", facecolor="#22c55e", edgecolor="none"))
-    ax_card.text(0.06, bar_y - 0.032, f"Stop: {fiyat_fmt(stop)}", color="#f87171", fontsize=8.2, fontweight="bold", ha="left")
-    ax_card.text(0.94, bar_y - 0.032, f"Hedef: {fiyat_fmt(hedef)}", color="#4ade80", fontsize=8.2, fontweight="bold", ha="right")
-
-    # Seviye Listesi
-    seviyeler = [
-        ("Kırılım Eşiği:", f"{fiyat_fmt(boyun)} $", "#ffffff"),
-        ("1. Hedef (İz Süren):", f"{fiyat_fmt(hedef)} $ ({hedef_isaret}%{hedef_pct:.2f})", "#4ade80"),
-        (f"Stop (Max %{stop_yuzde_bilgi}):", f"{fiyat_fmt(stop)} $ ({stop_isaret}%{stop_pct:.2f})", "#f87171"),
+    satirlar = [
+        ("Anlık Fiyat", f"{fiyat_fmt(fiyat)} $", "#ffffff"),
+        ("Kırılım / Tetik", f"{fiyat_fmt(boyun)} $", "#f59e0b"),
+        ("1. Hedef", f"{fiyat_fmt(hedef)} $", "#22c55e"),
+        ("Stop Seviyesi", f"{fiyat_fmt(stop)} $", "#ef4444"),
+        ("Risk / Ödül", f"1:{rr}", "#38bdf8"),
+        ("RSI (14)", f"{rsi}", "#ffffff"),
+        ("Hacim Artışı", f"{hacim_orani}x", "#ffffff"),
     ]
-    sy = 0.505
-    for s_ad, s_val, s_col in seviyeler:
-        ax_card.text(0.06, sy, s_ad, color="#94a3b8", fontsize=8.5, va="center")
-        ax_card.text(0.94, sy, s_val, color=s_col, fontsize=8.5, fontweight="bold", ha="right", va="center")
-        sy -= 0.052
+    y_pos = 0.72
+    for ad, val, col in satirlar:
+        ax_card.add_patch(patches.FancyBboxPatch((0.06, y_pos - 0.028), 0.88, 0.058, boxstyle="round,pad=0.008", facecolor=bg_kutu, edgecolor=border_renk))
+        ax_card.text(0.10, y_pos, ad, color="#e2e8f0", fontsize=9.2, fontweight="bold", va="center")
+        ax_card.text(0.90, y_pos, val, color=col, fontsize=9.5, fontweight="bold", ha="right", va="center")
+        y_pos -= 0.088
 
-    # Alt 2x2 Ölçüm Kutuları
-    kutular = [
-        (0.06, 0.24, "Risk / Ödül (R/R):", f"1:{rr}"),
-        (0.51, 0.24, "Hacim Oranı:", f"{hacim_orani}x"),
-        (0.06, 0.11, "RSI (14):", f"{rsi}"),
-        (0.51, 0.11, "Piyasa / Yön:", f"BINANCE | {yon}"),
-    ]
-    for kx, ky, kad, kval in kutular:
-        ax_card.add_patch(patches.FancyBboxPatch((kx, ky), 0.43, 0.105, boxstyle="round,pad=0.008", facecolor=bg_kutu, edgecolor=border_renk))
-        ax_card.text(kx + 0.03, ky + 0.072, kad, color="#94a3b8", fontsize=7.8, va="center")
-        ax_card.text(kx + 0.03, ky + 0.028, kval, color="#ffffff", fontsize=9.8, fontweight="bold", va="center")
-
-    # Alt İmza
-    zaman_damga = tr_simdi().strftime("%d.%m.%Y %H:%M")
-    ax_card.text(0.06, 0.052, f"MSNGR • {zaman_damga}", color="#94a3b8", fontsize=7.8, va="center")
-    ax_card.text(0.06, 0.025, "Yatırım tavsiyesi değildir.", color="#94a3b8", fontsize=7.8, va="center")
+    ax_card.text(0.5, 0.045, "Yatırım Tavsiyesi Değildir.", color="#f59e0b", fontsize=8.5, fontweight="bold", ha="center", va="center")
 
     fig.savefig(dosya, dpi=140, facecolor=bg_ana, bbox_inches="tight")
     plt.close(fig)
     return dosya
-
-    
 
 def telegram_gonder(metin, resim_yolu=None, reply_id=None):
     if not TOKEN or not CHAT_ID:
