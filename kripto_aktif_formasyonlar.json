@@ -273,5 +273,71 @@
     "stop": 0.07601279999999999,
     "msg_id": 38,
     "tarih": "2026-12-27 02:38"
+  },
+  "ZECUSDT_15m_LONG": {
+    "sembol": "ZECUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "Alçalan Kama",
+    "giris": 804.4,
+    "hedef": 837.0260000000001,
+    "stop": 789.9208,
+    "msg_id": 39,
+    "tarih": "2026-12-27 02:51"
+  },
+  "MOVEUSDT_4h_SHORT": {
+    "sembol": "MOVEUSDT",
+    "periyot": "4h",
+    "yon": "SHORT",
+    "formasyon": "Fib Tepe Reddi SHORT",
+    "giris": 0.004858,
+    "hedef": 0.0039402379999999996,
+    "stop": 0.005052320000000001,
+    "msg_id": 40,
+    "tarih": "2026-12-27 02:51"
+  },
+  "VANAUSDT_15m_LONG": {
+    "sembol": "VANAUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 0.631,
+    "hedef": 0.65924,
+    "stop": 0.619642,
+    "msg_id": 41,
+    "tarih": "2026-12-27 02:51"
+  },
+  "CAKEUSDT_15m_SHORT": {
+    "sembol": "CAKEUSDT",
+    "periyot": "15m",
+    "yon": "SHORT",
+    "formasyon": "İkili Tepe",
+    "giris": 1.517,
+    "hedef": 1.4503199999999998,
+    "stop": 1.544306,
+    "msg_id": 42,
+    "tarih": "2026-12-27 02:51"
+  },
+  "ENAUSDT_1h_LONG": {
+    "sembol": "ENAUSDT",
+    "periyot": "1h",
+    "yon": "LONG",
+    "formasyon": "Fib Golden Zone LONG",
+    "giris": 0.1298,
+    "hedef": 0.1368,
+    "stop": 0.1261656,
+    "msg_id": 43,
+    "tarih": "2026-12-27 02:51"
+  },
+  "MOVEUSDT_15m_LONG": {
+    "sembol": "MOVEUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "Fib Dip Bölgesi LONG",
+    "giris": 0.004858,
+    "hedef": 0.00537205,
+    "stop": 0.0047705560000000004,
+    "msg_id": 44,
+    "tarih": "2026-12-27 02:51"
   }
 }
