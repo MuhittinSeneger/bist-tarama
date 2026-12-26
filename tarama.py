@@ -1559,8 +1559,10 @@ def gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet, rapor_etiket="GÜN SONU
                 tg_doc_url,
                 data={
                     "chat_id": CHAT_ID,
+                    "message_thread_id": 3,
                     "caption": f"🎯 MSNGR STRATEJİ & PORTFÖY KARNESİ ({rapor_etiket} 2/2) — {simdi_str}",
                 },
+
                 files={"document": doc_f},
                 timeout=35,
             )
@@ -1571,7 +1573,11 @@ def gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet, rapor_etiket="GÜN SONU
 
 # ==================== TELEGRAM & HİBRİT İZ SÜREN STOP TAKİBİ ====================
 def _tg_istek_retry(url, data=None, files=None, deneme=3):
+    if isinstance(data, dict):
+        data = dict(data)
+        data.setdefault("message_thread_id", 3)
     for i in range(1, deneme + 1):
+
         try:
             if files:
                 with open(files["photo"], "rb") as foto:
