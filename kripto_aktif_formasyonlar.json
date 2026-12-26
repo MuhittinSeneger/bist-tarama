@@ -207,5 +207,71 @@
     "stop": 50474.9147,
     "msg_id": 32,
     "tarih": "2026-12-27 02:23"
+  },
+  "TRUMPUSDT_15m_LONG": {
+    "sembol": "TRUMPUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 0.751,
+    "hedef": 0.78204,
+    "stop": 0.737482,
+    "msg_id": 33,
+    "tarih": "2026-12-27 02:38"
+  },
+  "AEROUSDT_15m_LONG": {
+    "sembol": "AEROUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "Alçalan Kama",
+    "giris": 0.4102,
+    "hedef": 0.427708,
+    "stop": 0.4028164,
+    "msg_id": 34,
+    "tarih": "2026-12-27 02:38"
+  },
+  "NIGHTUSDT_15m_LONG": {
+    "sembol": "NIGHTUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 0.03845,
+    "hedef": 0.04011,
+    "stop": 0.0377579,
+    "msg_id": 35,
+    "tarih": "2026-12-27 02:38"
+  },
+  "TIAUSDT_15m_LONG": {
+    "sembol": "TIAUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 0.2426,
+    "hedef": 0.253904,
+    "stop": 0.2382332,
+    "msg_id": 36,
+    "tarih": "2026-12-27 02:38"
+  },
+  "SOXLBUSDT_1h_LONG": {
+    "sembol": "SOXLBUSDT",
+    "periyot": "1h",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 37.99,
+    "hedef": 39.6496,
+    "stop": 37.183749999999996,
+    "msg_id": 37,
+    "tarih": "2026-12-27 02:38"
+  },
+  "SYNUSDT_4h_LONG": {
+    "sembol": "SYNUSDT",
+    "periyot": "4h",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 0.07918,
+    "hedef": 0.08577000000000001,
+    "stop": 0.07601279999999999,
+    "msg_id": 38,
+    "tarih": "2026-12-27 02:38"
   }
 }
