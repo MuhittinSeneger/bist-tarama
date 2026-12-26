@@ -1251,6 +1251,34 @@ def gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet, rapor_etiket="GÜN SONU
     simdi_str = tr_simdi().strftime("%d.%m.%Y • %H:%M TSİ")
     kuresel = kuresel_ve_kur_bilgisi_al()
 
+    # Türkiye kaynaklı canlı döviz & altın verileriyle eksik varsa tamamla
+    if kuresel.get("USD/TRY", ("-", 0.0))[0] == "-":
+        try:
+            r_tr = requests.get("https://truncgil.com", headers={"User-Agent": "Mozilla/5.0"}, timeout=10)
+            if r_tr.ok:
+                d_tr = r_tr.json()
+                for etiket, kod_tr in [("USD/TRY", "USD"), ("EUR/TRY", "EUR"), ("GRAM ALTIN", "GRA"), ("ONS ALTIN", "ONS")]:
+                    if kod_tr in d_tr and isinstance(d_tr[kod_tr], dict):
+                        satis_s = str(d_tr[kod_tr].get("Satış") or d_tr[kod_tr].get("Selling") or "").replace("$", "").replace("₺", "").strip()
+                        deg_s = str(d_tr[kod_tr].get("Değişim") or d_tr[kod_tr].get("Change") or "0").replace("%", "").replace(",", ".").strip()
+                        if "," in satis_s and "." in satis_s:
+                            satis_s = satis_s.replace(".", "").replace(",", ".")
+                        elif "," in satis_s:
+                            satis_s = satis_s.replace(",", ".")
+                        f_val = float(satis_s)
+                        if f_val > 0:
+                            kuresel[etiket] = (f"{f_val:,.2f}", round(float(deg_s or 0), 2))
+        except Exception:
+            pass
+
+    if kuresel.get("ONS ALTIN", ("-", 0.0))[0] == "-" and kuresel.get("GRAM ALTIN", ("-", 0.0))[0] != "-" and kuresel.get("USD/TRY", ("-", 0.0))[0] != "-":
+        try:
+            g_v = float(kuresel["GRAM ALTIN"][0].replace(",", ""))
+            u_v = float(kuresel["USD/TRY"][0].replace(",", ""))
+            kuresel["ONS ALTIN"] = (f"{(g_v * 31.1034768 / u_v):,.2f}", kuresel["GRAM ALTIN"][1])
+        except Exception:
+            pass
+
     bist100_str, bist30_str = "-", "-"
     bist100_deg, bist30_deg = 0.0, 0.0
     for kod in ("XU100", "XU030"):
@@ -1265,18 +1293,23 @@ def gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet, rapor_etiket="GÜN SONU
             else:
                 bist30_str = f"{son:,.2f} (%{deg:+.2f})"
                 bist30_deg = deg
+
     sektor_sonuclari = []
     for skod, sad in SEKTOR_LISTESI:
         try:
-            df_s = veri_cek(skod, "1d", tail_limit=10)
-            if df_s is not None and len(df_s) >= 2:
-                son = float(df_s["Close"].iloc[-1])
-                onc = float(df_s["Close"].iloc[-2])
-                deg = ((son - onc) / onc * 100.0) if onc > 0 else 0.0
-                sektor_sonuclari.append((f"{sad} ({skod})", round(deg, 2)))
+            raw_s = bp.Index(skod).history(period="1mo", interval="1d")
+            if raw_s is not None and not raw_s.empty:
+                c_col = next((c for c in raw_s.columns if str(c).lower() in ("close", "kapanis", "kapanış")), None)
+                if c_col:
+                    seri = pd.to_numeric(raw_s[c_col], errors="coerce").dropna()
+                    if len(seri) >= 2:
+                        son = float(seri.iloc[-1])
+                        onc = float(seri.iloc[-2])
+                        deg = ((son - onc) / onc * 100.0) if onc > 0 else 0.0
+                        sektor_sonuclari.append((f"{sad} ({skod})", round(deg, 2)))
         except Exception:
             continue
-    
+
     sektor_sonuclari.sort(key=lambda x: x[1], reverse=True)
 
     # BIST'teki tüm hisseleri (sınır olmadan) piyasa genişliği için tara
@@ -1326,22 +1359,28 @@ def gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet, rapor_etiket="GÜN SONU
     ax1.text(0.025, 0.957, f"MSNGR PRO  •  BIST GENEL PİYASA ÖZETİ ({rapor_etiket} 1/2)", color="#ffffff", fontsize=20, fontweight="bold", ha="left", va="center")
     ax1.text(0.975, 0.957, simdi_str, color="#38bdf8", fontsize=15, fontweight="bold", ha="right", va="center")
 
-    ax1.add_patch(patches.FancyBboxPatch((0.025, 0.825), 0.295, 0.072, boxstyle="round,pad=0.005", facecolor="#15803d", edgecolor="#4ade80", linewidth=1.3))
-    ax1.text(0.038, 0.861, f"BIST 100: {bist100_str}", color="#ffffff", fontsize=14.0, fontweight="bold", ha="left", va="center")
+    b100_bg = "#15803d" if bist100_deg >= 0 else "#b91c1c"
+    b100_ec = "#4ade80" if bist100_deg >= 0 else "#f87171"
+    ax1.add_patch(patches.FancyBboxPatch((0.025, 0.825), 0.285, 0.072, boxstyle="round,pad=0.005", facecolor=b100_bg, edgecolor=b100_ec, linewidth=1.3))
+    ax1.text(0.036, 0.861, f"BIST 100: {bist100_str}", color="#ffffff", fontsize=13.5, fontweight="bold", ha="left", va="center")
 
-    ax1.add_patch(patches.FancyBboxPatch((0.335, 0.825), 0.295, 0.072, boxstyle="round,pad=0.005", facecolor="#15803d", edgecolor="#4ade80", linewidth=1.3))
-    ax1.text(0.348, 0.861, f"BIST 30: {bist30_str}", color="#ffffff", fontsize=14.0, fontweight="bold", ha="left", va="center")
+    b30_bg = "#15803d" if bist30_deg >= 0 else "#b91c1c"
+    b30_ec = "#4ade80" if bist30_deg >= 0 else "#f87171"
+    ax1.add_patch(patches.FancyBboxPatch((0.322, 0.825), 0.285, 0.072, boxstyle="round,pad=0.005", facecolor=b30_bg, edgecolor=b30_ec, linewidth=1.3))
+    ax1.text(0.333, 0.861, f"BIST 30: {bist30_str}", color="#ffffff", fontsize=13.5, fontweight="bold", ha="left", va="center")
 
-    ax1.add_patch(patches.FancyBboxPatch((0.645, 0.825), 0.330, 0.072, boxstyle="round,pad=0.005", facecolor="#1e293b", edgecolor="#60a5fa", linewidth=1.3))
-    ax1.text(0.658, 0.861, f"GENİŞLİK: {yukselis_say}▲ / {dusus_say}▼ / {yatay_say}▬", color="#ffffff", fontsize=13.5, fontweight="bold", ha="left", va="center")
+    ax1.add_patch(patches.FancyBboxPatch((0.619, 0.825), 0.356, 0.072, boxstyle="round,pad=0.005", facecolor="#1e293b", edgecolor="#60a5fa", linewidth=1.3))
+    ax1.text(0.630, 0.861, f"BIST HİSSE PERFORMANS: {yukselis_say}▲ / {dusus_say}▼ / {yatay_say}▬", color="#ffffff", fontsize=11.8, fontweight="bold", ha="left", va="center")
 
+    gram_v, gram_d = kuresel.get("GRAM ALTIN", ("-", 0.0))
     kur_txt = (
-        f"USD/TRY: {kuresel['USD/TRY'][0]} (%{kuresel['USD/TRY'][1]:+.2f})   |   "
-        f"EUR/TRY: {kuresel['EUR/TRY'][0]} (%{kuresel['EUR/TRY'][1]:+.2f})   |   "
-        f"ONS ALTIN: {kuresel['ONS ALTIN'][0]} $   |   BRENT: {kuresel['BRENT'][0]} $"
+        f"USD/TRY: {kuresel['USD/TRY'][0]} TL (%{kuresel['USD/TRY'][1]:+.2f})   |   "
+        f"EUR/TRY: {kuresel['EUR/TRY'][0]} TL (%{kuresel['EUR/TRY'][1]:+.2f})   |   "
+        f"GRAM ALTIN: {gram_v} TL (%{gram_d:+.2f})   |   "
+        f"ONS: {kuresel['ONS ALTIN'][0]} $"
     )
     ax1.add_patch(patches.FancyBboxPatch((0.025, 0.752), 0.95, 0.052, boxstyle="round,pad=0.005", facecolor="#1e293b", edgecolor="#475569", linewidth=1.1))
-    ax1.text(0.04, 0.778, kur_txt, color="#f8fafc", fontsize=13.5, fontweight="bold", ha="left", va="center")
+    ax1.text(0.04, 0.778, kur_txt, color="#f8fafc", fontsize=12.8, fontweight="bold", ha="left", va="center")
 
     for baslik_yd, liste_yd, renk_yd, rozet_yd, x_yd in [
         ("BIST EN ÇOK YÜKSELENLER (İLK 5)", en_cok_yukselen, "#4ade80", "#16a34a", 0.025),
@@ -1515,9 +1554,10 @@ def gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet, rapor_etiket="GÜN SONU
     fig2.savefig(GUNSONU_GORSEL_2, dpi=200, bbox_inches="tight", facecolor="#060b19")
     plt.close(fig2)
     if os.path.exists(GUNSONU_GORSEL_2):
+        tg_doc_url = "https://" + "api.telegram.org/bot" + str(TOKEN) + "/sendDocument"
         with open(GUNSONU_GORSEL_2, "rb") as doc_f:
             requests.post(
-                f"https://telegram.org{TOKEN}/sendDocument",
+                tg_doc_url,
                 data={
                     "chat_id": CHAT_ID,
                     "caption": f"🎯 MSNGR STRATEJİ & PORTFÖY KARNESİ ({rapor_etiket} 2/2) — {simdi_str}",
@@ -1526,6 +1566,7 @@ def gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet, rapor_etiket="GÜN SONU
                 timeout=35,
             )
         os.remove(GUNSONU_GORSEL_2)
+
 
 
 
