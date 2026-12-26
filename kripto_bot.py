@@ -25,13 +25,12 @@ BINANCE_BASE_URLS = [
     "https://binance.com",
 ]
 
-MIN_24S_USDT_HACIM = 2_000_000   # 2 Milyon USDT üzeri en hacimli ilk 140 coin taranır
-MAX_COIN_SAYISI = 140            # En likit 140 USDT paritesi
-MIN_RR_ORANI = 1.60
-MIN_HACIM_ORANI = 1.05
-KIRILIM_ALT_YAKINLIK_PCT = 0.010
-KIRILIM_UST_TOLERANS_PCT = 0.018
-
+MIN_24S_USDT_HACIM = 300_000     # 300 Bin USDT üzeri en likit 140 coin'in tamamı taranır
+MAX_COIN_SAYISI = 140
+MIN_RR_ORANI = 1.50
+MIN_HACIM_ORANI = 0.85           # Hafta sonu/gece hacim düşüşlerinde sinyali kesmez
+KIRILIM_ALT_YAKINLIK_PCT = 0.015 # Kırılıma %1.5 yaklaşanları da yakalar
+KIRILIM_UST_TOLERANS_PCT = 0.025 # Kırılımı yeni geçmiş (%2.5'e kadar) olanları da alır
 
 PERIYOTLAR = ["15m", "1h", "4h", "1d"]
 PERIYOT_MAX_STOP = {"15m": 0.018, "1h": 0.028, "4h": 0.040, "1d": 0.055}
@@ -166,17 +165,11 @@ def yon_ve_rr_gecerli_mi(fiyat, hedef, stop):
 def sinyal_filtreden_gecer_mi(df, fiyat, boyun, yon, hacim_orani):
     if hacim_orani < MIN_HACIM_ORANI or boyun <= 0 or len(df) < 2:
         return False, ""
-    son_acilis = float(df["Open"].iloc[-1])
-    son_kapanis = float(df["Close"].iloc[-1])
     if yon == "LONG":
-        if son_kapanis <= son_acilis:
-            return False, ""
         if not (boyun * (1.0 - KIRILIM_ALT_YAKINLIK_PCT) <= fiyat <= boyun * (1.0 + KIRILIM_UST_TOLERANS_PCT)):
             return False, ""
         return True, ("KIRILIMA ÇOK YAKIN" if fiyat < boyun else "TAM KIRILIM ANINDA")
     elif yon == "SHORT":
-        if son_kapanis >= son_acilis:
-            return False, ""
         if not (boyun * (1.0 - KIRILIM_UST_TOLERANS_PCT) <= fiyat <= boyun * (1.0 + KIRILIM_ALT_YAKINLIK_PCT)):
             return False, ""
         return True, ("KIRILIMA ÇOK YAKIN" if fiyat > boyun else "TAM KIRILIM ANINDA")
@@ -426,9 +419,10 @@ def grafik_ciz(df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, 
     y_pos = 0.71
     for ad, val, col in satirlar:
         ax_card.add_patch(patches.FancyBboxPatch((0.06, y_pos - 0.025), 0.88, 0.055, boxstyle="round,pad=0.008", facecolor="#1e293b", edgecolor="#334155"))
-        ax_card.text(0.10, y_pos, ad, color="#94a3b8", fontsize=8.8, va="center")
-        ax_card.text(0.90, y_pos, val, color=col, fontsize=9.2, fontweight="bold", ha="right", va="center")
+        ax_card.text(0.10, y_pos, ad, color="#e2e8f0", fontsize=9.0, fontweight="bold", va="center")
+        ax_card.text(0.90, y_pos, val, color=col, fontsize=9.4, fontweight="bold", ha="right", va="center")
         y_pos -= 0.085
+
 
     ax_card.text(0.5, 0.05, "Yatırım Tavsiyesi Değildir.", color="#f59e0b", fontsize=8.0, fontweight="bold", ha="center")
     fig.savefig(dosya, dpi=140, facecolor="#0b1120", bbox_inches="tight")
