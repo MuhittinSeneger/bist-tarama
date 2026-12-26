@@ -1528,6 +1528,7 @@ def gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet, rapor_etiket="GÜN SONU
         os.remove(GUNSONU_GORSEL_2)
 
 
+
 # ==================== TELEGRAM & HİBRİT İZ SÜREN STOP TAKİBİ ====================
 def _tg_istek_retry(url, data=None, files=None, deneme=3):
     for i in range(1, deneme + 1):
