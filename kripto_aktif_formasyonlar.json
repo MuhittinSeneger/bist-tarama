@@ -141,5 +141,71 @@
     "stop": 0.0312276,
     "msg_id": 26,
     "tarih": "2026-12-27 02:21"
+  },
+  "UUSDT_15m_LONG": {
+    "sembol": "UUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 1.00077,
+    "hedef": 1.0408508,
+    "stop": 0.9857190499999999,
+    "msg_id": 27,
+    "tarih": "2026-12-27 02:23"
+  },
+  "XPLUSDT_15m_LONG": {
+    "sembol": "XPLUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 0.02428,
+    "hedef": 0.0251212,
+    "stop": 0.02384296,
+    "msg_id": 28,
+    "tarih": "2026-12-27 02:23"
+  },
+  "ERAUSDT_15m_LONG": {
+    "sembol": "ERAUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 0.0477,
+    "hedef": 0.049808,
+    "stop": 0.0468414,
+    "msg_id": 29,
+    "tarih": "2026-12-27 02:23"
+  },
+  "PROMUSDT_15m_SHORT": {
+    "sembol": "PROMUSDT",
+    "periyot": "15m",
+    "yon": "SHORT",
+    "formasyon": "İkili Tepe",
+    "giris": 3.921,
+    "hedef": 3.7359999999999998,
+    "stop": 3.991578,
+    "msg_id": 30,
+    "tarih": "2026-12-27 02:23"
+  },
+  "API3USDT_4h_SHORT": {
+    "sembol": "API3USDT",
+    "periyot": "4h",
+    "yon": "SHORT",
+    "formasyon": "Fib Tepe Reddi SHORT",
+    "giris": 0.1493,
+    "hedef": 0.1401936,
+    "stop": 0.155272,
+    "msg_id": 31,
+    "tarih": "2026-12-27 02:23"
+  },
+  "WBTCUSDT_1h_SHORT": {
+    "sembol": "WBTCUSDT",
+    "periyot": "1h",
+    "yon": "SHORT",
+    "formasyon": "Alçalan Üçgen",
+    "giris": 49281.44,
+    "hedef": 47047.4399,
+    "stop": 50474.9147,
+    "msg_id": 32,
+    "tarih": "2026-12-27 02:23"
   }
 }
