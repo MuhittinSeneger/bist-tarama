@@ -1,0 +1,30 @@
+name: Kripto Formasyon Tarama Botu
+
+on:
+  schedule:
+    - cron: '0 * * * *'   # 7/24 her saat başı çalışır (Günde 24 tarama)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  kripto-tara:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests pandas numpy scipy matplotlib mplfinance
+      - env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python kripto_bot.py
+      - name: Aktif kripto takibini kaydet
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add kripto_aktif_formasyonlar.json || true
+          git diff --staged --quiet || git commit -m "Kripto takip güncellendi"
+          git push
