@@ -385,6 +385,7 @@ def grafik_ciz(df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, 
         figcolor=bg_ana,
         gridcolor="#1e293b",
         gridstyle=":",
+        y_on_right=True,
         rc={"axes.edgecolor": border_renk, "xtick.color": "#94a3b8", "ytick.color": "#94a3b8"},
     )
 
@@ -406,11 +407,9 @@ def grafik_ciz(df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, 
 
     fig, axes = mpf.plot(
         df, type="candle", style=style, volume=True, addplot=addplots,
-        hlines=hlines_dict, panel_ratios=(5, 1.3, 1.5), figsize=(14.5, 7.6),
+        hlines=hlines_dict, panel_ratios=(5, 1.3, 1.5), figsize=(14.8, 7.6),
         returnfig=True, tight_layout=False
     )
-
-    axes[0].set_xlim(-1, len(df))
 
     if cizgiler:
         for c in cizgiler:
@@ -419,13 +418,33 @@ def grafik_ciz(df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, 
                 ys = [float(p[1]) for p in c]
                 axes[0].plot(xs, ys, color="#38bdf8", linewidth=1.8, alpha=0.95)
 
-    # Sol boşluk daraltıldı, sağ fiyat ekseni kartın altında kalmayacak şekilde hizalandı
+    # Tüm panellerin sağında tam 5 mumluk boşluk bırak
+    for ax_p in axes:
+        ax_p.set_xlim(-1, len(df) + 5)
+
+    # Tüm eksen rakamlarını (Price, Volume, RSI) sağ tarafa al ve solu sıfıra yakın yasla
+    for ax_idx in (0, 2, 4):
+        axes[ax_idx].yaxis.tick_right()
+        axes[ax_idx].yaxis.set_label_position("right")
+        axes[ax_idx].tick_params(axis="y", labelleft=False, labelright=True, labelsize=8.5, pad=3)
+
+    axes[0].set_ylabel("Price", labelpad=4, fontsize=8.8, color="#94a3b8")
+    axes[2].set_ylabel("Volume", labelpad=4, fontsize=8.8, color="#94a3b8")
+    axes[4].set_ylabel("RSI", labelpad=4, fontsize=8.8, color="#94a3b8")
+
     fig.subplots_adjust(left=0.015, right=0.695, top=0.90, bottom=0.10)
 
+    # Sağ alt köşede taşabilecek son tarih etiketini temizle
+    xticklabels = [t.get_text() for t in axes[4].get_xticklabels()]
+    if xticklabels:
+        xticklabels[-1] = ""
+        axes[4].set_xticklabels(xticklabels)
+
     # Üst Sol Başlık ve Sağ Rozet
+    yon_ek = "" if yon in formasyon_ad else f" ({yon})"
     fig.text(
-        0.025, 0.945,
-        f"{sembol}  |  {etiket}  |  {formasyon_ad} ({yon}) • {durum_etiket}",
+        0.015, 0.945,
+        f"{sembol}  |  {etiket}  |  {formasyon_ad}{yon_ek} • {durum_etiket}",
         color="#ffffff", fontsize=10.5, fontweight="bold", va="center"
     )
     fig.text(
@@ -436,7 +455,7 @@ def grafik_ciz(df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, 
     )
 
     axes[4].text(0.01, 0.85, f"RSI(14): {rsi}", transform=axes[4].transAxes, color="#e2e8f0", fontsize=8.5, fontweight="bold")
-    fig.text(0.36, 0.50, "MSNGR", color="#ffffff", alpha=0.035, fontsize=68, fontweight="bold", ha="center", va="center", rotation=18)
+    fig.text(0.355, 0.50, "MSNGR", color="#ffffff", alpha=0.035, fontsize=68, fontweight="bold", ha="center", va="center", rotation=18)
 
     # Sağ Bilgi Kartı (FTMUSDT Tasarımı)
     ax_card = fig.add_axes([0.765, 0.06, 0.215, 0.89])
@@ -472,9 +491,10 @@ def grafik_ciz(df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, 
 
     ax_card.text(0.5, 0.045, "Yatırım Tavsiyesi Değildir.", color="#f59e0b", fontsize=8.5, fontweight="bold", ha="center", va="center")
 
-    fig.savefig(dosya, dpi=140, facecolor=bg_ana, bbox_inches="tight")
+    fig.savefig(dosya, dpi=140, facecolor=bg_ana)
     plt.close(fig)
     return dosya
+
 
 def telegram_gonder(metin, resim_yolu=None, reply_id=None):
     if not TOKEN or not CHAT_ID:
