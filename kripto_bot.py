@@ -20,6 +20,8 @@ CHAT_ID = (os.getenv("TELEGRAM_CHAT_ID") or os.getenv("CHAT_ID") or "").strip()
 TOPIC_KRIPTO_ID = 4  # Kripto Formasyon Tarama Sekmesi ID'si
 
 KRIPTO_TAKIP_DOSYASI = "kripto_aktif_formasyonlar.json"
+KRIPTO_OZET_DOSYASI = "kripto_gunluk_ozet.json"
+KRIPTO_RAPOR_GORSEL = "kripto_rapor_karnesi.png"
 BINANCE_BASE_URLS = [
     "https://" + "data-api.binance.vision",
     "https://binance.com",
@@ -425,21 +427,22 @@ def grafik_ciz(df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, 
                 ys = [float(p[1]) for p in c]
                 axes[0].plot(xs, ys, color="#38bdf8", linewidth=1.8, alpha=0.95)
 
-    fig.subplots_adjust(left=0.055, right=0.735, top=0.90, bottom=0.10)
+        fig.subplots_adjust(left=0.055, right=0.695, top=0.90, bottom=0.10)
 
     # Üst Sol Başlık ve Sağ Rozet
     yon_tr = "YUKARI / LONG" if yon == "LONG" else "AŞAĞI / SHORT"
     fig.text(
         0.055, 0.945,
-        f"{sembol}  |  {etiket}  |  {formasyon_ad} ({yon_tr})  •  {durum_etiket}",
-        color="#ffffff", fontsize=11.5, fontweight="bold", va="center"
+        f"{sembol}  |  {etiket}  |  {formasyon_ad} ({yon}) • {durum_etiket}",
+        color="#ffffff", fontsize=10.5, fontweight="bold", va="center"
     )
     fig.text(
-        0.735, 0.945,
-        " [15 DK / 1 SAAT / 4 SAAT / GÜNLÜK] MSNGR KRİPTO ",
+        0.74, 0.945,
+        " [15M / 1S / 4S / G] MSNGR BOT ",
         color="#38bdf8", fontsize=8.8, fontweight="bold", ha="right", va="center",
-        bbox=dict(boxstyle="round,pad=0.32", facecolor="#0f172a", edgecolor="#1e3a8a", linewidth=1.1)
+        bbox=dict(boxstyle="round,pad=0.30", facecolor="#0f172a", edgecolor="#1e3a8a", linewidth=1.1)
     )
+
 
     # RSI Paneli Üzeri Bilgi
     axes[4].text(0.01, 0.85, f"RSI(14): {rsi}", transform=axes[4].transAxes, color="#e2e8f0", fontsize=8.5, fontweight="bold")
@@ -692,6 +695,144 @@ def ana_calistir():
 
     json_kaydet(KRIPTO_TAKIP_DOSYASI, aktifler)
     print(f"[KRIPTO] Tarama tamamlandı. Yeni sinyal: {gonderilen} | Aktif takip: {len(aktifler)}", flush=True)
+    simdi = tr_simdi()
+    bugun_str = simdi.strftime("%Y-%m-%d")
+    ozet_k = json_yukle(KRIPTO_OZET_DOSYASI, {"tarih": bugun_str, "sabah": False, "aksam": False})
+    if ozet_k.get("tarih") != bugun_str:
+        ozet_k = {"tarih": bugun_str, "sabah": False, "aksam": False}
 
+    if simdi.hour == 10 and not ozet_k.get("sabah"):
+        kripto_ozet_karne_gonder(aktifler, "KRİPTO SABAH PİYASA & PORTFÖY ÖZETİ (10:00)")
+        ozet_k["sabah"] = True
+    elif simdi.hour == 18 and not ozet_k.get("aksam"):
+        kripto_ozet_karne_gonder(aktifler, "KRİPTO AKŞAM PİYASA & PORTFÖY ÖZETİ (18:00)")
+        ozet_k["aksam"] = True
+    json_kaydet(KRIPTO_OZET_DOSYASI, ozet_k)
+
+
+def kripto_ozet_karne_gonder(aktifler, etiket="KRİPTO PİYASA & PORTFÖY ÖZETİ"):
+    simdi_str = tr_simdi().strftime("%d.%m.%Y • %H:%M TSİ")
+    data = binance_get("/api/v3/ticker/24hr")
+    btc_str, eth_str, sol_str, bnb_str = "-", "-", "-", "-"
+    btc_deg, eth_deg, sol_deg, bnb_deg = 0.0, 0.0, 0.0, 0.0
+    usdt_list = []
+
+    if isinstance(data, list):
+        for item in data:
+            sym = str(item.get("symbol", ""))
+            if not sym.endswith("USDT") or sym in HARIC_STABLE:
+                continue
+            if any(sym.endswith(x) for x in ("UPUSDT", "DOWNUSDT", "BULLUSDT", "BEARUSDT")):
+                continue
+            try:
+                fiyat = float(item.get("lastPrice", 0))
+                deg = float(item.get("priceChangePercent", 0))
+                hacim = float(item.get("quoteVolume", 0))
+                if fiyat <= 0:
+                    continue
+                if sym == "BTCUSDT":
+                    btc_str, btc_deg = f"{fiyat:,.2f} $ (%{deg:+.2f})", deg
+                elif sym == "ETHUSDT":
+                    eth_str, eth_deg = f"{fiyat:,.2f} $ (%{deg:+.2f})", deg
+                elif sym == "SOLUSDT":
+                    sol_str, sol_deg = f"{fiyat:,.2f} $ (%{deg:+.2f})", deg
+                elif sym == "BNBUSDT":
+                    bnb_str, bnb_deg = f"{fiyat:,.2f} $ (%{deg:+.2f})", deg
+                if hacim >= 2_000_000:
+                    usdt_list.append((sym.replace("USDT", ""), fiyat, round(deg, 2)))
+            except Exception:
+                continue
+
+    usdt_list.sort(key=lambda x: x[2], reverse=True)
+    en_yukselenler = usdt_list[:5]
+    en_dusenler = sorted(usdt_list, key=lambda x: x[2])[:5]
+
+    long_list, short_list = [], []
+    for _, v in aktifler.items():
+        giris = float(v.get("giris", 0))
+        df_s = kline_cek(v["sembol"], v["periyot"], limit=5)
+        son = float(df_s["Close"].iloc[-1]) if df_s is not None else giris
+        if v.get("yon") == "LONG":
+            kz = ((son - giris) / giris * 100.0) if giris > 0 else 0.0
+            long_list.append((v["sembol"].replace("USDT", ""), PERIYOT_ETIKET.get(v["periyot"], ""), v["formasyon"], round(kz, 2)))
+        else:
+            kz = ((giris - son) / giris * 100.0) if giris > 0 else 0.0
+            short_list.append((v["sembol"].replace("USDT", ""), PERIYOT_ETIKET.get(v["periyot"], ""), v["formasyon"], round(kz, 2)))
+
+    long_list.sort(key=lambda x: x[3], reverse=True)
+    short_list.sort(key=lambda x: x[3], reverse=True)
+
+    fig = plt.figure(figsize=(17.5, 10.5), facecolor="#060b19")
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_facecolor("#060b19")
+    ax.axis("off")
+
+    ax.add_patch(patches.Rectangle((0.0, 0.92), 1.0, 0.08, facecolor="#0f172a", edgecolor="none"))
+    ax.text(0.025, 0.96, f"MSNGR PRO  •  {etiket}", color="#ffffff", fontsize=19, fontweight="bold", ha="left", va="center")
+    ax.text(0.975, 0.96, simdi_str, color="#38bdf8", fontsize=14.5, fontweight="bold", ha="right", va="center")
+
+    majors = [
+        ("BTC", btc_str, btc_deg, 0.025),
+        ("ETH", eth_str, eth_deg, 0.268),
+        ("SOL", sol_str, sol_deg, 0.511),
+        ("BNB", bnb_str, bnb_deg, 0.754),
+    ]
+    for m_ad, m_txt, m_deg, mx in majors:
+        bg_c = "#15803d" if m_deg >= 0 else "#b91c1c"
+        ec_c = "#4ade80" if m_deg >= 0 else "#f87171"
+        ax.add_patch(patches.FancyBboxPatch((mx, 0.835), 0.221, 0.068, boxstyle="round,pad=0.005", facecolor=bg_c, edgecolor=ec_c, linewidth=1.2))
+        ax.text(mx + 0.012, 0.869, f"{m_ad}: {m_txt}", color="#ffffff", fontsize=11.5, fontweight="bold", ha="left", va="center")
+
+    for baslik_yd, liste_yd, renk_yd, rozet_yd, x_yd in [
+        ("24S EN ÇOK YÜKSELENLER (İLK 5)", en_yukselenler, "#4ade80", "#16a34a", 0.025),
+        ("24S EN ÇOK DÜŞENLER (İLK 5)", en_dusenler, "#f87171", "#dc2626", 0.51),
+    ]:
+        ax.add_patch(patches.FancyBboxPatch((x_yd, 0.51), 0.465, 0.305, boxstyle="round,pad=0.006", facecolor="#0f172a", edgecolor="#334155", linewidth=1.3))
+        ax.add_patch(plt.Rectangle((x_yd, 0.76), 0.465, 0.055, facecolor="#1e293b", edgecolor="none"))
+        ax.text(x_yd + 0.018, 0.787, baslik_yd, color="#ffffff", fontsize=13.0, fontweight="bold", ha="left", va="center")
+        y_row = 0.725
+        for idx_y, (kod_h, fyt_h, deg_h) in enumerate(liste_yd):
+            if idx_y % 2 == 0:
+                ax.add_patch(plt.Rectangle((x_yd + 0.008, y_row - 0.021), 0.449, 0.042, facecolor="#131c31", edgecolor="none"))
+            ax.text(x_yd + 0.018, y_row, kod_h, color="#ffffff", fontsize=12.5, fontweight="bold", ha="left", va="center")
+            ax.text(x_yd + 0.25, y_row, f"{fiyat_fmt(fyt_h)} $", color="#e2e8f0", fontsize=12.0, fontweight="bold", ha="center", va="center")
+            ax.text(x_yd + 0.448, y_row, f" %{deg_h:+.2f} ", color="#ffffff", fontsize=12.0, fontweight="bold", ha="right", va="center",
+                     bbox=dict(boxstyle="round,pad=0.20", facecolor=rozet_yd, edgecolor="none"))
+            y_row -= 0.048
+
+    for baslik_p, liste_p, renk_p, x_p in [
+        (f"AKTİF LONG POZİSYONLAR ({len(long_list)})", long_list, "#4ade80", 0.025),
+        (f"AKTİF SHORT POZİSYONLAR ({len(short_list)})", short_list, "#f87171", 0.51),
+    ]:
+        ax.add_patch(patches.FancyBboxPatch((x_p, 0.065), 0.465, 0.425, boxstyle="round,pad=0.006", facecolor="#0f172a", edgecolor="#334155", linewidth=1.3))
+        ax.add_patch(plt.Rectangle((x_p, 0.435), 0.465, 0.055, facecolor="#1e293b", edgecolor="none"))
+        ax.text(x_p + 0.018, 0.462, baslik_p, color=renk_p, fontsize=13.0, fontweight="bold", ha="left", va="center")
+        yp = 0.40
+        if not liste_p:
+            ax.text(x_p + 0.018, yp, "Aktif sinyal bulunmuyor.", color="#94a3b8", fontsize=12.0, va="center")
+        for idx_p, (s_ad, s_per, s_form, s_kz) in enumerate(liste_p[:7]):
+            if idx_p % 2 == 0:
+                ax.add_patch(plt.Rectangle((x_p + 0.008, yp - 0.021), 0.449, 0.042, facecolor="#131c31", edgecolor="none"))
+            r_bg = "#16a34a" if s_kz >= 0 else "#dc2626"
+            ax.text(x_p + 0.018, yp, f"{s_ad} ({s_per}) • {s_form}"[:34], color="#f8fafc", fontsize=12.0, fontweight="bold", ha="left", va="center")
+            ax.text(x_p + 0.448, yp, f" %{s_kz:+.2f} ", color="#ffffff", fontsize=12.0, fontweight="bold", ha="right", va="center",
+                     bbox=dict(boxstyle="round,pad=0.20", facecolor=r_bg, edgecolor="none"))
+            yp -= 0.049
+
+    ax.text(0.5, 0.028, "MSNGR PRO  •  Binance USDT Piyasa & Portföy Karnesi  •  Yatırım tavsiyesi değildir.", color="#cbd5e1", fontsize=12.0, fontweight="bold", ha="center", va="center")
+    fig.savefig(KRIPTO_RAPOR_GORSEL, dpi=180, bbox_inches="tight", facecolor="#060b19")
+    plt.close(fig)
+
+    if TOKEN and CHAT_ID and os.path.exists(KRIPTO_RAPOR_GORSEL):
+        tg_doc = "https://" + "api.telegram.org/bot" + str(TOKEN) + "/sendDocument"
+        with open(KRIPTO_RAPOR_GORSEL, "rb") as f:
+            requests.post(
+                tg_doc,
+                data={"chat_id": CHAT_ID, "message_thread_id": int(TOPIC_KRIPTO_ID), "caption": f"📊 *{etiket}* — {simdi_str}"},
+                files={"document": f},
+                timeout=30,
+            )
+        os.remove(KRIPTO_RAPOR_GORSEL)
+    
 if __name__ == "__main__":
     ana_calistir()
