@@ -75,5 +75,71 @@
     "stop": 0.21316274000000002,
     "msg_id": 20,
     "tarih": "2026-12-27 02:16"
+  },
+  "PIXELUSDT_4h_SHORT": {
+    "sembol": "PIXELUSDT",
+    "periyot": "4h",
+    "yon": "SHORT",
+    "formasyon": "Fib Tepe Reddi SHORT",
+    "giris": 0.00248,
+    "hedef": 0.00222766,
+    "stop": 0.0025792000000000002,
+    "msg_id": 21,
+    "tarih": "2026-12-27 02:21"
+  },
+  "UUSDT_1h_LONG": {
+    "sembol": "UUSDT",
+    "periyot": "1h",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 1.00077,
+    "hedef": 1.0408208,
+    "stop": 0.9852758,
+    "msg_id": 22,
+    "tarih": "2026-12-27 02:21"
+  },
+  "ALGOUSDT_15m_SHORT": {
+    "sembol": "ALGOUSDT",
+    "periyot": "15m",
+    "yon": "SHORT",
+    "formasyon": "İkili Tepe",
+    "giris": 0.1066,
+    "hedef": 0.103336,
+    "stop": 0.1085188,
+    "msg_id": 23,
+    "tarih": "2026-12-27 02:21"
+  },
+  "CRCLBUSDT_15m_LONG": {
+    "sembol": "CRCLBUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 47.92,
+    "hedef": 50.1268,
+    "stop": 47.05744,
+    "msg_id": 24,
+    "tarih": "2026-12-27 02:21"
+  },
+  "BATUSDT_15m_SHORT": {
+    "sembol": "BATUSDT",
+    "periyot": "15m",
+    "yon": "SHORT",
+    "formasyon": "İkili Tepe",
+    "giris": 0.0668,
+    "hedef": 0.064028,
+    "stop": 0.0680024,
+    "msg_id": 25,
+    "tarih": "2026-12-27 02:21"
+  },
+  "HYPERUSDT_15m_LONG": {
+    "sembol": "HYPERUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "Fib Dip Bölgesi LONG",
+    "giris": 0.0318,
+    "hedef": 0.0327214,
+    "stop": 0.0312276,
+    "msg_id": 26,
+    "tarih": "2026-12-27 02:21"
   }
 }
