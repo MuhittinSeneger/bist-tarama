@@ -1,32 +1,11 @@
 {
-  "tarih": "2026-12-26",
+  "tarih": "2026-12-27",
   "sabah_gonderildi": false,
   "ogle_gonderildi": false,
   "rapor_gonderildi": false,
   "haftalik_gonderildi": false,
   "aylik_gonderildi": false,
-  "yeni": [
-    {
-      "sembol": "FONET",
-      "periyot": "GÜNLÜK",
-      "periyot_kisa": "GÜNLÜK",
-      "formasyon": "Fib Dip Bölgesi AL",
-      "yon": "YUKARI",
-      "ikon": "●",
-      "fark_str": "%+0.56",
-      "fiyat": 3.57
-    },
-    {
-      "sembol": "USHOL",
-      "periyot": "GÜNLÜK",
-      "periyot_kisa": "GÜNLÜK",
-      "formasyon": "Alçalan Kama",
-      "yon": "YUKARI",
-      "ikon": "○",
-      "fark_str": "%-0.55",
-      "fiyat": 54.5
-    }
-  ],
+  "yeni": [],
   "basarili": [],
   "stop": [],
   "iptal": [],
