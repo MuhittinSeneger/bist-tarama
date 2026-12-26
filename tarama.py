@@ -1384,7 +1384,7 @@ def gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet, rapor_etiket="GÜN SONU
         telegram_foto_gonder(GUNSONU_GORSEL_1, f"📊 *BIST GENEL PİYASA ÖZETİ ({rapor_etiket} 1/2)* — {simdi_str}")
         os.remove(GUNSONU_GORSEL_1)
 
-    # --- DOSYA 2: SINIRSIZ SATIRLI + BÜYÜK PUNTOLU 4 KATEGORİLİ STRATEJİ KARNESİ ---
+    # --- DOSYA 2: PC'DE TAM NETLİKTE + ALTIN VURGULU 4 KATEGORİLİ STRATEJİ KARNESİ ---
     kisa_map = {"1h": "1S", "4h": "4S", "1d": "G"}
     aktif_list = []
     kategori_harita = {}
@@ -1422,7 +1422,10 @@ def gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet, rapor_etiket="GÜN SONU
         for item in kaynak_list:
             pa = kisa_map.get(item.get("periyot", "1d"), "G")
             kp = item["kz_pct"]
-            yildiz = "⭐ " if item.get("cift_onay") else ("🚀 " if item.get("hedef_gecildi") else "")
+            cift_mi = bool(item.get("cift_onay"))
+            hedef_mi = bool(item.get("hedef_gecildi"))
+            yildiz = "♦ " if cift_mi else ("▲ " if hedef_mi else "")
+            satir_renk = "#fbbf24" if cift_mi else ("#86efac" if hedef_mi else "#f8fafc")
             form_kisa = (
                 item.get("formasyon", "")
                 .replace("Düşen Trend Kırılımı", "Düşen Trend")
@@ -1430,16 +1433,18 @@ def gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet, rapor_etiket="GÜN SONU
                 .replace("Fib Golden Zone AL", "Golden Zone")
             )
             sol = f"{yildiz}{item['sembol']} ({pa}) • {form_kisa}"
-            rows.append((sol[:32], f"%{kp:+.2f}", "#16a34a" if kp >= 0 else "#dc2626"))
+            rows.append((sol[:32], f"%{kp:+.2f}", "#16a34a" if kp >= 0 else "#dc2626", satir_renk))
         if not rows:
-            rows.append(("Aktif Sinyal Yok", "-", "#64748b"))
+            rows.append(("Aktif Sinyal Yok", "-", "#64748b", "#94a3b8"))
         return rows
 
     s4_rows = []
     for item in hedef_ustu_list:
         pa = kisa_map.get(item.get("periyot", "1d"), "G")
-        yildiz = "⭐" if item.get("cift_onay") else ""
-        s4_rows.append((f"🚀{yildiz} {item['sembol']} ({pa}) • 1.Hedef"[:32], f"%{item['kz_pct']:+.2f}", "#16a34a"))
+        cift_mi = bool(item.get("cift_onay"))
+        yildiz = "♦ " if cift_mi else "▲ "
+        satir_renk = "#fbbf24" if cift_mi else "#86efac"
+        s4_rows.append((f"{yildiz}{item['sembol']} ({pa}) • 1.Hedef"[:32], f"%{item['kz_pct']:+.2f}", "#16a34a", satir_renk))
     for item in kapanan_list:
         raw_p = str(item.get("periyot_kisa", "G"))
         pa = "1S" if "1" in raw_p else ("4S" if "4" in raw_p else "G")
@@ -1451,10 +1456,9 @@ def gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet, rapor_etiket="GÜN SONU
             .replace("MALİYET STOP", "Maliyet")
         )
         rozet_k = "#16a34a" if kp >= 1.0 else ("#0284c7" if kp >= -0.3 else "#dc2626")
-        ikon_k = "🎯" if kp >= 1.0 else ("🛡️" if kp >= -0.3 else "🛑")
-        s4_rows.append((f"{ikon_k} {item['sembol']} ({pa}) • {durum_ad}"[:32], f"%{kp:+.2f}", rozet_k))
+        s4_rows.append((f"• {item['sembol']} ({pa}) • {durum_ad}"[:32], f"%{kp:+.2f}", rozet_k, "#f8fafc"))
     if not s4_rows:
-        s4_rows.append(("Bugün Kapanan İşlem Yok", "-", "#64748b"))
+        s4_rows.append(("Bugün Kapanan İşlem Yok", "-", "#64748b", "#94a3b8"))
 
     sutun_konfig = [
         (f"1. DÜŞEN TREND & ÜÇGEN ({len(trend_ucgen_list)})", "#38bdf8", 0.02, _tek_satir_hazirla(trend_ucgen_list)),
@@ -1464,25 +1468,25 @@ def gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet, rapor_etiket="GÜN SONU
     ]
 
     max_satir = max(len(x[3]) for x in sutun_konfig)
-    fig_h = max(7.5, 3.2 + max_satir * 0.44)
-    fig2 = plt.figure(figsize=(19.5, fig_h), facecolor="#060b19")
+    fig_h = max(8.0, 3.3 + max_satir * 0.46)
+    fig2 = plt.figure(figsize=(20.0, fig_h), facecolor="#060b19")
     ax2 = fig2.add_axes([0, 0, 1, 1])
     ax2.set_facecolor("#060b19")
     ax2.axis("off")
 
     ax2.add_patch(patches.Rectangle((0.0, 0.93), 1.0, 0.07, facecolor="#0f172a", edgecolor="none"))
-    ax2.text(0.02, 0.965, f"MSNGR PRO  •  STRATEJİ & PORTFÖY PERFORMANS KARNESİ ({rapor_etiket} 2/2)", color="#ffffff", fontsize=19.5, fontweight="bold", ha="left", va="center")
-    ax2.text(0.98, 0.965, simdi_str, color="#38bdf8", fontsize=14.5, fontweight="bold", ha="right", va="center")
+    ax2.text(0.02, 0.965, f"MSNGR PRO  •  STRATEJİ & PORTFÖY PERFORMANS KARNESİ ({rapor_etiket} 2/2)", color="#ffffff", fontsize=20.0, fontweight="bold", ha="left", va="center")
+    ax2.text(0.98, 0.965, simdi_str, color="#38bdf8", fontsize=15.0, fontweight="bold", ha="right", va="center")
 
     kpi_kartlar = [
         (f"Aktif Takip: {len(aktif_list)}", "#1d4ed8", 0.02),
         (f"Yeni Alım: {len(yeni_list)}", "#0284c7", 0.225),
-        (f"⭐ Çift Onaylı: {len(cift_onay_set)}", "#b45309", 0.415),
-        (f"🚀 1.Hedef Üstü: {len(hedef_ustu_list)}", "#15803d", 0.615),
+        (f"♦ Çift Onaylı: {len(cift_onay_set)}", "#b45309", 0.415),
+        (f"▲ 1.Hedef Üstü: {len(hedef_ustu_list)}", "#15803d", 0.615),
         (f"Kapanan: {len(kapanan_list)}", "#b91c1c", 0.825),
     ]
     for k_txt, k_bg, k_x in kpi_kartlar:
-        ax2.text(k_x, 0.892, f"  {k_txt}  ", color="#ffffff", fontsize=13.0, fontweight="bold",
+        ax2.text(k_x, 0.892, f"  {k_txt}  ", color="#ffffff", fontsize=13.5, fontweight="bold",
                  bbox=dict(boxstyle="round,pad=0.45", facecolor=k_bg, edgecolor="#60a5fa", linewidth=1.1))
 
     ust_y = 0.845
@@ -1494,47 +1498,34 @@ def gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet, rapor_etiket="GÜN SONU
         ax2.add_patch(patches.FancyBboxPatch((x_p, alt_y), 0.228, ust_y - alt_y, boxstyle="round,pad=0.005", facecolor="#0f172a", edgecolor="#334155", linewidth=1.3))
         ax2.add_patch(plt.Rectangle((x_p, ust_y - baslik_yukseklik), 0.228, baslik_yukseklik, facecolor="#1e293b", edgecolor="none"))
         ax2.add_patch(plt.Rectangle((x_p, ust_y - baslik_yukseklik), 0.006, baslik_yukseklik, facecolor=renk_p, edgecolor="none"))
-        ax2.text(x_p + 0.013, ust_y - baslik_yukseklik * 0.5, baslik_p, color="#ffffff", fontsize=13.0, fontweight="bold", ha="left", va="center")
+        ax2.text(x_p + 0.013, ust_y - baslik_yukseklik * 0.5, baslik_p, color="#ffffff", fontsize=13.5, fontweight="bold", ha="left", va="center")
 
         yp = ust_y - baslik_yukseklik - satir_adimi * 0.55
-        for idx_r, (sol, yuzde_str, badge_bg) in enumerate(rows_p):
+        for idx_r, (sol, yuzde_str, badge_bg, text_renk) in enumerate(rows_p):
             if idx_r % 2 == 0:
                 ax2.add_patch(plt.Rectangle((x_p + 0.005, yp - satir_adimi * 0.46), 0.218, satir_adimi * 0.92, facecolor="#131c31", edgecolor="none"))
-            ax2.text(x_p + 0.011, yp, sol, color="#f8fafc", fontsize=12.5, fontweight="bold", ha="left", va="center")
+            ax2.text(x_p + 0.011, yp, sol, color=text_renk, fontsize=13.0, fontweight="bold", ha="left", va="center")
             if yuzde_str != "-":
-                ax2.text(x_p + 0.218, yp, f" {yuzde_str} ", color="#ffffff", fontsize=12.2, fontweight="bold", ha="right", va="center",
+                ax2.text(x_p + 0.218, yp, f" {yuzde_str} ", color="#ffffff", fontsize=12.5, fontweight="bold", ha="right", va="center",
                          bbox=dict(boxstyle="round,pad=0.22", facecolor=badge_bg, edgecolor="none"))
             yp -= satir_adimi
 
-    ax2.text(0.5, 0.028, "⭐ Çift Onay (Formasyon+Fib)  •  🚀 1.Hedef Üstü (İz Süren)  •  1S / 4S / G  •  Yatırım tavsiyesi değildir.",
-             color="#cbd5e1", fontsize=12.0, fontweight="bold", ha="center", va="center")
+    ax2.text(0.5, 0.028, "♦ Çift Onay (Formasyon+Fib)  •  ▲ 1.Hedef Üstü (İz Süren)  •  1S / 4S / G  •  Yatırım tavsiyesi değildir.",
+             color="#cbd5e1", fontsize=12.5, fontweight="bold", ha="center", va="center")
     fig2.savefig(GUNSONU_GORSEL_2, dpi=200, bbox_inches="tight", facecolor="#060b19")
     plt.close(fig2)
     if os.path.exists(GUNSONU_GORSEL_2):
-        telegram_foto_gonder(GUNSONU_GORSEL_2, f"🎯 *MSNGR STRATEJİ & PORTFÖY KARNESİ ({rapor_etiket} 2/2)* — {simdi_str}")
-        os.remove(GUNSONU_GORSEL_2)
-
-    ozet_metin = [f"📑 *{rapor_etiket} TAM PORTFÖY & PİYASA DÖKÜMÜ ({simdi_str})*"]
-    ozet_metin.append(f"• BIST 100: *{bist100_str}* | BIST 30: *{bist30_str}* | Genişlik: *{yukselis_say} ▲ / {dusus_say} ▼ / {yatay_say} ▬*")
-    ozet_metin.append(
-        f"• Dağılım: Trend/Üçgen (*{len(trend_ucgen_list)}*) | TOBO/İkili Dip/Kulp (*{len(klasik_list)}*) | Fibonacci (*{len(fibo_list)}*) | ⭐ Çift Onaylı (*{len(cift_onay_set)}*)"
-    )
-    if kapanan_list:
-        ozet_metin.append("\n🔔 *Gün İçi Kapanan İşlemler:*")
-        for k in kapanan_list:
-            pa = k.get("periyot_kisa", "G")
-            ozet_metin.append(f"• *{k['sembol']}* ({pa}) — {k.get('durum_detay', 'STOP')} | Net: *%{float(k.get('kz_pct', 0)):+.2f}*")
-    if aktif_list:
-        ozet_metin.append(f"\n📌 *Devam Eden Pozisyonlar ({len(aktif_list)} Adet):*")
-        for a in aktif_list:
-            pa = kisa_map.get(a.get("periyot", "1d"), "G")
-            yildiz_m = "⭐ " if a.get("cift_onay") else ""
-            hedef_etiket = " 🚀(1.Hedef Üstü)" if a.get("hedef_gecildi") else ""
-            ozet_metin.append(
-                f"• {yildiz_m}*{a['sembol']}* ({pa}) — {a.get('formasyon')} | Kâr: *%{a['kz_pct']:+.2f}* | Stop: *{a.get('stop')}*{hedef_etiket}"
+        with open(GUNSONU_GORSEL_2, "rb") as doc_f:
+            requests.post(
+                f"https://telegram.org{TOKEN}/sendDocument",
+                data={
+                    "chat_id": CHAT_ID,
+                    "caption": f"🎯 MSNGR STRATEJİ & PORTFÖY KARNESİ ({rapor_etiket} 2/2) — {simdi_str}",
+                },
+                files={"document": doc_f},
+                timeout=35,
             )
-    telegram_mesaj_gonder("\n".join(ozet_metin))
-
+        os.remove(GUNSONU_GORSEL_2)
 
 
 # ==================== TELEGRAM & HİBRİT İZ SÜREN STOP TAKİBİ ====================
