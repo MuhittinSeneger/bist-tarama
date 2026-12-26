@@ -9,5 +9,71 @@
     "stop": 0.11342100000000001,
     "msg_id": 14,
     "tarih": "2026-12-27 02:07"
+  },
+  "FTMUSDT_1h_LONG": {
+    "sembol": "FTMUSDT",
+    "periyot": "1h",
+    "yon": "LONG",
+    "formasyon": "Fib Golden Zone LONG",
+    "giris": 0.6994,
+    "hedef": 0.7635,
+    "stop": 0.6798168,
+    "msg_id": 15,
+    "tarih": "2026-12-27 02:16"
+  },
+  "BCHUSDT_1d_SHORT": {
+    "sembol": "BCHUSDT",
+    "periyot": "1d",
+    "yon": "SHORT",
+    "formasyon": "Simetrik Üçgen",
+    "giris": 185.3,
+    "hedef": 125.22807692307691,
+    "stop": 194.677,
+    "msg_id": 16,
+    "tarih": "2026-12-27 02:16"
+  },
+  "EOSUSDT_15m_LONG": {
+    "sembol": "EOSUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 0.7799,
+    "hedef": 0.8146000000000001,
+    "stop": 0.7658618,
+    "msg_id": 17,
+    "tarih": "2026-12-27 02:16"
+  },
+  "HEIUSDT_15m_LONG": {
+    "sembol": "HEIUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "Fib Dip Bölgesi LONG",
+    "giris": 0.0092,
+    "hedef": 0.0122968,
+    "stop": 0.0090344,
+    "msg_id": 18,
+    "tarih": "2026-12-27 02:16"
+  },
+  "STRAXUSDT_1d_SHORT": {
+    "sembol": "STRAXUSDT",
+    "periyot": "1d",
+    "yon": "SHORT",
+    "formasyon": "Simetrik Üçgen",
+    "giris": 0.00567,
+    "hedef": 0.0026141176470588228,
+    "stop": 0.0059818499999999995,
+    "msg_id": 19,
+    "tarih": "2026-12-27 02:16"
+  },
+  "DARUSDT_15m_LONG": {
+    "sembol": "DARUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 0.21707,
+    "hedef": 0.23025,
+    "stop": 0.21316274000000002,
+    "msg_id": 20,
+    "tarih": "2026-12-27 02:16"
   }
 }
