@@ -389,8 +389,9 @@ def grafik_ciz(df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, 
     hlines_dict = dict(hlines=[hedef, boyun, stop], colors=["#22c55e", "#f59e0b", "#ef4444"], linestyle=["--", "-.", "--"], linewidths=[1.4, 1.3, 1.4])
     alines_kwargs = {}
     if cizgiler:
-        valid_lines = [[(pd.Timestamp(p[0]), float(p[1])) for p in c] for c in cizgiler if len(c) >= 2]
-        if valid_lines:
+        valid_lines = [[(str(p[0]), float(p[1])) for p in c] for c in cizgiler if len(c) >= 2]
+    
+    if valid_lines:
             alines_kwargs["alines"] = dict(lines=valid_lines, colors="#a78bfa", linewidths=1.5, alpha=0.9)
 
     fig, axes = mpf.plot(
