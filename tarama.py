@@ -31,17 +31,16 @@ PERYODIK_GORSEL_DOSYASI = "periyodik_performans.png"
 ENDEKSLER = ["XU030", "XU100"]
 SEKTOR_LISTESI = [
     ("XBANK", "Bankacılık"),
-    ("XSGRT", "Sigorta"),
-    ("XGMYO", "GYO"),
-    ("XGIDA", "Gıda"),
-    ("XELKT", "Elektrik"),
-    ("XUTEK", "Teknoloji"),
-    ("XHOLD", "Holding"),
     ("XUSIN", "Sınai"),
-    ("XILTM", "İletişim"),
+    ("XUHIZ", "Hizmetler"),
+    ("XHOLD", "Holding"),
     ("XULAS", "Ulaştırma"),
+    ("XGMYO", "GYO"),
+    ("XUTEK", "Teknoloji"),
+    ("XYILDIZ", "Yıldız Pazar"),
+    ("XUTUM", "BIST Tüm"),
+    ("XU050", "BIST 50"),
 ]
-
 MIN_RR_ORANI = 1.75
 MIN_HACIM_ORANI = 1.3
 KIRILIM_ALT_YAKINLIK_PCT = 0.006
