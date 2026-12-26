@@ -1726,5 +1726,43 @@
     "tarih": "2026-12-25 17:36",
     "durum": "AKTIF",
     "message_id": 1175
+  },
+  "FONET_1d_FIBO_Fib Dip Bölgesi AL_YUKARI": {
+    "sembol": "FONET",
+    "periyot": "1d",
+    "kategori": "FIBO",
+    "formasyon": "Fib Dip Bölgesi AL",
+    "yon": "YUKARI",
+    "asama": "TEYITLI",
+    "boyun": 3.55,
+    "hedef": 4.22,
+    "stop": 3.37,
+    "giris_fiyat": 3.57,
+    "son_fiyat": 3.57,
+    "zirve": 3.57,
+    "hedef_gecildi": false,
+    "maliyete_cekildi": false,
+    "tarih": "2026-12-26 23:01",
+    "durum": "AKTIF",
+    "message_id": 1192
+  },
+  "USHOL_1d_FORMASYON_Alçalan Kama_YUKARI": {
+    "sembol": "USHOL",
+    "periyot": "1d",
+    "kategori": "FORMASYON",
+    "formasyon": "Alçalan Kama",
+    "yon": "YUKARI",
+    "asama": "ON_UYARI",
+    "boyun": 54.8,
+    "hedef": 79.14,
+    "stop": 51.5,
+    "giris_fiyat": 54.5,
+    "son_fiyat": 54.5,
+    "zirve": 54.5,
+    "hedef_gecildi": false,
+    "maliyete_cekildi": false,
+    "tarih": "2026-12-26 23:03",
+    "durum": "AKTIF",
+    "message_id": 1193
   }
 }

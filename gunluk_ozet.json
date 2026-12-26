@@ -1,242 +1,34 @@
 {
-  "tarih": "2026-12-25",
+  "tarih": "2026-12-26",
   "sabah_gonderildi": false,
-  "ogle_gonderildi": true,
-  "rapor_gonderildi": true,
-  "haftalik_gonderildi": true,
+  "ogle_gonderildi": false,
+  "rapor_gonderildi": false,
+  "haftalik_gonderildi": false,
   "aylik_gonderildi": false,
   "yeni": [
     {
-      "sembol": "XU100",
-      "periyot": "4 SAAT",
-      "periyot_kisa": "4 SAAT",
-      "formasyon": "Yükselen Üçgen",
-      "yon": "YUKARI",
-      "ikon": "○",
-      "fark_str": "%-0.39",
-      "fiyat": 11094.44
-    },
-    {
-      "sembol": "XU030",
-      "periyot": "4 SAAT",
-      "periyot_kisa": "4 SAAT",
-      "formasyon": "Yükselen Üçgen",
-      "yon": "YUKARI",
-      "ikon": "○",
-      "fark_str": "%-0.54",
-      "fiyat": 14071.11
-    },
-    {
-      "sembol": "ANSGR",
-      "periyot": "GÜNLÜK",
-      "periyot_kisa": "GÜNLÜK",
-      "formasyon": "Fib Dip Bölgesi AL",
-      "yon": "YUKARI",
-      "ikon": "○",
-      "fark_str": "%-0.14",
-      "fiyat": 21.42
-    },
-    {
-      "sembol": "CRFSA",
-      "periyot": "GÜNLÜK",
-      "periyot_kisa": "GÜNLÜK",
-      "formasyon": "Alçalan Kama",
-      "yon": "YUKARI",
-      "ikon": "●",
-      "fark_str": "%+0.00",
-      "fiyat": 137.6
-    },
-    {
-      "sembol": "CVKMD",
-      "periyot": "GÜNLÜK",
-      "periyot_kisa": "GÜNLÜK",
-      "formasyon": "Alçalan Kama",
-      "yon": "YUKARI",
-      "ikon": "●",
-      "fark_str": "%+0.00",
-      "fiyat": 11.05
-    },
-    {
-      "sembol": "GENIL",
-      "periyot": "GÜNLÜK",
-      "periyot_kisa": "GÜNLÜK",
-      "formasyon": "Simetrik Üçgen",
-      "yon": "YUKARI",
-      "ikon": "●",
-      "fark_str": "%+0.00",
-      "fiyat": 4.34
-    },
-    {
-      "sembol": "ARDYZ",
-      "periyot": "4 SAAT",
-      "periyot_kisa": "4 SAAT",
-      "formasyon": "Yükselen Üçgen",
-      "yon": "YUKARI",
-      "ikon": "○",
-      "fark_str": "%-0.58",
-      "fiyat": 47.96
-    },
-    {
-      "sembol": "ECILC",
+      "sembol": "FONET",
       "periyot": "GÜNLÜK",
       "periyot_kisa": "GÜNLÜK",
       "formasyon": "Fib Dip Bölgesi AL",
       "yon": "YUKARI",
       "ikon": "●",
-      "fark_str": "%+1.18",
-      "fiyat": 47.96
+      "fark_str": "%+0.56",
+      "fiyat": 3.57
     },
     {
-      "sembol": "MRGYO",
-      "periyot": "GÜNLÜK",
-      "periyot_kisa": "GÜNLÜK",
-      "formasyon": "Alçalan Kama",
-      "yon": "YUKARI",
-      "ikon": "●",
-      "fark_str": "%+0.00",
-      "fiyat": 0.88
-    },
-    {
-      "sembol": "INTET",
-      "periyot": "4 SAAT",
-      "periyot_kisa": "4 SAAT",
-      "formasyon": "İkili Dip",
-      "yon": "YUKARI",
-      "ikon": "○",
-      "fark_str": "%-0.23",
-      "fiyat": 35.3
-    },
-    {
-      "sembol": "PETKM",
+      "sembol": "USHOL",
       "periyot": "GÜNLÜK",
       "periyot_kisa": "GÜNLÜK",
       "formasyon": "Alçalan Kama",
       "yon": "YUKARI",
       "ikon": "○",
-      "fark_str": "%-0.27",
-      "fiyat": 14.87
-    },
-    {
-      "sembol": "INTET",
-      "periyot": "GÜNLÜK",
-      "periyot_kisa": "GÜNLÜK",
-      "formasyon": "Simetrik Üçgen",
-      "yon": "YUKARI",
-      "ikon": "○",
-      "fark_str": "%-0.44",
-      "fiyat": 35.8
-    },
-    {
-      "sembol": "SISE",
-      "periyot": "4 SAAT",
-      "periyot_kisa": "4 SAAT",
-      "formasyon": "Yükselen Üçgen",
-      "yon": "YUKARI",
-      "ikon": "○",
-      "fark_str": "%-0.57",
-      "fiyat": 31.18
-    },
-    {
-      "sembol": "TATGD",
-      "periyot": "4 SAAT",
-      "periyot_kisa": "4 SAAT",
-      "formasyon": "Simetrik Üçgen",
-      "yon": "YUKARI",
-      "ikon": "●",
-      "fark_str": "%+0.00",
-      "fiyat": 15.33
-    },
-    {
-      "sembol": "TATGD",
-      "periyot": "GÜNLÜK",
-      "periyot_kisa": "GÜNLÜK",
-      "formasyon": "Simetrik Üçgen",
-      "yon": "YUKARI",
-      "ikon": "●",
-      "fark_str": "%+0.00",
-      "fiyat": 15.33
+      "fark_str": "%-0.55",
+      "fiyat": 54.5
     }
   ],
   "basarili": [],
-  "stop": [
-    {
-      "sembol": "AAGYO",
-      "periyot": "GÜNLÜK",
-      "periyot_kisa": "GÜNLÜK",
-      "formasyon": "Fib Dip AL (Erken)",
-      "durum_detay": "KÂR KORUMA STOP",
-      "kz_pct": 9.36,
-      "fiyat": 8.06
-    },
-    {
-      "sembol": "ETILR",
-      "periyot": "1 SAAT",
-      "periyot_kisa": "1 SAAT",
-      "formasyon": "Yükselen Üçgen",
-      "durum_detay": "ZARAR-KES STOP",
-      "kz_pct": -2.48,
-      "fiyat": 5.9
-    },
-    {
-      "sembol": "KAREL",
-      "periyot": "1 SAAT",
-      "periyot_kisa": "1 SAAT",
-      "formasyon": "Fib Dip Bölgesi AL",
-      "durum_detay": "KÂR KORUMA STOP",
-      "kz_pct": 5.12,
-      "fiyat": 3.9
-    },
-    {
-      "sembol": "POLTK",
-      "periyot": "1 SAAT",
-      "periyot_kisa": "1 SAAT",
-      "formasyon": "Fib Dip Bölgesi AL",
-      "durum_detay": "KÂR KORUMA STOP",
-      "kz_pct": 3.5,
-      "fiyat": 1962.36
-    },
-    {
-      "sembol": "ISVEA",
-      "periyot": "1 SAAT",
-      "periyot_kisa": "1 SAAT",
-      "formasyon": "Alçalan Kama",
-      "durum_detay": "ZARAR-KES STOP",
-      "kz_pct": -2.51,
-      "fiyat": 17.07
-    },
-    {
-      "sembol": "ISVEA",
-      "periyot": "1 SAAT",
-      "periyot_kisa": "1 SAAT",
-      "formasyon": "Fib Dip Bölgesi AL",
-      "durum_detay": "ZARAR-KES STOP",
-      "kz_pct": -2.51,
-      "fiyat": 17.07
-    },
-    {
-      "sembol": "BRKSN",
-      "periyot": "GÜNLÜK",
-      "periyot_kisa": "GÜNLÜK",
-      "formasyon": "Düşen Trend Kırılımı",
-      "durum_detay": "ZARAR-KES STOP",
-      "kz_pct": -3.67,
-      "fiyat": 4.46
-    }
-  ],
+  "stop": [],
   "iptal": [],
-  "uyarilar": [
-    "OYAKC_1d_FORMASYON_İkili Tepe_ASAGI",
-    "XU030_4h_FORMASYON_Yükselen Kama_ASAGI",
-    "CATES_4h_FORMASYON_Ters Fincan Kulp_ASAGI",
-    "XU030_1h_FORMASYON_Alçalan Üçgen_ASAGI",
-    "XU100_1h_FORMASYON_Alçalan Üçgen_ASAGI",
-    "XU100_4h_FORMASYON_Simetrik Üçgen_ASAGI",
-    "NTHOL_4h_FORMASYON_Alçalan Üçgen_ASAGI",
-    "SARKY_4h_FORMASYON_Ters Fincan Kulp_ASAGI",
-    "TUKAS_4h_FORMASYON_Ters Fincan Kulp_ASAGI",
-    "VESTL_4h_FORMASYON_Alçalan Üçgen_ASAGI",
-    "AKHAN_1h_FORMASYON_Yükselen Kama_ASAGI",
-    "AKHAN_4h_FORMASYON_Alçalan Üçgen_ASAGI",
-    "KORDS_4h_FORMASYON_Alçalan Üçgen_ASAGI"
-  ]
+  "uyarilar": []
 }
