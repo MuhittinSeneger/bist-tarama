@@ -446,7 +446,6 @@ def telegram_gonder(metin, resim_yolu=None, reply_id=None):
 
 def aktifleri_guncelle(aktifler):
     silinecekler = []
-    # Tek seferlik 24hr fiyat haritası çek (Hızlı ve timeout yemez)
     data = binance_get("/api/v3/ticker/24hr")
     fiyat_haritasi = {}
     if isinstance(data, list):
@@ -497,7 +496,7 @@ def aktifleri_guncelle(aktifler):
                 reply_id=msg_id,
             )
             silinecekler.append(anahtar)
-          elif hedef_oldu and not kayit.get("hedef_gecildi"):
+        elif hedef_oldu and not kayit.get("hedef_gecildi"):
             kayit["hedef_gecildi"] = True
             yeni_stop = round(hedef * 0.992, 6) if yon == "LONG" else round(hedef * 1.008, 6)
             kayit["stop"] = yeni_stop
@@ -517,6 +516,7 @@ def aktifleri_guncelle(aktifler):
 
     for k in silinecekler:
         aktifler.pop(k, None)
+
              
 def coin_tara(sembol):
     bulunanlar = []
