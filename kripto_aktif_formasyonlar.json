@@ -339,5 +339,49 @@
     "stop": 0.0047705560000000004,
     "msg_id": 44,
     "tarih": "2026-12-27 02:51"
+  },
+  "CFGUSDT_4h_LONG": {
+    "sembol": "CFGUSDT",
+    "periyot": "4h",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 0.066,
+    "hedef": 0.07500000000000001,
+    "stop": 0.06336,
+    "msg_id": 45,
+    "tarih": "2026-12-27 03:01"
+  },
+  "RENDERUSDT_15m_SHORT": {
+    "sembol": "RENDERUSDT",
+    "periyot": "15m",
+    "yon": "SHORT",
+    "formasyon": "Alçalan Üçgen",
+    "giris": 1.016,
+    "hedef": 0.9743599999999999,
+    "stop": 1.034288,
+    "msg_id": 46,
+    "tarih": "2026-12-27 03:01"
+  },
+  "TUSDT_15m_LONG": {
+    "sembol": "TUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "Fib Dip Bölgesi LONG",
+    "giris": 0.00358,
+    "hedef": 0.00377428,
+    "stop": 0.0035155599999999996,
+    "msg_id": 47,
+    "tarih": "2026-12-27 03:01"
+  },
+  "OGNUSDT_15m_LONG": {
+    "sembol": "OGNUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "Alçalan Kama",
+    "giris": 0.01644,
+    "hedef": 0.0170816,
+    "stop": 0.016144079999999998,
+    "msg_id": 48,
+    "tarih": "2026-12-27 03:01"
   }
 }
