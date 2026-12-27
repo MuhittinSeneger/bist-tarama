@@ -1298,86 +1298,152 @@ def periyodik_performans_gorseli_olustur(gun_sayisi=7, baslik="HAFTALIK PERFORMA
 
 def gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet, rapor_etiket="GÜN SONU RAPORU"):
     simdi_str = tr_simdi().strftime("%d.%m.%Y • %H:%M TSİ")
-    kuresel = kuresel_ve_kur_bilgisi_al()
 
-    # Türkiye kaynaklı canlı döviz & altın verileriyle eksik varsa tamamla
-    if kuresel.get("USD/TRY", ("-", 0.0))[0] == "-":
-        try:
-            r_tr = requests.get("https://truncgil.com", headers={"User-Agent": "Mozilla/5.0"}, timeout=10)
-            if r_tr.ok:
-                d_tr = r_tr.json()
-                for etiket, kod_tr in [("USD/TRY", "USD"), ("EUR/TRY", "EUR"), ("GRAM ALTIN", "GRA"), ("ONS ALTIN", "ONS")]:
-                    if kod_tr in d_tr and isinstance(d_tr[kod_tr], dict):
-                        satis_s = str(d_tr[kod_tr].get("Satış") or d_tr[kod_tr].get("Selling") or "").replace("$", "").replace("₺", "").strip()
-                        deg_s = str(d_tr[kod_tr].get("Değişim") or d_tr[kod_tr].get("Change") or "0").replace("%", "").replace(",", ".").strip()
-                        if "," in satis_s and "." in satis_s:
-                            satis_s = satis_s.replace(".", "").replace(",", ".")
-                        elif "," in satis_s:
-                            satis_s = satis_s.replace(",", ".")
-                        f_val = float(satis_s)
-                        if f_val > 0:
-                            kuresel[etiket] = (f"{f_val:,.2f}", round(float(deg_s or 0), 2))
-        except Exception:
-            pass
+    # --- 4 KATEGORİLİ STRATEJİ & PORTFÖY PERFORMANS KARNESİ ---
+    kisa_map = {"1h": "1S", "4h": "4S", "1d": "G"}
+    aktif_list = []
+    kategori_harita = {}
 
-    if kuresel.get("ONS ALTIN", ("-", 0.0))[0] == "-" and kuresel.get("GRAM ALTIN", ("-", 0.0))[0] != "-" and kuresel.get("USD/TRY", ("-", 0.0))[0] != "-":
-        try:
-            g_v = float(kuresel["GRAM ALTIN"][0].replace(",", ""))
-            u_v = float(kuresel["USD/TRY"][0].replace(",", ""))
-            kuresel["ONS ALTIN"] = (f"{(g_v * 31.1034768 / u_v):,.2f}", kuresel["GRAM ALTIN"][1])
-        except Exception:
-            pass
+    for _, v in aktifler.items():
+        if v.get("durum") != "AKTIF" or v.get("yon") != "YUKARI":
+            continue
+        sem = v.get("sembol", "")
+        per = v.get("periyot", "1d")
+        kat = v.get("kategori", "FORMASYON")
+        kategori_harita.setdefault((sem, per), set()).add(kat)
 
-    bist100_str, bist30_str = "-", "-"
-    bist100_deg, bist30_deg = 0.0, 0.0
-    for kod in ("XU100", "XU030"):
-        df_e = veri_cek(kod, "1d", tail_limit=10)
-        if df_e is not None and len(df_e) >= 2:
-            son = float(df_e["Close"].iloc[-1])
-            onc = float(df_e["Close"].iloc[-2])
-            deg = ((son - onc) / onc * 100.0) if onc > 0 else 0.0
-            if kod == "XU100":
-                bist100_str = f"{son:,.2f} (%{deg:+.2f})"
-                bist100_deg = deg
-            else:
-                bist30_str = f"{son:,.2f} (%{deg:+.2f})"
-                bist30_deg = deg
+        giris = float(v.get("giris_fiyat", 0))
+        son = float(v.get("son_fiyat", giris))
+        kz = ((son - giris) / giris * 100.0) if giris > 0 else 0.0
+        v_copy = dict(v)
+        v_copy["kz_pct"] = round(kz, 2)
+        aktif_list.append(v_copy)
 
-    sektor_sonuclari = []
-    headers_y = {"User-Agent": "Mozilla/5.0"}
-    for skod, sad in SEKTOR_LISTESI:
-        bulundu = False
-        # 1. Yöntem: borsapy üzerinden çek
-        try:
-            raw_s = bp.Index(skod).history(period="1mo", interval="1d")
-            if raw_s is not None and not raw_s.empty:
-                c_col = next((c for c in raw_s.columns if str(c).lower() in ("close", "kapanis", "kapanış")), None)
-                if c_col:
-                    seri = pd.to_numeric(raw_s[c_col], errors="coerce").dropna()
-                    if len(seri) >= 2:
-                        son, onc = float(seri.iloc[-1]), float(seri.iloc[-2])
-                        deg = ((son - onc) / onc * 100.0) if onc > 0 else 0.0
-                        sektor_sonuclari.append((f"{sad} ({skod})", round(deg, 2)))
-                        bulundu = True
-        except Exception:
-            pass
+    cift_onay_set = {k for k, v in kategori_harita.items() if "FORMASYON" in v and "FIBO" in v}
+    for item in aktif_list:
+        item["cift_onay"] = (item.get("sembol", ""), item.get("periyot", "1d")) in cift_onay_set
 
-        # 2. Yöntem (Yedek): Yahoo Finance BIST Endeks Kodu (Örn: XUSIN.IS)
-        if not bulundu:
-            try:
-                y_kod = f"{skod}.IS"
-                r_y = requests.get(f"https://yahoo.com{y_kod}?range=5d&interval=1d", headers=headers_y, timeout=8)
-                if r_y.ok:
-                    res_y = r_y.json()["chart"]["result"][0]
-                    closes_y = [c for c in res_y["indicators"]["quote"][0]["close"] if c is not None]
-                    if len(closes_y) >= 2:
-                        son, onc = float(closes_y[-1]), float(closes_y[-2])
-                        deg = ((son - onc) / onc * 100.0) if onc > 0 else 0.0
-                        sektor_sonuclari.append((f"{sad} ({skod})", round(deg, 2)))
-            except Exception:
-                continue
+    aktif_list.sort(key=lambda x: x["kz_pct"], reverse=True)
+    hedef_ustu_list = [x for x in aktif_list if x.get("hedef_gecildi")]
+    kapanan_list = ozet.get("stop", []) + ozet.get("basarili", [])
+    yeni_list = ozet.get("yeni", [])
 
-    sektor_sonuclari.sort(key=lambda x: x[1], reverse=True)
+    trend_ucgen_list = [x for x in aktif_list if any(k in x.get("formasyon", "") for k in ("Düşen Trend", "Üçgen", "Kama"))]
+    klasik_list = [x for x in aktif_list if any(k in x.get("formasyon", "") for k in ("TOBO", "İkili Dip", "Fincan Kulp"))]
+    fibo_list = [x for x in aktif_list if "Fib" in x.get("formasyon", "")]
+
+    def _tek_satir_hazirla(kaynak_list):
+        rows = []
+        for item in kaynak_list:
+            pa = kisa_map.get(item.get("periyot", "1d"), "G")
+            kp = item["kz_pct"]
+            cift_mi = bool(item.get("cift_onay"))
+            hedef_mi = bool(item.get("hedef_gecildi"))
+            yildiz = "♦ " if cift_mi else ("▲ " if hedef_mi else "")
+            satir_renk = "#fbbf24" if cift_mi else ("#86efac" if hedef_mi else "#f8fafc")
+            form_kisa = (
+                item.get("formasyon", "")
+                .replace("Düşen Trend Kırılımı", "Düşen Trend")
+                .replace("Fib Dip Bölgesi AL", "Fib Dip AL")
+                .replace("Fib Golden Zone AL", "Golden Zone")
+            )
+            sol = f"{yildiz}{item['sembol']} ({pa}) • {form_kisa}"
+            rows.append((sol[:32], f"%{kp:+.2f}", "#16a34a" if kp >= 0 else "#dc2626", satir_renk))
+        if not rows:
+            rows.append(("Aktif Sinyal Yok", "-", "#64748b", "#94a3b8"))
+        return rows
+
+    s4_rows = []
+    for item in hedef_ustu_list:
+        pa = kisa_map.get(item.get("periyot", "1d"), "G")
+        cift_mi = bool(item.get("cift_onay"))
+        yildiz = "♦ " if cift_mi else "▲ "
+        satir_renk = "#fbbf24" if cift_mi else "#86efac"
+        s4_rows.append((f"{yildiz}{item['sembol']} ({pa}) • 1.Hedef"[:32], f"%{item['kz_pct']:+.2f}", "#16a34a", satir_renk))
+    for item in kapanan_list:
+        raw_p = str(item.get("periyot_kisa", "G"))
+        pa = "1S" if "1" in raw_p else ("4S" if "4" in raw_p else "G")
+        kp = float(item.get("kz_pct", 0))
+        durum_ad = (
+            item.get("durum_detay", "STOP")
+            .replace("ZARAR-KES STOP", "Stop")
+            .replace("KÂR KORUMA STOP", "Kâr Koruma")
+            .replace("MALİYET STOP", "Maliyet")
+        )
+        rozet_k = "#16a34a" if kp >= 1.0 else ("#0284c7" if kp >= -0.3 else "#dc2626")
+        s4_rows.append((f"• {item['sembol']} ({pa}) • {durum_ad}"[:32], f"%{kp:+.2f}", rozet_k, "#f8fafc"))
+    if not s4_rows:
+        s4_rows.append(("Bugün Kapanan İşlem Yok", "-", "#64748b", "#94a3b8"))
+
+    sutun_konfig = [
+        (f"1. DÜŞEN TREND & ÜÇGEN ({len(trend_ucgen_list)})", "#38bdf8", 0.02, _tek_satir_hazirla(trend_ucgen_list)),
+        (f"2. TOBO, İKİLİ DİP & KULP ({len(klasik_list)})", "#c084fc", 0.264, _tek_satir_hazirla(klasik_list)),
+        (f"3. FİBONACCİ BÖLGESİ ({len(fibo_list)})", "#4ade80", 0.508, _tek_satir_hazirla(fibo_list)),
+        (f"4. KAPANAN & İZ SÜREN ({len(kapanan_list)})", "#fbbf24", 0.752, s4_rows),
+    ]
+
+    max_satir = max(len(x[3]) for x in sutun_konfig)
+    fig_h = max(8.0, 3.3 + max_satir * 0.46)
+    fig2 = plt.figure(figsize=(20.0, fig_h), facecolor="#060b19")
+    ax2 = fig2.add_axes([0, 0, 1, 1])
+    ax2.set_facecolor("#060b19")
+    ax2.axis("off")
+
+    ax2.add_patch(patches.Rectangle((0.0, 0.93), 1.0, 0.07, facecolor="#0f172a", edgecolor="none"))
+    ax2.text(0.02, 0.965, f"MSNGR PRO  •  BIST STRATEJİ & PORTFÖY PERFORMANS KARNESİ ({rapor_etiket})", color="#ffffff", fontsize=20.0, fontweight="bold", ha="left", va="center")
+    ax2.text(0.98, 0.965, simdi_str, color="#38bdf8", fontsize=15.0, fontweight="bold", ha="right", va="center")
+
+    kpi_kartlar = [
+        (f"Aktif Takip: {len(aktif_list)}", "#1d4ed8", 0.02),
+        (f"Yeni Alım: {len(yeni_list)}", "#0284c7", 0.225),
+        (f"♦ Çift Onaylı: {len(cift_onay_set)}", "#b45309", 0.415),
+        (f"▲ 1.Hedef Üstü: {len(hedef_ustu_list)}", "#15803d", 0.615),
+        (f"Kapanan: {len(kapanan_list)}", "#b91c1c", 0.825),
+    ]
+    for k_txt, k_bg, k_x in kpi_kartlar:
+        ax2.text(k_x, 0.892, f"  {k_txt}  ", color="#ffffff", fontsize=13.5, fontweight="bold",
+                 bbox=dict(boxstyle="round,pad=0.45", facecolor=k_bg, edgecolor="#60a5fa", linewidth=1.1))
+
+    ust_y = 0.845
+    alt_y = 0.065
+    baslik_yukseklik = 0.052
+    satir_adimi = (ust_y - alt_y - baslik_yukseklik - 0.02) / max(max_satir, 1)
+
+    for baslik_p, renk_p, x_p, rows_p in sutun_konfig:
+        ax2.add_patch(patches.FancyBboxPatch((x_p, alt_y), 0.228, ust_y - alt_y, boxstyle="round,pad=0.005", facecolor="#0f172a", edgecolor="#334155", linewidth=1.3))
+        ax2.add_patch(plt.Rectangle((x_p, ust_y - baslik_yukseklik), 0.228, baslik_yukseklik, facecolor="#1e293b", edgecolor="none"))
+        ax2.add_patch(plt.Rectangle((x_p, ust_y - baslik_yukseklik), 0.006, baslik_yukseklik, facecolor=renk_p, edgecolor="none"))
+        ax2.text(x_p + 0.013, ust_y - baslik_yukseklik * 0.5, baslik_p, color="#ffffff", fontsize=13.5, fontweight="bold", ha="left", va="center")
+
+        yp = ust_y - baslik_yukseklik - satir_adimi * 0.55
+        for idx_r, (sol, yuzde_str, badge_bg, text_renk) in enumerate(rows_p):
+            if idx_r % 2 == 0:
+                ax2.add_patch(plt.Rectangle((x_p + 0.005, yp - satir_adimi * 0.46), 0.218, satir_adimi * 0.92, facecolor="#131c31", edgecolor="none"))
+            ax2.text(x_p + 0.011, yp, sol, color=text_renk, fontsize=13.0, fontweight="bold", ha="left", va="center")
+            if yuzde_str != "-":
+                ax2.text(x_p + 0.218, yp, f" {yuzde_str} ", color="#ffffff", fontsize=12.5, fontweight="bold", ha="right", va="center",
+                         bbox=dict(boxstyle="round,pad=0.22", facecolor=badge_bg, edgecolor="none"))
+            yp -= satir_adimi
+
+    ax2.text(0.5, 0.028, "♦ Çift Onay (Formasyon+Fib)  •  ▲ 1.Hedef Üstü (İz Süren)  •  1S / 4S / G  •  Yatırım tavsiyesi değildir.",
+             color="#cbd5e1", fontsize=12.5, fontweight="bold", ha="center", va="center")
+    fig2.savefig(GUNSONU_GORSEL_2, dpi=200, bbox_inches="tight", facecolor="#060b19")
+    plt.close(fig2)
+    if os.path.exists(GUNSONU_GORSEL_2):
+        tg_doc_url = "https://" + "api.telegram.org/bot" + str(TOKEN) + "/sendDocument"
+        with open(GUNSONU_GORSEL_2, "rb") as doc_f:
+            requests.post(
+                tg_doc_url,
+                data={
+                    "chat_id": CHAT_ID,
+                    "message_thread_id": 3,
+                    "caption": f"🎯 MSNGR BIST STRATEJİ & PORTFÖY KARNESİ ({rapor_etiket}) — {simdi_str}",
+                },
+                files={"document": doc_f},
+                timeout=35,
+            )
+        os.remove(GUNSONU_GORSEL_2)
+
 
 
     # BIST'teki tüm hisseleri (sınır olmadan) piyasa genişliği için tara
