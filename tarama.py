@@ -1229,62 +1229,113 @@ def arsiv_islem_ekle(kayit, sonuc_durum, kapanis_fiyat):
 def periyodik_performans_gorseli_olustur(gun_sayisi=7, baslik="HAFTALIK PERFORMANS KARNESİ"):
     arsiv = json_yukle(ARSIV_DOSYASI, [])
     sinir_tarih = (tr_simdi() - timedelta(days=gun_sayisi)).strftime("%Y-%m-%d")
-    kayitlar = [x for x in arsiv if x.get("tarih", "") >= sinir_tarih]
-    basarili = [x for x in kayitlar if x.get("kz_pct", 0) > 0]
-    stop = [x for x in kayitlar if x.get("kz_pct", 0) <= 0]
-    net_islem = len(kayitlar)
+    ham_kayitlar = [x for x in arsiv if x.get("tarih", "") >= sinir_tarih]
+
+    # Aynı hisse, periyot, tarih ve giriş/kapanış fiyatındaki çift onaylı kayıtları tekilleştir
+    tekil_harita = {}
+    for x in ham_kayitlar:
+        raw_p = str(x.get("periyot_kisa", "G")).upper()
+        p_kisa = "1S" if "1" in raw_p else ("4S" if "4" in raw_p else "G")
+        anahtar = (
+            x.get("sembol", ""),
+            p_kisa,
+            x.get("tarih", ""),
+            round(float(x.get("giris_fiyat", 0)), 4),
+            round(float(x.get("kapanis_fiyat", 0)), 4),
+            x.get("durum", ""),
+        )
+        if anahtar not in tekil_harita:
+            kopya = dict(x)
+            kopya["periyot_kisa"] = p_kisa
+            tekil_harita[anahtar] = kopya
+        else:
+            mevcut_f = tekil_harita[anahtar].get("formasyon", "")
+            yeni_f = x.get("formasyon", "")
+            if yeni_f and yeni_f not in mevcut_f:
+                tekil_harita[anahtar]["formasyon"] = f"{mevcut_f} + {yeni_f}"
+
+    kayitlar = list(tekil_harita.values())
+
+    # IPTAL işlemlerini gerçek başarı oranı ve ortalama getiri hesabından ayır
+    iptal_list = [x for x in kayitlar if "IPTAL" in str(x.get("durum", "")).upper()]
+    gerceklesen = [x for x in kayitlar if "IPTAL" not in str(x.get("durum", "")).upper()]
+
+    basarili = [x for x in gerceklesen if float(x.get("kz_pct", 0)) > 0]
+    stop = [x for x in gerceklesen if float(x.get("kz_pct", 0)) <= 0]
+
+    net_islem = len(gerceklesen)
     basari_orani = (len(basarili) / net_islem * 100.0) if net_islem > 0 else 0.0
-    ort_getiri = (sum(x.get("kz_pct", 0) for x in kayitlar) / len(kayitlar)) if kayitlar else 0.0
-    sirali = sorted(kayitlar, key=lambda x: x.get("kz_pct", 0), reverse=True)
+    ort_getiri = (sum(float(x.get("kz_pct", 0)) for x in gerceklesen) / net_islem) if net_islem > 0 else 0.0
+
+    sirali = sorted(kayitlar, key=lambda x: float(x.get("kz_pct", 0)), reverse=True)
     satir_sayisi = max(len(sirali), 4)
     fig_h = max(6.0, 2.8 + satir_sayisi * 0.28)
     satir_adimi = 0.58 / max(satir_sayisi, 1)
+
     fig = plt.figure(figsize=(14.5, fig_h), facecolor="#0b1120")
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_facecolor("#0b1120")
     ax.axis("off")
+
     simdi_str = tr_simdi().strftime("%d.%m.%Y %H:%M")
     fig.text(0.5, 0.48, "MSNGR", fontsize=110, fontweight="bold", color="#ffffff", alpha=0.045, ha="center", va="center", rotation=22)
     ax.text(0.03, 0.94, f"MSNGR • BIST {baslik}", color="#ffffff", fontsize=16, fontweight="bold", ha="left", va="center")
     ax.text(0.97, 0.94, f"MSNGR PRO  |  {simdi_str}", color="#ffffff", fontsize=11, fontweight="bold", ha="right", va="center")
+
     kpi_bilgiler = [
-        (f"Toplam Kapanan: {len(kayitlar)}", "#1e3a8a", 0.03),
-        (f"Kârlı Kapanan: {len(basarili)}", "#15803d", 0.24),
-        (f"Stop / Maliyet: {len(stop)}", "#b91c1c", 0.43),
-        (f"Başarı Oranı: %{basari_orani:.1f}", "#0e7490", 0.60),
-        (f"Ort. Getiri: %{ort_getiri:+.2f}", "#15803d" if ort_getiri >= 0 else "#b91c1c", 0.78),
+        (f"Gerçekleşen: {net_islem}", "#1e3a8a", 0.03),
+        (f"Kârlı: {len(basarili)}", "#15803d", 0.21),
+        (f"Stop / Maliyet: {len(stop)}", "#b91c1c", 0.34),
+        (f"İptal: {len(iptal_list)}", "#475569", 0.53),
+        (f"Başarı Oranı: %{basari_orani:.1f}", "#0e7490", 0.65),
+        (f"Ort. Getiri: %{ort_getiri:+.2f}", "#15803d" if ort_getiri >= 0 else "#b91c1c", 0.83),
     ]
     for metin, bg_renk, x_bas in kpi_bilgiler:
         ax.text(
-            x_bas, 0.865, f"  {metin}  ", color="#ffffff", fontsize=10.2, fontweight="bold", ha="left", va="center",
-            bbox=dict(boxstyle="round,pad=0.4", facecolor=bg_renk, edgecolor="#ffffff", linewidth=0.6)
+            x_bas, 0.865, f"  {metin}  ", color="#ffffff", fontsize=9.8, fontweight="bold", ha="left", va="center",
+            bbox=dict(boxstyle="round,pad=0.38", facecolor=bg_renk, edgecolor="#ffffff", linewidth=0.6)
         )
+
     rect = plt.Rectangle((0.03, 0.10), 0.94, 0.70, facecolor="#111827", edgecolor="#334155", linewidth=1.0, alpha=0.92)
     ax.add_patch(rect)
     ax.text(0.05, 0.765, "HİSSE & FORMASYON", color="#38bdf8", fontsize=10.5, fontweight="bold", ha="left", va="center")
-    ax.text(0.45, 0.765, "GİRİŞ -> KAPANIŞ", color="#38bdf8", fontsize=10.5, fontweight="bold", ha="center", va="center")
-    ax.text(0.67, 0.765, "DURUM", color="#38bdf8", fontsize=10.5, fontweight="bold", ha="center", va="center")
-    ax.text(0.82, 0.765, "TARİH", color="#38bdf8", fontsize=10.5, fontweight="bold", ha="center", va="center")
+    ax.text(0.47, 0.765, "GİRİŞ -> KAPANIŞ", color="#38bdf8", fontsize=10.5, fontweight="bold", ha="center", va="center")
+    ax.text(0.68, 0.765, "DURUM", color="#38bdf8", fontsize=10.5, fontweight="bold", ha="center", va="center")
+    ax.text(0.83, 0.765, "TARİH", color="#38bdf8", fontsize=10.5, fontweight="bold", ha="center", va="center")
     ax.text(0.95, 0.765, "NET KÂR / ZARAR", color="#38bdf8", fontsize=10.5, fontweight="bold", ha="right", va="center")
     ax.plot([0.04, 0.96], [0.74, 0.74], color="#334155", linewidth=1.0)
+
     y_satir = 0.710
     if not sirali:
         ax.text(0.05, y_satir, "Bu dönem içinde kapanan işlem kaydı bulunmuyor.", color="#cbd5e1", fontsize=10.0, ha="left", va="center")
     else:
         for item in sirali:
             kz = float(item.get("kz_pct", 0))
-            durum = item.get("durum", "")
-            renk = "#22c55e" if kz >= 0 else "#ef4444"
-            ikon = "🎯" if kz > 0 else "🛑"
-            sol_txt = f"{ikon} {item.get('sembol')} [{item.get('periyot_kisa', 'GÜNLÜK')}] • {item.get('formasyon')}"
+            durum = str(item.get("durum", ""))
+            iptal_mi = "IPTAL" in durum.upper()
+
+            if iptal_mi:
+                renk = "#94a3b8"
+                ikon = "⚪"
+            elif kz > 0:
+                renk = "#22c55e"
+                ikon = "🎯"
+            else:
+                renk = "#ef4444"
+                ikon = "🛑"
+
+            form_yazi = str(item.get("formasyon", "")).replace("(Erken)", "(Erk)")
+            sol_txt = f"{ikon} {item.get('sembol')} [{item.get('periyot_kisa', 'G')}] • {form_yazi}"
             fiyat_txt = f"{item.get('giris_fiyat')} TL -> {item.get('kapanis_fiyat')} TL"
-            ax.text(0.05, y_satir, sol_txt[:46], color="#ffffff", fontsize=9.5, fontweight="bold", ha="left", va="center")
-            ax.text(0.45, y_satir, fiyat_txt, color="#cbd5e1", fontsize=9.5, ha="center", va="center")
-            ax.text(0.67, y_satir, durum, color=renk, fontsize=9.5, fontweight="bold", ha="center", va="center")
-            ax.text(0.82, y_satir, item.get("tarih", ""), color="#94a3b8", fontsize=9.2, ha="center", va="center")
+
+            ax.text(0.05, y_satir, sol_txt[:48], color="#ffffff" if not iptal_mi else "#cbd5e1", fontsize=9.5, fontweight="bold", ha="left", va="center")
+            ax.text(0.47, y_satir, fiyat_txt, color="#cbd5e1", fontsize=9.5, ha="center", va="center")
+            ax.text(0.68, y_satir, durum, color=renk, fontsize=9.5, fontweight="bold", ha="center", va="center")
+            ax.text(0.83, y_satir, item.get("tarih", ""), color="#94a3b8", fontsize=9.2, ha="center", va="center")
             ax.text(0.95, y_satir, f"%{kz:+.2f}", color=renk, fontsize=9.8, fontweight="bold", ha="right", va="center")
             y_satir -= satir_adimi
-    ax.text(0.5, 0.045, "MSNGR Otomatik Performans Arşivi • Kârdan Zarara Sıralı • Yatırım tavsiyesi değildir.", color="#ffffff", fontsize=9.5, ha="center", va="center")
+
+    ax.text(0.5, 0.045, "MSNGR Otomatik Performans Arşivi • İptaller Başarı Oranına Dahil Edilmez • Yatırım tavsiyesi değildir.", color="#ffffff", fontsize=9.5, ha="center", va="center")
     try:
         plt.savefig(PERYODIK_GORSEL_DOSYASI, dpi=160, bbox_inches="tight", facecolor="#0b1120")
         plt.close(fig)
@@ -1293,6 +1344,7 @@ def periyodik_performans_gorseli_olustur(gun_sayisi=7, baslik="HAFTALIK PERFORMA
         plt.close(fig)
         print(f"[PERIYODIK-GORSEL-HATA] {e}", flush=True)
         return None
+
 
 def gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet, rapor_etiket="GÜN SONU RAPORU"):
     simdi_str = tr_simdi().strftime("%d.%m.%Y • %H:%M TSİ")
