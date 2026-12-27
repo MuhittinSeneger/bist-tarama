@@ -232,7 +232,7 @@ def hisse_analiz_et(sembol, hafiza_sozluk):
         if not net_kar or not ozkaynak or ozkaynak[0] <= 0:
             return None
 
-                # 3. Eksik F/K ve PD/DD Otomatik Hesaplama + 3'lü Excel Puanlama
+        # 3. Eksik F/K ve PD/DD Otomatik Hesaplama + 3'lü Excel Puanlama
         fk = float(info.get("trailingPE") or info.get("peRatio") or 0)
         pddd = float(info.get("priceToBook") or info.get("pbRatio") or 0)
         sermaye_son = odenmis_sermaye[0] if (odenmis_sermaye and odenmis_sermaye[0] > 0) else float(info.get("sharesOutstanding") or 1)
@@ -333,6 +333,16 @@ def hisse_analiz_et(sembol, hafiza_sozluk):
             beklenti_puani += 1.5
         if marj_artiyor and not tek_seferlik_mi:
             beklenti_puani += 2.0
+                nedenler = []
+        if len(net_kar) >= 3 and net_kar[0] > net_kar[1] > net_kar[2]:
+            nedenler.append("2Ç Kâr İvmesi")
+        if len(net_kar) >= 5 and net_kar[4] > 0 and net_kar[0] > net_kar[4] * 1.25:
+            nedenler.append("Mevsimsel ↑")
+        if len(yatirim_harcama) >= 2 and abs(yatirim_harcama[0]) > abs(yatirim_harcama[1]):
+            nedenler.append("Yatırım ↑")
+        if marj_artiyor and not tek_seferlik_mi:
+            nedenler.append("Marj ↑")
+        beklenti_nedeni = " + ".join(nedenler[:2]) if nedenler else "Bilanço Gücü"
 
         # 8. 6'lı Bileşke Hedef Eder Fiyat (TL), Prim Potansiyeli (%) ve Bedelsiz Potansiyeli (%)
         degerlemeler = []
@@ -522,11 +532,38 @@ def renkli_excel_olustur(aciklanan_list, bekleyen_list, tum_list, dosya_yolu):
         for sheet_name in writer.sheets:
             ws = writer.sheets[sheet_name]
             ws.freeze_panes = "A2"
+
+            # 1. Başlık satırını biçimlendir
             for col_idx in range(1, ws.max_column + 1):
                 cell = ws.cell(row=1, column=col_idx)
                 cell.fill = header_fill
                 cell.font = header_font
                 cell.alignment = Alignment(horizontal="center", vertical="center")
+
+            # 2. Tüm satırı ilgili öncelik kategorisi rengiyle boya
+            for row_idx in range(2, ws.max_row + 1):
+                kat_val = str(ws.cell(row=row_idx, column=1).value or "")
+                if "1. ÖNCELİKLİ" in kat_val:
+                    row_fill = green_fill
+                elif "2. İZLEME" in kat_val:
+                    row_fill = yellow_fill
+                else:
+                    row_fill = red_fill
+
+                for col_idx in range(1, ws.max_column + 1):
+                    c = ws.cell(row=row_idx, column=col_idx)
+                    c.fill = row_fill
+                    if col_idx in (1, 2):
+                        c.font = Font(bold=True)
+
+            # 3. Sütun genişliklerini otomatik ayarla
+            for col_idx in range(1, ws.max_column + 1):
+                max_len = max(
+                    len(str(ws.cell(row=r, column=col_idx).value or ""))
+                    for r in range(1, ws.max_row + 1)
+                )
+                ws.column_dimensions[get_column_letter(col_idx)].width = min(max_len + 4, 32)
+
 
                 max_len = len(str(cell.value or ""))
                 for row_idx in range(2, ws.max_row + 1):
@@ -600,11 +637,20 @@ def main():
         bekleyenler = [x for x in sonuclar if x["son_donem"] != en_yeni_donem]
     else:
         aciklananlar = list(sonuclar)
-        bekleyenler = [x for x in sonuclar if x["beklenti_puani"] >= 9.5 and x["teknik_durum"] != "ÖNCEDEN FİYATLANMIŞ"]
+        aciklananlar.sort(key=lambda x: (x["oncelik_grup"], -x["genel_skor"]))
+        sayfa1_semboller = {x["sembol"] for x in aciklananlar[:18]}
+        bekleyenler = [
+            x for x in sonuclar
+            if x["sembol"] not in sayfa1_semboller
+            and x["beklenti_puani"] >= 7.0
+            and x["teknik_durum"] != "ÖNCEDEN FİYATLANMIŞ"
+            and "Tek Seferlik" not in x["marj_senaryo"]
+        ]
 
     aciklananlar.sort(key=lambda x: (x["oncelik_grup"], -x["genel_skor"]))
     bekleyenler.sort(key=lambda x: (x["oncelik_grup"], -x["beklenti_puani"], -x["genel_skor"]))
     tum_sirali = sorted(sonuclar, key=lambda x: (x["oncelik_grup"], -x["genel_skor"]))
+
 
     top_aciklanan = aciklananlar[:18]
     kolonlar_1 = ["HİSSE • AÇIKLANMA", "TESPİT -> GÜNCEL", "BİLANÇO", "F/K | PD/DD", "FAALİYET KÂR DURUMU", "HEDEF EDER (POT.)", "TEKNİK KONUM", "SKOR | RSI"]
@@ -641,22 +687,22 @@ def main():
     time.sleep(1.0)
 
     top_bekleyen = bekleyenler[:18]
-    kolonlar_2 = ["HİSSE • SON DÖNEM", "TESPİT -> GÜNCEL", "BİLANÇO", "BEKLENTİ", "FAALİYET KÂR DURUMU", "HEDEF EDER (POT.)", "TEKNİK GİRİŞ DURUMU", "SKOR | RSI"]
+    kolonlar_2 = ["HİSSE • SON DÖNEM", "TESPİT -> GÜNCEL", "BİLANÇO", "BEKLENTİ", "FAALİYET KÂR DURUMU", "BEKLENTİ KAYNAĞI", "TEKNİK GİRİŞ DURUMU", "SKOR | RSI"]
     rows_2 = []
     for x in top_bekleyen:
         s_bg, t_bg = _kategori_rozet_bilgisi(x["marj_senaryo"], x["teknik_durum"])
         r_renk = "#4ade80" if x["radar_getiri"] > 0 else ("#f87171" if x["radar_getiri"] < 0 else "#cbd5e1")
-        pot_renk = "#4ade80" if x["potansiyel_pct"] > 0 else "#f87171"
         rows_2.append([
             (f"{x['sembol']} ({x['son_donem'][:7]})", "#ffffff", None),
             (x["radar_metin"], r_renk, None),
             (f"{x['bilanco_puan']}/12", "#38bdf8", None),
             (f"★ {x['beklenti_puani']:.1f}", "#facc15", None),
             (x["marj_senaryo"], "#ffffff", s_bg),
-            (f"{x['hedef_eder']:.2f} TL (%{x['potansiyel_pct']:+.1f})", pot_renk, None),
+            (x.get("beklenti_nedeni", "İvme + Marj ↑"), "#38bdf8", None),
             (f"{x['teknik_ikon']} {x['teknik_durum']}", "#ffffff", t_bg),
             (f"{x['genel_skor']:.1f} | {x['rsi']:.0f}", "#c084fc", None),
         ])
+
 
 
     gorsel_tablo_ciz(
