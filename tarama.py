@@ -32,15 +32,16 @@ ENDEKSLER = ["XU030", "XU100"]
 SEKTOR_LISTESI = [
     ("XBANK", "Bankacılık"),
     ("XUSIN", "Sınai"),
+    ("XUMAL", "Mali"),
     ("XUHIZ", "Hizmetler"),
     ("XHOLD", "Holding"),
     ("XULAS", "Ulaştırma"),
-    ("XGMYO", "GYO"),
     ("XUTEK", "Teknoloji"),
-    ("XYILDIZ", "Yıldız Pazar"),
-    ("XUTUM", "BIST Tüm"),
-    ("XU050", "BIST 50"),
+    ("XGMYO", "GYO"),
+    ("XELKT", "Elektrik"),
+    ("XGIDA", "Gıda İçecek"),
 ]
+
 MIN_RR_ORANI = 1.75
 MIN_HACIM_ORANI = 1.3
 KIRILIM_ALT_YAKINLIK_PCT = 0.006
@@ -321,11 +322,15 @@ def kuresel_ve_kur_bilgisi_al():
     sonuc = {
         "USD/TRY": ("-", 0.0),
         "EUR/TRY": ("-", 0.0),
+        "GRAM ALTIN": ("-", 0.0),
         "ONS ALTIN": ("-", 0.0),
         "BRENT": ("-", 0.0),
         "S&P 500": ("-", 0.0),
         "NASDAQ": ("-", 0.0),
     }
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
+
+    # 1. Kaynak: Yahoo Finance Chart API
     sembol_map = [
         ("USD/TRY", "USDTRY=X"),
         ("EUR/TRY", "EURTRY=X"),
@@ -334,15 +339,15 @@ def kuresel_ve_kur_bilgisi_al():
         ("S&P 500", "%5EGSPC"),
         ("NASDAQ", "%5EIXIC"),
     ]
-    headers = {"User-Agent": "Mozilla/5.0"}
     for etiket, kod in sembol_map:
         try:
             url = f"https://yahoo.com{kod}?range=5d&interval=1d"
             resp = requests.get(url, headers=headers, timeout=10)
             if resp.ok:
                 data = resp.json()
-                meta = data["chart"]["result"][0]["meta"]
-                closes = [c for c in data["chart"]["result"][0]["indicators"]["quote"][0]["close"] if c is not None]
+                res = data["chart"]["result"][0]
+                meta = res["meta"]
+                closes = [c for c in res["indicators"]["quote"][0]["close"] if c is not None]
                 son = float(meta.get("regularMarketPrice") or (closes[-1] if closes else 0))
                 onc = float(closes[-2]) if len(closes) >= 2 else float(meta.get("previousClose") or son)
                 if son > 0:
@@ -350,7 +355,52 @@ def kuresel_ve_kur_bilgisi_al():
                     sonuc[etiket] = (f"{son:,.2f}", round(deg, 2))
         except Exception:
             continue
+
+    # 2. Kaynak (Yedek & Gram Altın): Truncgil Finans Canlı JSON API
+    try:
+        r_tr = requests.get("https://truncgil.com", headers=headers, timeout=10)
+        if r_tr.ok:
+            d_tr = r_tr.json()
+            eslesme = [
+                ("USD/TRY", ["USD", "ABD DOLARI"]),
+                ("EUR/TRY", ["EUR", "EURO"]),
+                ("GRAM ALTIN", ["gram-altin", "GRA", "GRAM ALTIN"]),
+                ("ONS ALTIN", ["ons", "ONS", "ONS ALTIN"]),
+            ]
+            for hedef_etiket, anahtarlar in eslesme:
+                if sonuc[hedef_etiket][0] != "-" and hedef_etiket != "GRAM ALTIN":
+                    continue
+                for k in anahtarlar:
+                    if k in d_tr and isinstance(d_tr[k], dict):
+                        raw_f = str(d_tr[k].get("Satış") or d_tr[k].get("Selling") or "").replace("$", "").replace("₺", "").strip()
+                        raw_d = str(d_tr[k].get("Değişim") or d_tr[k].get("Change") or "0").replace("%", "").replace(",", ".").strip()
+                        if "," in raw_f and "." in raw_f:
+                            raw_f = raw_f.replace(".", "").replace(",", ".")
+                        elif "," in raw_f:
+                            raw_f = raw_f.replace(",", ".")
+                        f_val = float(raw_f)
+                        if f_val > 0:
+                            sonuc[hedef_etiket] = (f"{f_val:,.2f}", round(float(raw_d or 0), 2))
+                            break
+    except Exception:
+        pass
+
+    # 3. Kaynak (Hesaplama): Gram Altın veya Ons hâlâ boşsa formülle hesapla
+    try:
+        if sonuc["GRAM ALTIN"][0] == "-" and sonuc["ONS ALTIN"][0] != "-" and sonuc["USD/TRY"][0] != "-":
+            ons_v = float(sonuc["ONS ALTIN"][0].replace(",", ""))
+            usd_v = float(sonuc["USD/TRY"][0].replace(",", ""))
+            gram_hesap = (ons_v * usd_v) / 31.1034768
+            sonuc["GRAM ALTIN"] = (f"{gram_hesap:,.2f}", sonuc["ONS ALTIN"][1])
+        elif sonuc["ONS ALTIN"][0] == "-" and sonuc["GRAM ALTIN"][0] != "-" and sonuc["USD/TRY"][0] != "-":
+            g_v = float(sonuc["GRAM ALTIN"][0].replace(",", ""))
+            u_v = float(sonuc["USD/TRY"][0].replace(",", ""))
+            sonuc["ONS ALTIN"] = (f"{(g_v * 31.1034768 / u_v):,.2f}", sonuc["GRAM ALTIN"][1])
+    except Exception:
+        pass
+
     return sonuc
+
 
 
 def kap_bildirimleri_al():
@@ -1294,7 +1344,10 @@ def gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet, rapor_etiket="GÜN SONU
                 bist30_deg = deg
 
     sektor_sonuclari = []
+    headers_y = {"User-Agent": "Mozilla/5.0"}
     for skod, sad in SEKTOR_LISTESI:
+        bulundu = False
+        # 1. Yöntem: borsapy üzerinden çek
         try:
             raw_s = bp.Index(skod).history(period="1mo", interval="1d")
             if raw_s is not None and not raw_s.empty:
@@ -1302,14 +1355,30 @@ def gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet, rapor_etiket="GÜN SONU
                 if c_col:
                     seri = pd.to_numeric(raw_s[c_col], errors="coerce").dropna()
                     if len(seri) >= 2:
-                        son = float(seri.iloc[-1])
-                        onc = float(seri.iloc[-2])
+                        son, onc = float(seri.iloc[-1]), float(seri.iloc[-2])
                         deg = ((son - onc) / onc * 100.0) if onc > 0 else 0.0
                         sektor_sonuclari.append((f"{sad} ({skod})", round(deg, 2)))
+                        bulundu = True
         except Exception:
-            continue
+            pass
+
+        # 2. Yöntem (Yedek): Yahoo Finance BIST Endeks Kodu (Örn: XUSIN.IS)
+        if not bulundu:
+            try:
+                y_kod = f"{skod}.IS"
+                r_y = requests.get(f"https://yahoo.com{y_kod}?range=5d&interval=1d", headers=headers_y, timeout=8)
+                if r_y.ok:
+                    res_y = r_y.json()["chart"]["result"][0]
+                    closes_y = [c for c in res_y["indicators"]["quote"][0]["close"] if c is not None]
+                    if len(closes_y) >= 2:
+                        son, onc = float(closes_y[-1]), float(closes_y[-2])
+                        deg = ((son - onc) / onc * 100.0) if onc > 0 else 0.0
+                        sektor_sonuclari.append((f"{sad} ({skod})", round(deg, 2)))
+            except Exception:
+                continue
 
     sektor_sonuclari.sort(key=lambda x: x[1], reverse=True)
+
 
     # BIST'teki tüm hisseleri (sınır olmadan) piyasa genişliği için tara
     semboller, _ = sembol_listesi_al()
@@ -1406,14 +1475,15 @@ def gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet, rapor_etiket="GÜN SONU
     for idx_s, (s_ad, s_deg) in enumerate(sektor_sonuclari[:10]):
         col_i = idx_s // 5
         row_i = idx_s % 5
-        bx = 0.042 + col_i * 0.475
+        bx = 0.042 + col_i * 0.470
         by = 0.295 - row_i * 0.048
         bar_renk = "#16a34a" if s_deg >= 0 else "#dc2626"
         txt_renk = "#4ade80" if s_deg >= 0 else "#f87171"
-        ax1.text(bx, by, s_ad, color="#f8fafc", fontsize=12.5, fontweight="bold", ha="left", va="center")
-        bar_w = (abs(s_deg) / max_abs) * 0.13
-        ax1.add_patch(plt.Rectangle((bx + 0.23, by - 0.011), max(bar_w, 0.006), 0.022, facecolor=bar_renk, edgecolor="none"))
-        ax1.text(bx + 0.44, by, f"%{s_deg:+.2f}", color=txt_renk, fontsize=12.8, fontweight="bold", ha="right", va="center")
+        ax1.text(bx, by, s_ad, color="#f8fafc", fontsize=12.0, fontweight="bold", ha="left", va="center")
+        bar_w = (abs(s_deg) / max_abs) * 0.11
+        ax1.add_patch(plt.Rectangle((bx + 0.235, by - 0.011), max(bar_w, 0.006), 0.022, facecolor=bar_renk, edgecolor="none"))
+        ax1.text(bx + 0.435, by, f"%{s_deg:+.2f}", color=txt_renk, fontsize=12.2, fontweight="bold", ha="right", va="center")
+
 
     ax1.text(0.5, 0.028, "MSNGR PRO  •  Borsa İstanbul Genel Piyasa Karnesi  •  Yatırım tavsiyesi değildir.", color="#cbd5e1", fontsize=12.0, fontweight="bold", ha="center", va="center")
     fig1.savefig(GUNSONU_GORSEL_1, dpi=200, bbox_inches="tight", facecolor="#060b19")
