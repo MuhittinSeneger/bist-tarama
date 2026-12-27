@@ -795,11 +795,44 @@ def fib_sinyal_bul(df, pencere=80, periyot="1d"):
     low = sub["Low"].to_numpy(dtype=float)
     close = sub["Close"].to_numpy(dtype=float)
     idx_str = [pd.Timestamp(t).strftime("%Y-%m-%d %H:%M:%S") for t in sub.index]
+    fiyat = float(close[-1])
+    onceki_fiyat = float(close[-2])
+
+    # SENARYO 0 (YENİ): FİBO AYNA (-21.4 / -38.2) DİP DÖNÜŞÜ (0 Seviyesi Altı Uzatma Tepkisi)
+    if len(sub) >= 35:
+        ana_sub = sub.iloc[:-12]
+        a_high = ana_sub["High"].to_numpy(dtype=float)
+        a_low = ana_sub["Low"].to_numpy(dtype=float)
+        i_tepe = int(np.argmax(a_high))
+        i_dip0 = int(np.argmin(a_low))
+        if i_tepe < i_dip0:
+            seviye_100 = float(a_high[i_tepe])
+            seviye_0 = float(a_low[i_dip0])
+            dalga_boyu = seviye_100 - seviye_0
+            if dalga_boyu > 0:
+                ayna_214 = seviye_0 - dalga_boyu * 0.214
+                ayna_382 = seviye_0 - dalga_boyu * 0.382
+                hedef_382 = seviye_0 + dalga_boyu * 0.382
+                hedef_618 = seviye_0 + dalga_boyu * 0.618
+                son_dip = float(np.min(low[-12:]))
+                if ayna_382 * 0.985 <= son_dip <= ayna_214 * 1.015:
+                    tetik_seviye = ayna_214 if fiyat < seviye_0 else seviye_0
+                    if tetik_seviye * 0.992 <= fiyat <= tetik_seviye * 1.020 and fiyat > onceki_fiyat:
+                        hedef = round(hedef_382 if hedef_382 > fiyat * 1.055 else hedef_618, 2)
+                        stop = round(max(son_dip * 0.985, fiyat * (1.0 - max_stop_pct)), 2)
+                        ok, yon, _ = yon_ve_rr_gecerli_mi(fiyat, hedef, stop, periyot)
+                        if ok:
+                            cizgiler = [
+                                [(idx_str[i_tepe], seviye_100), (idx_str[i_dip0], seviye_0)],
+                                [(idx_str[i_dip0], seviye_0), (idx_str[-1], seviye_0)],
+                                [(idx_str[-6], ayna_214), (idx_str[-1], ayna_214)],
+                            ]
+                            return ("Fib Ayna (-21.4) AL", round(tetik_seviye, 2), hedef, stop, cizgiler, yon)
+
     i_hi = int(np.argmax(high))
     i_lo = int(np.argmin(low))
-    fiyat = float(close[-1])
 
-    # SENARYO A: Düşüş Bacağına Çekilen Fib -> Dip Bölgesi Dönüşü (YUKARI)
+    # SENARYO A: Düşüş Bacağına Çekilen Fib -> Dip Bölgesi Dönüşü (+21.4 -> 38.2 / 61.8)
     if i_hi < i_lo:
         hi_val = float(high[i_hi])
         lo_val = float(low[i_lo])
@@ -807,12 +840,12 @@ def fib_sinyal_bul(df, pencere=80, periyot="1d"):
         if fark <= 0:
             return None
         tetik_0214 = lo_val + fark * 0.214
+        hedef_0382 = lo_val + fark * 0.382
         hedef_0618 = lo_val + fark * 0.618
-        hedef_0786 = lo_val + fark * 0.786
         if float(np.min(low[-12:])) <= lo_val * 1.025 and tetik_0214 * 0.994 <= fiyat <= tetik_0214 * 1.012:
-            hedef = round(hedef_0618 if hedef_0618 > fiyat * 1.055 else hedef_0786, 2)
+            hedef = round(hedef_0382 if hedef_0382 > fiyat * 1.055 else hedef_0618, 2)
             stop = round(max(lo_val * 0.975, fiyat * (1.0 - max_stop_pct)), 2)
-            ok, yon, _ = yon_ve_rr_gecerli_mi(fiyat, hedef, stop)
+            ok, yon, _ = yon_ve_rr_gecerli_mi(fiyat, hedef, stop, periyot)
             if ok:
                 cizgiler = [
                     [(idx_str[i_hi], hi_val), (idx_str[i_lo], lo_val)],
@@ -830,28 +863,29 @@ def fib_sinyal_bul(df, pencere=80, periyot="1d"):
         fib_0382 = hi_val - fark * 0.382
         fib_0500 = hi_val - fark * 0.500
         fib_0618 = hi_val - fark * 0.618
-        fib_0786 = hi_val - fark * 0.786
-        hedef_ext_1272 = hi_val + fark * 0.272
+
         if fib_0618 * 0.985 <= float(np.min(low[-6:])) <= fib_0500 * 1.015 and fib_0500 * 0.994 <= fiyat <= fib_0500 * 1.012:
-            hedef = round(hi_val if hi_val > fiyat * 1.055 else hedef_ext_1272, 2)
+            hedef = round(hi_val, 2)
             stop = round(max(fib_0618 * 0.975, fiyat * (1.0 - max_stop_pct)), 2)
-            ok, yon, _ = yon_ve_rr_gecerli_mi(fiyat, hedef, stop)
+            ok, yon, _ = yon_ve_rr_gecerli_mi(fiyat, hedef, stop, periyot)
             if ok:
                 cizgiler = [
                     [(idx_str[i_lo], lo_val), (idx_str[i_hi], hi_val)],
-                    [(idx_str[i_hi], fib_0500), (idx_str[-1], fib_0500)],
+                    [(idx_str[-6], fib_0500), (idx_str[-1], fib_0500)],
                 ]
                 return ("Fib Golden Zone AL", round(fib_0500, 2), hedef, stop, cizgiler, yon)
+
         if float(np.max(high[-12:])) >= hi_val * 0.98 and fib_0382 * 0.988 <= fiyat <= fib_0382 * 1.006:
-            hedef = round(fib_0786 if fib_0786 < fiyat * 0.945 else lo_val, 2)
+            hedef = round(hi_val - fark * 0.786, 2)
             stop = round(min(hi_val * 1.02, fiyat * (1.0 + max_stop_pct)), 2)
-            ok, yon, _ = yon_ve_rr_gecerli_mi(fiyat, hedef, stop)
+            ok, yon, _ = yon_ve_rr_gecerli_mi(fiyat, hedef, stop, periyot)
             if ok:
                 cizgiler = [
                     [(idx_str[i_lo], lo_val), (idx_str[i_hi], hi_val)],
-                    [(idx_str[i_hi], fib_0382), (idx_str[-1], fib_0382)],
+                    [(idx_str[-6], fib_0382), (idx_str[-1], fib_0382)],
                 ]
-                return ("Fib Tepe SAT", round(fib_0382, 2), hedef, stop, cizgiler, yon)
+                return ("Fib Tepe Reddi SAT", round(fib_0382, 2), hedef, stop, cizgiler, yon)
+
     return None
 
 # ==================== ORİJİNAL KOYU TERMİNAL + MSNGR SİNYAL KARTI GRAFİK ====================
