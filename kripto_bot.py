@@ -432,11 +432,11 @@ def grafik_ciz(df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, 
         ax_sub.set_position([0.02, pos.y0, 0.635, pos.height])
         ax_sub.set_xlim(-1, len(df) + 6)
 
-    for idx_a, ax_sub in enumerate(axes):
-        if idx_a % 2 == 1:
-            ax_sub.yaxis.tick_right()
-            ax_sub.yaxis.set_label_position("right")
-            ax_sub.tick_params(axis="y", labelleft=False, labelright=True, colors="#cbd5e1", labelsize=8.5, pad=3)
+    for ax_sub in axes:
+        ax_sub.yaxis.tick_right()
+        ax_sub.yaxis.set_label_position("right")
+        ax_sub.tick_params(axis="y", labelleft=False, labelright=True, colors="#cbd5e1", labelsize=8.5, pad=3)
+
         else:
             ax_sub.tick_params(axis="y", labelleft=False, labelright=False)
 
