@@ -31,5 +31,49 @@
     "stop": 0.25957,
     "msg_id": 182,
     "tarih": "2026-12-27 19:25"
+  },
+  "THEUSDT_1h_SHORT": {
+    "sembol": "THEUSDT",
+    "periyot": "1h",
+    "yon": "SHORT",
+    "formasyon": "Fib Tepe Reddi SHORT",
+    "giris": 0.0253,
+    "hedef": 0.021919,
+    "stop": 0.0257554,
+    "msg_id": 194,
+    "tarih": "2026-12-27 21:26"
+  },
+  "PROMUSDT_15m_LONG": {
+    "sembol": "PROMUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "Yükselen Üçgen",
+    "giris": 4.335,
+    "hedef": 4.5194,
+    "stop": 4.29165,
+    "msg_id": 195,
+    "tarih": "2026-12-27 21:26"
+  },
+  "NVDABUSDT_15m_LONG": {
+    "sembol": "NVDABUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 142.3,
+    "hedef": 147.80200000000002,
+    "stop": 140.877,
+    "msg_id": 196,
+    "tarih": "2026-12-27 21:26"
+  },
+  "UNIUSDT_15m_LONG": {
+    "sembol": "UNIUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 4.627,
+    "hedef": 4.84408,
+    "stop": 4.58073,
+    "msg_id": 197,
+    "tarih": "2026-12-27 21:26"
   }
 }
