@@ -1428,5 +1428,71 @@
     "stop": 0.003917159999999999,
     "msg_id": 159,
     "tarih": "2026-12-27 15:31"
+  },
+  "KAVAUSDT_15m_SHORT": {
+    "sembol": "KAVAUSDT",
+    "periyot": "15m",
+    "yon": "SHORT",
+    "formasyon": "İkili Tepe",
+    "giris": 0.02779,
+    "hedef": 0.026678399999999998,
+    "stop": 0.028290219999999998,
+    "msg_id": 160,
+    "tarih": "2026-12-27 16:40"
+  },
+  "SHIBUSDT_15m_SHORT": {
+    "sembol": "SHIBUSDT",
+    "periyot": "15m",
+    "yon": "SHORT",
+    "formasyon": "İkili Tepe",
+    "giris": 3.17e-06,
+    "hedef": 3.0432e-06,
+    "stop": 3.22706e-06,
+    "msg_id": 161,
+    "tarih": "2026-12-27 16:40"
+  },
+  "ZECUSDT_15m_SHORT": {
+    "sembol": "ZECUSDT",
+    "periyot": "15m",
+    "yon": "SHORT",
+    "formasyon": "Alçalan Üçgen",
+    "giris": 798.4,
+    "hedef": 762.564,
+    "stop": 812.7712,
+    "msg_id": 162,
+    "tarih": "2026-12-27 16:40"
+  },
+  "BNBUSDT_15m_SHORT": {
+    "sembol": "BNBUSDT",
+    "periyot": "15m",
+    "yon": "SHORT",
+    "formasyon": "İkili Tepe",
+    "giris": 466.9,
+    "hedef": 449.824,
+    "stop": 475.3042,
+    "msg_id": 163,
+    "tarih": "2026-12-27 16:40"
+  },
+  "XRPUSDT_15m_SHORT": {
+    "sembol": "XRPUSDT",
+    "periyot": "15m",
+    "yon": "SHORT",
+    "formasyon": "İkili Tepe",
+    "giris": 0.7987,
+    "hedef": 0.7721520000000001,
+    "stop": 0.8130765999999999,
+    "msg_id": 164,
+    "tarih": "2026-12-27 16:40"
+  },
+  "SOLUSDT_15m_SHORT": {
+    "sembol": "SOLUSDT",
+    "periyot": "15m",
+    "yon": "SHORT",
+    "formasyon": "İkili Tepe",
+    "giris": 59.94,
+    "hedef": 57.7924,
+    "stop": 61.01892,
+    "msg_id": 165,
+    "tarih": "2026-12-27 16:40"
   }
 }
