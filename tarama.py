@@ -1442,6 +1442,96 @@ def _tek_satir_hazirla(kaynak_list):
             )
         os.remove(GUNSONU_GORSEL_2)
 
+    s4_rows = []
+    for item in hedef_ustu_list:
+        pa = kisa_map.get(item.get("periyot", "1d"), "G")
+        cift_mi = bool(item.get("cift_onay"))
+        yildiz = "♦ " if cift_mi else "▲ "
+        satir_renk = "#fbbf24" if cift_mi else "#86efac"
+        s4_rows.append((f"{yildiz}{item['sembol']} ({pa}) • 1.Hedef"[:28], f"%{item['kz_pct']:+.2f}", "#16a34a", satir_renk))
+    for item in kapanan_list:
+        raw_p = str(item.get("periyot_kisa", "G"))
+        pa = "1S" if "1" in raw_p else ("4S" if "4" in raw_p else "G")
+        kp = float(item.get("kz_pct", 0))
+        durum_ad = (
+            item.get("durum_detay", "STOP")
+            .replace("ZARAR-KES STOP", "Stop")
+            .replace("KÂR KORUMA STOP", "Kâr Koruma")
+            .replace("MALİYET STOP", "Maliyet")
+        )
+        rozet_k = "#16a34a" if kp >= 1.0 else ("#0284c7" if kp >= -0.3 else "#dc2626")
+        s4_rows.append((f"• {item['sembol']} ({pa}) • {durum_ad}"[:28], f"%{kp:+.2f}", rozet_k, "#f8fafc"))
+    if not s4_rows:
+        s4_rows.append(("Bugün Kapanan İşlem Yok", "-", "#64748b", "#94a3b8"))
+
+    sutun_konfig = [
+        (f"1. DÜŞEN TREND & ÜÇGEN ({len(trend_ucgen_list)})", "#38bdf8", 0.02, _tek_satir_hazirla(trend_ucgen_list)),
+        (f"2. TOBO, İKİLİ DİP & KULP ({len(klasik_list)})", "#c084fc", 0.264, _tek_satir_hazirla(klasik_list)),
+        (f"3. FİBONACCİ BÖLGESİ ({len(fibo_list)})", "#4ade80", 0.508, _tek_satir_hazirla(fibo_list)),
+        (f"4. KAPANAN & İZ SÜREN ({len(kapanan_list)})", "#fbbf24", 0.752, s4_rows),
+    ]
+
+    max_satir = max(len(x[3]) for x in sutun_konfig)
+    fig_h = max(8.0, 3.3 + max_satir * 0.46)
+    fig2 = plt.figure(figsize=(20.0, fig_h), facecolor="#060b19")
+    ax2 = fig2.add_axes([0, 0, 1, 1])
+    ax2.set_facecolor("#060b19")
+    ax2.axis("off")
+
+    ax2.add_patch(patches.Rectangle((0.0, 0.93), 1.0, 0.07, facecolor="#0f172a", edgecolor="none"))
+    ax2.text(0.02, 0.965, f"MSNGR PRO  •  BIST STRATEJİ & PORTFÖY PERFORMANS KARNESİ ({rapor_etiket})", color="#ffffff", fontsize=20.0, fontweight="bold", ha="left", va="center")
+    ax2.text(0.98, 0.965, simdi_str, color="#38bdf8", fontsize=15.0, fontweight="bold", ha="right", va="center")
+
+    kpi_kartlar = [
+        (f"Aktif Takip: {len(aktif_list)}", "#1d4ed8", 0.02),
+        (f"Yeni Alım: {len(yeni_list)}", "#0284c7", 0.225),
+        (f"♦ Çift Onaylı: {len(cift_onay_set)}", "#b45309", 0.415),
+        (f"▲ 1.Hedef Üstü: {len(hedef_ustu_list)}", "#15803d", 0.615),
+        (f"Kapanan: {len(kapanan_list)}", "#b91c1c", 0.825),
+    ]
+    for k_txt, k_bg, k_x in kpi_kartlar:
+        ax2.text(k_x, 0.892, f"  {k_txt}  ", color="#ffffff", fontsize=13.5, fontweight="bold",
+                 bbox=dict(boxstyle="round,pad=0.45", facecolor=k_bg, edgecolor="#60a5fa", linewidth=1.1))
+
+    ust_y = 0.845
+    alt_y = 0.065
+    baslik_yukseklik = 0.052
+    satir_adimi = (ust_y - alt_y - baslik_yukseklik - 0.02) / max(max_satir, 1)
+
+    for baslik_p, renk_p, x_p, rows_p in sutun_konfig:
+        ax2.add_patch(patches.FancyBboxPatch((x_p, alt_y), 0.228, ust_y - alt_y, boxstyle="round,pad=0.005", facecolor="#0f172a", edgecolor="#334155", linewidth=1.3))
+        ax2.add_patch(plt.Rectangle((x_p, ust_y - baslik_yukseklik), 0.228, baslik_yukseklik, facecolor="#1e293b", edgecolor="none"))
+        ax2.add_patch(plt.Rectangle((x_p, ust_y - baslik_yukseklik), 0.006, baslik_yukseklik, facecolor=renk_p, edgecolor="none"))
+        ax2.text(x_p + 0.013, ust_y - baslik_yukseklik * 0.5, baslik_p, color="#ffffff", fontsize=13.5, fontweight="bold", ha="left", va="center")
+
+        yp = ust_y - baslik_yukseklik - satir_adimi * 0.55
+        for idx_r, (sol, yuzde_str, badge_bg, text_renk) in enumerate(rows_p):
+            if idx_r % 2 == 0:
+                ax2.add_patch(plt.Rectangle((x_p + 0.005, yp - satir_adimi * 0.46), 0.218, satir_adimi * 0.92, facecolor="#131c31", edgecolor="none"))
+            ax2.text(x_p + 0.011, yp, sol, color=text_renk, fontsize=13.0, fontweight="bold", ha="left", va="center")
+            if yuzde_str != "-":
+                ax2.text(x_p + 0.218, yp, f" {yuzde_str} ", color="#ffffff", fontsize=12.5, fontweight="bold", ha="right", va="center",
+                         bbox=dict(boxstyle="round,pad=0.22", facecolor=badge_bg, edgecolor="none"))
+            yp -= satir_adimi
+
+    ax2.text(0.5, 0.028, "♦ Çift Onay (Formasyon+Fib)  •  ▲ 1.Hedef Üstü (İz Süren)  •  1S / 4S / G  •  Yatırım tavsiyesi değildir.",
+             color="#cbd5e1", fontsize=12.5, fontweight="bold", ha="center", va="center")
+    fig2.savefig(GUNSONU_GORSEL_2, dpi=200, bbox_inches="tight", facecolor="#060b19")
+    plt.close(fig2)
+    if os.path.exists(GUNSONU_GORSEL_2):
+        tg_doc_url = "https://" + "api.telegram.org/bot" + str(TOKEN) + "/sendDocument"
+        with open(GUNSONU_GORSEL_2, "rb") as doc_f:
+            requests.post(
+                tg_doc_url,
+                data={
+                    "chat_id": CHAT_ID,
+                    "message_thread_id": 3,
+                    "caption": f"🎯 MSNGR BIST STRATEJİ & PORTFÖY KARNESİ ({rapor_etiket}) — {simdi_str}",
+                },
+                files={"document": doc_f},
+                timeout=35,
+            )
+        os.remove(GUNSONU_GORSEL_2)
 
 
         
