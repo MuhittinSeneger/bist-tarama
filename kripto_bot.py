@@ -422,23 +422,24 @@ def grafik_ciz(df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, 
     for ax_p in axes:
         ax_p.set_xlim(-1, len(df) + 5)
 
-    # Tüm eksen rakamlarını (Price, Volume, RSI) sağ tarafa al ve solu sıfıra yakın yasla
-    for ax_idx in (0, 2, 4):
-        axes[ax_idx].yaxis.tick_right()
-        axes[ax_idx].yaxis.set_label_position("right")
-        axes[ax_idx].tick_params(axis="y", labelleft=False, labelright=True, labelsize=8.5, pad=3)
+    # Sol kenarı sıfıra yaklaştır, sağ tarafta fiyat rakamları için alan aç
+    fig.subplots_adjust(left=0.015, right=0.71, top=0.90, bottom=0.11)
 
-    axes[0].set_ylabel("Price", labelpad=4, fontsize=8.8, color="#94a3b8")
-    axes[2].set_ylabel("Volume", labelpad=4, fontsize=8.8, color="#94a3b8")
-    axes[4].set_ylabel("RSI", labelpad=4, fontsize=8.8, color="#94a3b8")
+    # Sağ eksen (fiyat, hacim, RSI) rakamlarını görünür ve okunaklı yap
+    for idx_a, ax_p in enumerate(axes):
+        if idx_a % 2 == 1:  # Sağ ikiz eksenler (Price, Volume, RSI)
+            ax_p.yaxis.tick_right()
+            ax_p.tick_params(axis="y", labelleft=False, labelright=True, colors="#cbd5e1", labelsize=8.5, pad=3)
+        else:
+            ax_p.tick_params(axis="y", labelleft=False, labelright=False)
 
-    fig.subplots_adjust(left=0.015, right=0.695, top=0.90, bottom=0.10)
-
-    # Sağ alt köşede taşabilecek son tarih etiketini temizle
-    xticklabels = [t.get_text() for t in axes[4].get_xticklabels()]
-    if xticklabels:
-        xticklabels[-1] = ""
-        axes[4].set_xticklabels(xticklabels)
+    # Sağ alt köşede taşan son tarih etiketini gizle
+    fig.canvas.draw()
+    for ax_p in axes:
+        lbls = [t.get_text() for t in ax_p.get_xticklabels()]
+        if lbls:
+            lbls[-1] = ""
+            ax_p.set_xticklabels(lbls)
 
     # Üst Sol Başlık ve Sağ Rozet
     yon_ek = "" if yon in formasyon_ad else f" ({yon})"
@@ -455,7 +456,8 @@ def grafik_ciz(df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, 
     )
 
     axes[4].text(0.01, 0.85, f"RSI(14): {rsi}", transform=axes[4].transAxes, color="#e2e8f0", fontsize=8.5, fontweight="bold")
-    fig.text(0.355, 0.50, "MSNGR", color="#ffffff", alpha=0.035, fontsize=68, fontweight="bold", ha="center", va="center", rotation=18)
+    fig.text(0.36, 0.50, "MSNGR", color="#ffffff", alpha=0.035, fontsize=68, fontweight="bold", ha="center", va="center", rotation=18)
+
 
     # Sağ Bilgi Kartı (FTMUSDT Tasarımı)
     ax_card = fig.add_axes([0.765, 0.06, 0.215, 0.89])
