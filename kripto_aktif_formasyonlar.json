@@ -449,5 +449,60 @@
     "stop": 0.0518162,
     "msg_id": 54,
     "tarih": "2026-12-27 03:08"
+  },
+  "BIGTIMEUSDT_1h_SHORT": {
+    "sembol": "BIGTIMEUSDT",
+    "periyot": "1h",
+    "yon": "SHORT",
+    "formasyon": "Fib Tepe Reddi SHORT",
+    "giris": 0.00434,
+    "hedef": 0.00403976,
+    "stop": 0.00446152,
+    "msg_id": 55,
+    "tarih": "2026-12-27 03:16"
+  },
+  "AUCTIONUSDT_1h_LONG": {
+    "sembol": "AUCTIONUSDT",
+    "periyot": "1h",
+    "yon": "LONG",
+    "formasyon": "Düşen Trend Kırılımı",
+    "giris": 2.038,
+    "hedef": 2.207,
+    "stop": 1.99136,
+    "msg_id": 56,
+    "tarih": "2026-12-27 03:16"
+  },
+  "RLUSDUSDT_1h_LONG": {
+    "sembol": "RLUSDUSDT",
+    "periyot": "1h",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 1.0006,
+    "hedef": 1.040924,
+    "stop": 0.9855909999999999,
+    "msg_id": 57,
+    "tarih": "2026-12-27 03:16"
+  },
+  "NOTUSDT_1h_LONG": {
+    "sembol": "NOTUSDT",
+    "periyot": "1h",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 0.000299,
+    "hedef": 0.000314,
+    "stop": 0.00029062799999999997,
+    "msg_id": 58,
+    "tarih": "2026-12-27 03:16"
+  },
+  "RENDERUSDT_1h_SHORT": {
+    "sembol": "RENDERUSDT",
+    "periyot": "1h",
+    "yon": "SHORT",
+    "formasyon": "Alçalan Üçgen",
+    "giris": 1.01,
+    "hedef": 0.9664999999999999,
+    "stop": 1.03828,
+    "msg_id": 59,
+    "tarih": "2026-12-27 03:16"
   }
 }
