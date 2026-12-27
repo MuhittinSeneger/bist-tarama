@@ -33,7 +33,7 @@ MIN_HACIM_ORANI = 1.35           # Kırılım mumu 20 barlık ortalamanın en az
 KIRILIM_ALT_YAKINLIK_PCT = 0.010 # Kırılıma %1 yaklaşanları yakalar
 KIRILIM_UST_TOLERANS_PCT = 0.020 # Kırılımı en fazla %2 geçmiş olanları alır
 
-PERIYOTLAR = ["15m", "1h", "4h", "1d"]
+PERIYOTLAR = ["1h", "4h", "1d"]
 PERIYOT_MAX_STOP = {"15m": 0.010, "1h": 0.018, "4h": 0.028, "1d": 0.040}
 PERIYOT_MIN_HEDEF_PCT = {"15m": 0.015, "1h": 0.025, "4h": 0.040, "1d": 0.060}
 PERIYOT_ETIKET = {"15m": "15 DK", "1h": "1 SAAT", "4h": "4 SAAT", "1d": "GÜNLÜK"}
