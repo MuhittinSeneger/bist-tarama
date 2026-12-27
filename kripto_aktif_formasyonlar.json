@@ -9,5 +9,27 @@
     "stop": 4.0953599999999994,
     "msg_id": 172,
     "tarih": "2026-12-27 17:58"
+  },
+  "BIGTIMEUSDT_1d_LONG": {
+    "sembol": "BIGTIMEUSDT",
+    "periyot": "1d",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 0.00499,
+    "hedef": 0.006299999999999999,
+    "stop": 0.004790399999999999,
+    "msg_id": 173,
+    "tarih": "2026-12-27 18:23"
+  },
+  "DYMUSDT_4h_LONG": {
+    "sembol": "DYMUSDT",
+    "periyot": "4h",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 0.00917,
+    "hedef": 0.010689999999999998,
+    "stop": 0.00891324,
+    "msg_id": 174,
+    "tarih": "2026-12-27 18:23"
   }
 }
