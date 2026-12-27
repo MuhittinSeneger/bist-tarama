@@ -1230,5 +1230,71 @@
     "stop": 0.107038,
     "msg_id": 141,
     "tarih": "2026-12-27 12:29"
+  },
+  "EDENUSDT_4h_LONG": {
+    "sembol": "EDENUSDT",
+    "periyot": "4h",
+    "yon": "LONG",
+    "formasyon": "Alçalan Kama",
+    "giris": 0.0517,
+    "hedef": 0.07240276923076923,
+    "stop": 0.049632,
+    "msg_id": 142,
+    "tarih": "2026-12-27 13:27"
+  },
+  "TUSDT_15m_SHORT": {
+    "sembol": "TUSDT",
+    "periyot": "15m",
+    "yon": "SHORT",
+    "formasyon": "İkili Tepe",
+    "giris": 0.00343,
+    "hedef": 0.0031599999999999996,
+    "stop": 0.00349174,
+    "msg_id": 143,
+    "tarih": "2026-12-27 13:27"
+  },
+  "RUNEUSDT_4h_LONG": {
+    "sembol": "RUNEUSDT",
+    "periyot": "4h",
+    "yon": "LONG",
+    "formasyon": "Yükselen Üçgen",
+    "giris": 0.494,
+    "hedef": 0.5579000000000001,
+    "stop": 0.47424,
+    "msg_id": 144,
+    "tarih": "2026-12-27 13:27"
+  },
+  "RUNEUSDT_1d_LONG": {
+    "sembol": "RUNEUSDT",
+    "periyot": "1d",
+    "yon": "LONG",
+    "formasyon": "Simetrik Üçgen",
+    "giris": 0.494,
+    "hedef": 0.6750857142857143,
+    "stop": 0.46682999999999997,
+    "msg_id": 145,
+    "tarih": "2026-12-27 13:27"
+  },
+  "HYPEUSDT_15m_LONG": {
+    "sembol": "HYPEUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 69.12,
+    "hedef": 72.1948,
+    "stop": 67.87584,
+    "msg_id": 146,
+    "tarih": "2026-12-27 13:27"
+  },
+  "PROMUSDT_15m_LONG": {
+    "sembol": "PROMUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "Fib Golden Zone LONG",
+    "giris": 4.182,
+    "hedef": 4.507,
+    "stop": 4.106724000000001,
+    "msg_id": 147,
+    "tarih": "2026-12-27 13:27"
   }
 }
