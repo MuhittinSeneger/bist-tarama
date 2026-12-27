@@ -437,9 +437,7 @@ def grafik_ciz(df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, 
         ax_sub.yaxis.set_label_position("right")
         ax_sub.tick_params(axis="y", labelleft=False, labelright=True, colors="#cbd5e1", labelsize=8.5, pad=3)
 
-        else:
-            ax_sub.tick_params(axis="y", labelleft=False, labelright=False)
-
+   
     ax_rsi = axes[-2]
     ax_rsi.axhline(70, color="#ef4444", linestyle=":", linewidth=0.8, alpha=0.7)
     ax_rsi.axhline(30, color="#22c55e", linestyle=":", linewidth=0.8, alpha=0.7)
