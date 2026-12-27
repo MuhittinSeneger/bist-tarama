@@ -702,5 +702,71 @@
     "stop": 0.38749900000000004,
     "msg_id": 77,
     "tarih": "2026-12-27 04:47"
+  },
+  "RWUSDUSDT_4h_LONG": {
+    "sembol": "RWUSDUSDT",
+    "periyot": "4h",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 0.9997,
+    "hedef": 1.039888,
+    "stop": 0.984212,
+    "msg_id": 78,
+    "tarih": "2026-12-27 05:38"
+  },
+  "PIXELUSDT_15m_LONG": {
+    "sembol": "PIXELUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "Fib Golden Zone LONG",
+    "giris": 0.00256,
+    "hedef": 0.00272,
+    "stop": 0.0025139200000000002,
+    "msg_id": 79,
+    "tarih": "2026-12-27 05:38"
+  },
+  "CRVUSDT_15m_SHORT": {
+    "sembol": "CRVUSDT",
+    "periyot": "15m",
+    "yon": "SHORT",
+    "formasyon": "İkili Tepe",
+    "giris": 0.137,
+    "hedef": 0.1304,
+    "stop": 0.139466,
+    "msg_id": 80,
+    "tarih": "2026-12-27 05:38"
+  },
+  "FILUSDT_15m_SHORT": {
+    "sembol": "FILUSDT",
+    "periyot": "15m",
+    "yon": "SHORT",
+    "formasyon": "Alçalan Üçgen",
+    "giris": 0.4351,
+    "hedef": 0.41589600000000004,
+    "stop": 0.4429318,
+    "msg_id": 81,
+    "tarih": "2026-12-27 05:38"
+  },
+  "ANIMEUSDT_1h_SHORT": {
+    "sembol": "ANIMEUSDT",
+    "periyot": "1h",
+    "yon": "SHORT",
+    "formasyon": "Fib Tepe Reddi SHORT",
+    "giris": 0.002105,
+    "hedef": 0.002011862,
+    "stop": 0.00216394,
+    "msg_id": 82,
+    "tarih": "2026-12-27 05:38"
+  },
+  "XAUTUSDT_15m_LONG": {
+    "sembol": "XAUTUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 3625.01,
+    "hedef": 3771.3204,
+    "stop": 3570.6348500000004,
+    "msg_id": 83,
+    "tarih": "2026-12-27 05:38"
   }
 }
