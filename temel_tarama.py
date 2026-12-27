@@ -333,7 +333,7 @@ def hisse_analiz_et(sembol, hafiza_sozluk):
             beklenti_puani += 1.5
         if marj_artiyor and not tek_seferlik_mi:
             beklenti_puani += 2.0
-                nedenler = []
+        nedenler = []
         if len(net_kar) >= 3 and net_kar[0] > net_kar[1] > net_kar[2]:
             nedenler.append("2Ç Kâr İvmesi")
         if len(net_kar) >= 5 and net_kar[4] > 0 and net_kar[0] > net_kar[4] * 1.25:
