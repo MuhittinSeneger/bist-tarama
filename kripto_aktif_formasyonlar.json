@@ -1362,5 +1362,71 @@
     "stop": 0.0275808,
     "msg_id": 153,
     "tarih": "2026-12-27 14:31"
+  },
+  "PROMUSDT_1d_LONG": {
+    "sembol": "PROMUSDT",
+    "periyot": "1d",
+    "yon": "LONG",
+    "formasyon": "Fib Dip Bölgesi LONG",
+    "giris": 4.279,
+    "hedef": 5.711496,
+    "stop": 4.043654999999999,
+    "msg_id": 154,
+    "tarih": "2026-12-27 15:31"
+  },
+  "HYPEUSDT_1h_SHORT": {
+    "sembol": "HYPEUSDT",
+    "periyot": "1h",
+    "yon": "SHORT",
+    "formasyon": "Alçalan Üçgen",
+    "giris": 68.89,
+    "hedef": 66.1344,
+    "stop": 70.48159999999999,
+    "msg_id": 155,
+    "tarih": "2026-12-27 15:31"
+  },
+  "SENTUSDT_1h_LONG": {
+    "sembol": "SENTUSDT",
+    "periyot": "1h",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 0.02845,
+    "hedef": 0.02979,
+    "stop": 0.027653399999999998,
+    "msg_id": 156,
+    "tarih": "2026-12-27 15:31"
+  },
+  "ANTBUSDT_1h_LONG": {
+    "sembol": "ANTBUSDT",
+    "periyot": "1h",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 157.23,
+    "hedef": 164.2892,
+    "stop": 154.2707,
+    "msg_id": 157,
+    "tarih": "2026-12-27 15:31"
+  },
+  "BEAMXUSDT_1h_LONG": {
+    "sembol": "BEAMXUSDT",
+    "periyot": "1h",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 0.003477,
+    "hedef": 0.003659,
+    "stop": 0.003379644,
+    "msg_id": 158,
+    "tarih": "2026-12-27 15:31"
+  },
+  "ALTUSDT_1h_LONG": {
+    "sembol": "ALTUSDT",
+    "periyot": "1h",
+    "yon": "LONG",
+    "formasyon": "Fib Golden Zone LONG",
+    "giris": 0.00403,
+    "hedef": 0.00427,
+    "stop": 0.003917159999999999,
+    "msg_id": 159,
+    "tarih": "2026-12-27 15:31"
   }
 }
