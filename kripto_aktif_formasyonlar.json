@@ -768,5 +768,71 @@
     "stop": 3570.6348500000004,
     "msg_id": 83,
     "tarih": "2026-12-27 05:38"
+  },
+  "SAHARAUSDT_4h_SHORT": {
+    "sembol": "SAHARAUSDT",
+    "periyot": "4h",
+    "yon": "SHORT",
+    "formasyon": "Fib Tepe Reddi SHORT",
+    "giris": 0.00439,
+    "hedef": 0.0037345399999999997,
+    "stop": 0.0045655999999999995,
+    "msg_id": 84,
+    "tarih": "2026-12-27 06:40"
+  },
+  "PSGUSDT_4h_LONG": {
+    "sembol": "PSGUSDT",
+    "periyot": "4h",
+    "yon": "LONG",
+    "formasyon": "TOBO",
+    "giris": 0.263,
+    "hedef": 0.29900000000000004,
+    "stop": 0.25248,
+    "msg_id": 85,
+    "tarih": "2026-12-27 06:40"
+  },
+  "ERAUSDT_4h_LONG": {
+    "sembol": "ERAUSDT",
+    "periyot": "4h",
+    "yon": "LONG",
+    "formasyon": "Fib Golden Zone LONG",
+    "giris": 0.0485,
+    "hedef": 0.053,
+    "stop": 0.04656,
+    "msg_id": 86,
+    "tarih": "2026-12-27 06:40"
+  },
+  "HYPERUSDT_4h_LONG": {
+    "sembol": "HYPERUSDT",
+    "periyot": "4h",
+    "yon": "LONG",
+    "formasyon": "Fib Golden Zone LONG",
+    "giris": 0.0324,
+    "hedef": 0.0352,
+    "stop": 0.031103999999999996,
+    "msg_id": 87,
+    "tarih": "2026-12-27 06:40"
+  },
+  "ASTERUSDT_15m_SHORT": {
+    "sembol": "ASTERUSDT",
+    "periyot": "15m",
+    "yon": "SHORT",
+    "formasyon": "İkili Tepe",
+    "giris": 0.396,
+    "hedef": 0.38026,
+    "stop": 0.40312800000000004,
+    "msg_id": 88,
+    "tarih": "2026-12-27 06:40"
+  },
+  "ZILUSDT_15m_LONG": {
+    "sembol": "ZILUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "Fib Dip Bölgesi LONG",
+    "giris": 0.00099,
+    "hedef": 0.00103171,
+    "stop": 0.00097218,
+    "msg_id": 89,
+    "tarih": "2026-12-27 06:40"
   }
 }
