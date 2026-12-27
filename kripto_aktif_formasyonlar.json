@@ -636,5 +636,71 @@
     "stop": 0.4094524,
     "msg_id": 71,
     "tarih": "2026-12-27 03:31"
+  },
+  "STRKUSDT_1h_LONG": {
+    "sembol": "STRKUSDT",
+    "periyot": "1h",
+    "yon": "LONG",
+    "formasyon": "Fib Golden Zone LONG",
+    "giris": 0.06112,
+    "hedef": 0.06841,
+    "stop": 0.05940864,
+    "msg_id": 72,
+    "tarih": "2026-12-27 04:47"
+  },
+  "ORCAUSDT_4h_LONG": {
+    "sembol": "ORCAUSDT",
+    "periyot": "4h",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 1.037,
+    "hedef": 1.141,
+    "stop": 0.9955199999999998,
+    "msg_id": 73,
+    "tarih": "2026-12-27 04:47"
+  },
+  "WBTCUSDT_1h_LONG": {
+    "sembol": "WBTCUSDT",
+    "periyot": "1h",
+    "yon": "LONG",
+    "formasyon": "Yükselen Üçgen",
+    "giris": 49268.99,
+    "hedef": 51505.825600000004,
+    "stop": 48257.8489,
+    "msg_id": 74,
+    "tarih": "2026-12-27 04:47"
+  },
+  "AVAXUSDT_15m_LONG": {
+    "sembol": "AVAXUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 5.736,
+    "hedef": 5.99844,
+    "stop": 5.632752,
+    "msg_id": 75,
+    "tarih": "2026-12-27 04:47"
+  },
+  "IOUSDT_15m_SHORT": {
+    "sembol": "IOUSDT",
+    "periyot": "15m",
+    "yon": "SHORT",
+    "formasyon": "İkili Tepe",
+    "giris": 0.0694,
+    "hedef": 0.067224,
+    "stop": 0.07064920000000001,
+    "msg_id": 76,
+    "tarih": "2026-12-27 04:47"
+  },
+  "ASTERUSDT_1h_LONG": {
+    "sembol": "ASTERUSDT",
+    "periyot": "1h",
+    "yon": "LONG",
+    "formasyon": "Alçalan Kama",
+    "giris": 0.3963,
+    "hedef": 0.414527,
+    "stop": 0.38749900000000004,
+    "msg_id": 77,
+    "tarih": "2026-12-27 04:47"
   }
 }
