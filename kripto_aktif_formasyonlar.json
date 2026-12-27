@@ -383,5 +383,71 @@
     "stop": 0.016144079999999998,
     "msg_id": 48,
     "tarih": "2026-12-27 03:01"
+  },
+  "MOVEUSDT_15m_SHORT": {
+    "sembol": "MOVEUSDT",
+    "periyot": "15m",
+    "yon": "SHORT",
+    "formasyon": "İkili Tepe",
+    "giris": 0.0046,
+    "hedef": 0.004374,
+    "stop": 0.0046828,
+    "msg_id": 49,
+    "tarih": "2026-12-27 03:08"
+  },
+  "HOMEUSDT_15m_SHORT": {
+    "sembol": "HOMEUSDT",
+    "periyot": "15m",
+    "yon": "SHORT",
+    "formasyon": "İkili Tepe",
+    "giris": 0.00759,
+    "hedef": 0.007080000000000001,
+    "stop": 0.007726620000000001,
+    "msg_id": 50,
+    "tarih": "2026-12-27 03:08"
+  },
+  "ORCAUSDT_15m_SHORT": {
+    "sembol": "ORCAUSDT",
+    "periyot": "15m",
+    "yon": "SHORT",
+    "formasyon": "İkili Tepe",
+    "giris": 1.053,
+    "hedef": 1.0158800000000001,
+    "stop": 1.0719539999999999,
+    "msg_id": 51,
+    "tarih": "2026-12-27 03:08"
+  },
+  "AAVEUSDT_15m_LONG": {
+    "sembol": "AAVEUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 95.11,
+    "hedef": 99.1244,
+    "stop": 93.39802,
+    "msg_id": 52,
+    "tarih": "2026-12-27 03:08"
+  },
+  "VANAUSDT_15m_SHORT": {
+    "sembol": "VANAUSDT",
+    "periyot": "15m",
+    "yon": "SHORT",
+    "formasyon": "İkili Tepe",
+    "giris": 0.626,
+    "hedef": 0.59996,
+    "stop": 0.6372680000000001,
+    "msg_id": 53,
+    "tarih": "2026-12-27 03:08"
+  },
+  "EDENUSDT_15m_SHORT": {
+    "sembol": "EDENUSDT",
+    "periyot": "15m",
+    "yon": "SHORT",
+    "formasyon": "Alçalan Üçgen",
+    "giris": 0.0509,
+    "hedef": 0.048082999999999994,
+    "stop": 0.0518162,
+    "msg_id": 54,
+    "tarih": "2026-12-27 03:08"
   }
 }
