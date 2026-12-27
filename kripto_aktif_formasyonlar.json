@@ -834,5 +834,71 @@
     "stop": 0.00097218,
     "msg_id": 89,
     "tarih": "2026-12-27 06:40"
+  },
+  "TAOUSDT_15m_SHORT": {
+    "sembol": "TAOUSDT",
+    "periyot": "15m",
+    "yon": "SHORT",
+    "formasyon": "İkili Tepe",
+    "giris": 181.0,
+    "hedef": 172.2,
+    "stop": 184.258,
+    "msg_id": 90,
+    "tarih": "2026-12-27 07:40"
+  },
+  "ONDOUSDT_1h_LONG": {
+    "sembol": "ONDOUSDT",
+    "periyot": "1h",
+    "yon": "LONG",
+    "formasyon": "Alçalan Kama",
+    "giris": 0.1532,
+    "hedef": 0.16360441176470586,
+    "stop": 0.1493418870967742,
+    "msg_id": 91,
+    "tarih": "2026-12-27 07:40"
+  },
+  "ZROUSDT_15m_SHORT": {
+    "sembol": "ZROUSDT",
+    "periyot": "15m",
+    "yon": "SHORT",
+    "formasyon": "İkili Tepe",
+    "giris": 0.611,
+    "hedef": 0.58956,
+    "stop": 0.621998,
+    "msg_id": 92,
+    "tarih": "2026-12-27 07:40"
+  },
+  "XAUTUSDT_15m_SHORT": {
+    "sembol": "XAUTUSDT",
+    "periyot": "15m",
+    "yon": "SHORT",
+    "formasyon": "İkili Tepe",
+    "giris": 3626.02,
+    "hedef": 3479.9692000000005,
+    "stop": 3680.7147999999997,
+    "msg_id": 93,
+    "tarih": "2026-12-27 07:40"
+  },
+  "BELUSDT_15m_LONG": {
+    "sembol": "BELUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "Fib Golden Zone LONG",
+    "giris": 0.0785,
+    "hedef": 0.0829,
+    "stop": 0.077087,
+    "msg_id": 94,
+    "tarih": "2026-12-27 07:40"
+  },
+  "BELUSDT_1d_SHORT": {
+    "sembol": "BELUSDT",
+    "periyot": "1d",
+    "yon": "SHORT",
+    "formasyon": "Simetrik Üçgen",
+    "giris": 0.0785,
+    "hedef": 0.05501833333333334,
+    "stop": 0.0828175,
+    "msg_id": 95,
+    "tarih": "2026-12-27 07:40"
   }
 }
