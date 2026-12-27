@@ -900,5 +900,71 @@
     "stop": 0.0828175,
     "msg_id": 95,
     "tarih": "2026-12-27 07:40"
+  },
+  "ZKPUSDT_1d_SHORT": {
+    "sembol": "ZKPUSDT",
+    "periyot": "1d",
+    "yon": "SHORT",
+    "formasyon": "Simetrik Üçgen",
+    "giris": 0.0226,
+    "hedef": 8.000000000000021e-05,
+    "stop": 0.023842999999999996,
+    "msg_id": 96,
+    "tarih": "2026-12-27 08:34"
+  },
+  "STRKUSDT_15m_LONG": {
+    "sembol": "STRKUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "Yükselen Üçgen",
+    "giris": 0.06313,
+    "hedef": 0.06573,
+    "stop": 0.061993660000000006,
+    "msg_id": 97,
+    "tarih": "2026-12-27 08:34"
+  },
+  "ERAUSDT_1h_SHORT": {
+    "sembol": "ERAUSDT",
+    "periyot": "1h",
+    "yon": "SHORT",
+    "formasyon": "Fib Tepe Reddi SHORT",
+    "giris": 0.0507,
+    "hedef": 0.048205399999999995,
+    "stop": 0.0521196,
+    "msg_id": 98,
+    "tarih": "2026-12-27 08:34"
+  },
+  "ANIMEUSDT_4h_SHORT": {
+    "sembol": "ANIMEUSDT",
+    "periyot": "4h",
+    "yon": "SHORT",
+    "formasyon": "Fib Tepe Reddi SHORT",
+    "giris": 0.002052,
+    "hedef": 0.00190446,
+    "stop": 0.00213408,
+    "msg_id": 99,
+    "tarih": "2026-12-27 08:34"
+  },
+  "ASTERUSDT_15m_LONG": {
+    "sembol": "ASTERUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 0.3968,
+    "hedef": 0.412772,
+    "stop": 0.3896576,
+    "msg_id": 100,
+    "tarih": "2026-12-27 08:34"
+  },
+  "XAIUSDT_15m_SHORT": {
+    "sembol": "XAIUSDT",
+    "periyot": "15m",
+    "yon": "SHORT",
+    "formasyon": "Fib Tepe Reddi SHORT",
+    "giris": 0.00462,
+    "hedef": 0.00444132,
+    "stop": 0.00470316,
+    "msg_id": 101,
+    "tarih": "2026-12-27 08:35"
   }
 }
