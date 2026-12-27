@@ -255,6 +255,136 @@ def formasyon_bul(df, periyot="1h"):
             boyun = (float(high[p1]) + float(high[p2])) / 2.0
             if v_bas < v_s1 * 0.96 and v_bas < v_s2 * 0.96 and abs(v_s1 - v_s2) / max(v_s1, v_s2) <= 0.12 and boyun * 0.992 <= fiyat <= boyun * 1.012:
                 hedef = boyun + max(boyun - v_bas, fiyat * 0.04)
+                stop = max(min(v_s1, v_s2) * 0.98, fiyat * (1.0 - max_stop_pct))
+                ok, yon, _ = yon_ve_rr_gecerli_mi(fiyat, hedef, stop, periyot)
+                if ok:
+                    cizgiler = [[(idx_str[s1], v_s1), (idx_str[bas], v_bas), (idx_str[s2], v_s2)], [(idx_str[p1], float(high[p1])), (idx_str[p2], float(high[p2]))]]
+                    return ("TOBO", boyun, hedef, stop, cizgiler, yon)
+
+    # 4. OBO (SHORT)
+    if len(tepe_idx) >= 3:
+        s1, bas, s2 = int(tepe_idx[-3]), int(tepe_idx[-2]), int(tepe_idx[-1])
+        v_s1, v_bas, v_s2 = float(high[s1]), float(high[bas]), float(high[s2])
+        d_sol = [int(d) for d in dip_idx if s1 < d < bas]
+        d_sag = [int(d) for d in dip_idx if bas < d < s2]
+        if d_sol and d_sag and (s2 - s1) <= 100:
+            k1, k2 = min(d_sol, key=lambda x: low[x]), min(d_sag, key=lambda x: low[x])
+            boyun = (float(low[k1]) + float(low[k2])) / 2.0
+            if v_bas > v_s1 * 1.04 and v_bas > v_s2 * 1.04 and abs(v_s1 - v_s2) / max(v_s1, v_s2) <= 0.12 and boyun * 0.988 <= fiyat <= boyun * 1.008:
+                hedef = boyun - max(v_bas - boyun, fiyat * 0.04)
+                stop = min(max(v_s1, v_s2) * 1.02, fiyat * (1.0 + max_stop_pct))
+                ok, yon, _ = yon_ve_rr_gecerli_mi(fiyat, hedef, stop, periyot)
+                if ok:
+                    cizgiler = [[(idx_str[s1], v_s1), (idx_str[bas], v_bas), (idx_str[s2], v_s2)], [(idx_str[k1], float(low[k1])), (idx_str[k2], float(low[k2]))]]
+                    return ("OBO", boyun, hedef, stop, cizgiler, yon)
+
+    # 5. Üçgen & Kama Formasyonları (LONG & SHORT)
+    t1, t2 = int(tepe_idx[-2]), int(tepe_idx[-1])
+    d1, d2 = int(dip_idx[-2]), int(dip_idx[-1])
+    if (t2 - t1) >= 6 and (d2 - d1) >= 6 and min(t1, d1) >= n - 95:
+        ht1, ht2 = float(high[t1]), float(high[t2])
+        ld1, ld2 = float(low[d1]), float(low[d2])
+        ust_egim = (ht2 - ht1) / max(t2 - t1, 1)
+        alt_egim = (ld2 - ld1) / max(d2 - d1, 1)
+        ust_guncel = ht2 + ust_egim * ((n - 1) - t2)
+        alt_guncel = ld2 + alt_egim * ((n - 1) - d2)
+        genislik_bas = abs(max(ht1, ht2) - min(ld1, ld2))
+        genislik_son = ust_guncel - alt_guncel
+        if genislik_son > 0 and genislik_son < genislik_bas * 0.78:
+            ust_yatay = abs(ht2 - ht1) / max(ht1, 1e-9) <= 0.018
+            alt_yatay = abs(ld2 - ld1) / max(ld1, 1e-9) <= 0.018
+            form_ad, boyun_seviye, yon_aday = None, None, None
+            if ust_yatay and alt_egim > 0 and ust_guncel * 0.994 <= fiyat <= ust_guncel * 1.012:
+                form_ad, boyun_seviye, yon_aday = "Yükselen Üçgen", ust_guncel, "LONG"
+            elif alt_yatay and ust_egim < 0 and alt_guncel * 0.988 <= fiyat <= alt_guncel * 1.006:
+                form_ad, boyun_seviye, yon_aday = "Alçalan Üçgen", alt_guncel, "SHORT"
+            elif ust_egim < 0 and alt_egim > 0:
+                if ust_guncel * 0.994 <= fiyat <= ust_guncel * 1.012:
+                    form_ad, boyun_seviye, yon_aday = "Simetrik Üçgen", ust_guncel, "LONG"
+                elif alt_guncel * 0.988 <= fiyat <= alt_guncel * 1.006:
+                    form_ad, boyun_seviye, yon_aday = "Simetrik Üçgen", alt_guncel, "SHORT"
+            elif ust_egim < 0 and alt_egim < 0 and abs(ust_egim) > abs(alt_egim) * 1.15 and ust_guncel * 0.994 <= fiyat <= ust_guncel * 1.012:
+                form_ad, boyun_seviye, yon_aday = "Alçalan Kama", ust_guncel, "LONG"
+            elif ust_egim > 0 and alt_egim > 0 and alt_egim > ust_egim * 1.15 and alt_guncel * 0.988 <= fiyat <= alt_guncel * 1.006:
+                form_ad, boyun_seviye, yon_aday = "Yükselen Kama", alt_guncel, "SHORT"
+
+            if form_ad and boyun_seviye:
+                yukseklik = max(genislik_bas * 0.85, fiyat * 0.04)
+                if yon_aday == "LONG":
+                    hedef = boyun_seviye + yukseklik
+                    stop = max(min(ld2, alt_guncel) * 0.985, fiyat * (1.0 - max_stop_pct))
+                else:
+                    hedef = boyun_seviye - yukseklik
+                    stop = min(max(ht2, ust_guncel) * 1.015, fiyat * (1.0 + max_stop_pct))
+                ok, yon, _ = yon_ve_rr_gecerli_mi(fiyat, hedef, stop, periyot)
+                if ok:
+                    cizgiler = [[(idx_str[t1], ht1), (idx_str[-1], ust_guncel)], [(idx_str[d1], ld1), (idx_str[-1], alt_guncel)]]
+                    return (form_ad, boyun_seviye, hedef, stop, cizgiler, yon)
+
+    # 6. Düşen Trend Kırılımı (LONG)
+    ht1, ht2 = float(high[t1]), float(high[t2])
+    if 8 <= (t2 - t1) <= 95 and ht1 > ht2 * 1.03 and t2 < (n - 2):
+        egim = (ht2 - ht1) / float(t2 - t1)
+        if not any(float(close[k]) > (ht1 + egim * (k - t1)) * 1.008 for k in range(t1 + 1, t2)):
+            kirilim_seviye = ht1 + egim * ((n - 1) - t1)
+            if kirilim_seviye > 0 and kirilim_seviye * 0.994 <= fiyat <= kirilim_seviye * 1.012:
+                ara_dipler = [float(low[d]) for d in dip_idx if t1 <= d < n]
+                son_dip = min(ara_dipler) if ara_dipler else float(np.min(low[t1:]))
+                hedef = max(ht1, kirilim_seviye + (ht1 - son_dip) * 0.65)
+                stop = max(son_dip * 0.98, fiyat * (1.0 - max_stop_pct))
+                ok, yon, _ = yon_ve_rr_gecerli_mi(fiyat, hedef, stop, periyot)
+                if ok:
+                    return ("Düşen Trend Kırılımı", kirilim_seviye, hedef, stop, [[(idx_str[t1], ht1), (idx_str[-1], kirilim_seviye)]], yon)
+
+    return None
+
+def fib_sinyal_bul(df, pencere=80, periyot="1h"):
+    max_stop_pct = PERIYOT_MAX_STOP.get(periyot, 0.018)
+    if len(df) < pencere:
+        return None
+    sub = df.tail(pencere)
+    high, low, close = sub["High"].to_numpy(dtype=float), sub["Low"].to_numpy(dtype=float), sub["Close"].to_numpy(dtype=float)
+    idx_str = [pd.Timestamp(t).strftime("%Y-%m-%d %H:%M:%S") for t in sub.index]
+    i_hi, i_lo = int(np.argmax(high)), int(np.argmin(low))
+    fiyat = float(close[-1])
+
+    if i_hi < i_lo:
+        hi_val, lo_val = float(high[i_hi]), float(low[i_lo])
+        fark = hi_val - lo_val
+        if fark <= 0:
+            return None
+        tetik = lo_val + fark * 0.214
+        if float(np.min(low[-12:])) <= lo_val * 1.025 and tetik * 0.994 <= fiyat <= tetik * 1.012:
+            hedef = lo_val + fark * 0.618
+            stop = max(lo_val * 0.975, fiyat * (1.0 - max_stop_pct))
+            ok, yon, _ = yon_ve_rr_gecerli_mi(fiyat, hedef, stop, periyot)
+            if ok:
+                return ("Fib Dip Bölgesi LONG", tetik, hedef, stop, [[(idx_str[i_hi], hi_val), (idx_str[i_lo], lo_val)]], yon)
+
+    if i_lo < i_hi:
+        lo_val, hi_val = float(low[i_lo]), float(high[i_hi])
+        fark = hi_val - lo_val
+        if fark <= 0:
+            return None
+        fib_0382 = hi_val - fark * 0.382
+        fib_0500 = hi_val - fark * 0.500
+        fib_0618 = hi_val - fark * 0.618
+        if fib_0618 * 0.985 <= float(np.min(low[-6:])) <= fib_0500 * 1.015 and fib_0500 * 0.994 <= fiyat <= fib_0500 * 1.012:
+            hedef = hi_val
+            stop = max(fib_0618 * 0.975, fiyat * (1.0 - max_stop_pct))
+            ok, yon, _ = yon_ve_rr_gecerli_mi(fiyat, hedef, stop, periyot)
+            if ok:
+                return ("Fib Golden Zone LONG", fib_0500, hedef, stop, [[(idx_str[i_lo], lo_val), (idx_str[i_hi], hi_val)]], yon)
+        if float(np.max(high[-12:])) >= hi_val * 0.98 and fib_0382 * 0.988 <= fiyat <= fib_0382 * 1.006:
+            hedef = hi_val - fark * 0.786
+            stop = min(hi_val * 1.02, fiyat * (1.0 + max_stop_pct))
+            ok, yon, _ = yon_ve_rr_gecerli_mi(fiyat, hedef, stop, periyot)
+            if ok:
+                return ("Fib Tepe Reddi SHORT", fib_0382, hedef, stop, [[(idx_str[i_lo], lo_val), (idx_str[i_hi], hi_val)]], yon)
+
+    return None
+
+
 def grafik_ciz(df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, yon, durum_etiket, rr, rsi, hacim_orani, skor):
     dosya = f"kripto_{sembol}_{periyot}.png"
     etiket = PERIYOT_ETIKET.get(periyot, periyot)
