@@ -1,0 +1,41 @@
+name: BIST Temel Analiz ve Bilanço Radarı
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 9 * * 6"   # Her Cumartesi saat 12:00 TSİ (09:00 UTC)
+    - cron: "30 16 * * 3" # Her Çarşamba saat 19:30 TSİ (Bilanço dönemleri için)
+
+permissions:
+  contents: write
+
+jobs:
+  temel-analiz:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu Çek
+        uses: actions/checkout@v4
+
+      - name: Python Kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Kütüphaneleri Yükle
+        run: |
+          pip install --upgrade pip
+          pip install borsapy pandas numpy matplotlib requests openpyxl
+
+      - name: Temel Analiz Taramasını Çalıştır
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python temel_tarama.py
+
+      - name: Sonuçları Kaydet
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add temel_onayli_hisseler.json || true
+          git commit -m "Temel analiz havuzu güncellendi" || true
+          git push || true
