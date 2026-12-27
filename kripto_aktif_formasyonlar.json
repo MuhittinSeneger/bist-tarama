@@ -504,5 +504,71 @@
     "stop": 1.03828,
     "msg_id": 59,
     "tarih": "2026-12-27 03:16"
+  },
+  "SAHARAUSDT_15m_SHORT": {
+    "sembol": "SAHARAUSDT",
+    "periyot": "15m",
+    "yon": "SHORT",
+    "formasyon": "Alçalan Üçgen",
+    "giris": 0.00397,
+    "hedef": 0.003695,
+    "stop": 0.004041459999999999,
+    "msg_id": 60,
+    "tarih": "2026-12-27 03:27"
+  },
+  "CHIPUSDT_15m_SHORT": {
+    "sembol": "CHIPUSDT",
+    "periyot": "15m",
+    "yon": "SHORT",
+    "formasyon": "Simetrik Üçgen",
+    "giris": 0.01994,
+    "hedef": 0.0179675,
+    "stop": 0.020298919999999998,
+    "msg_id": 61,
+    "tarih": "2026-12-27 03:28"
+  },
+  "API3USDT_15m_LONG": {
+    "sembol": "API3USDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "Fib Golden Zone LONG",
+    "giris": 0.1515,
+    "hedef": 0.1578,
+    "stop": 0.148773,
+    "msg_id": 62,
+    "tarih": "2026-12-27 03:28"
+  },
+  "AUCTIONUSDT_15m_SHORT": {
+    "sembol": "AUCTIONUSDT",
+    "periyot": "15m",
+    "yon": "SHORT",
+    "formasyon": "İkili Tepe",
+    "giris": 2.035,
+    "hedef": 1.9636,
+    "stop": 2.0716300000000003,
+    "msg_id": 63,
+    "tarih": "2026-12-27 03:28"
+  },
+  "ETHUSDT_15m_LONG": {
+    "sembol": "ETHUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 1581.75,
+    "hedef": 1644.21,
+    "stop": 1553.2785,
+    "msg_id": 64,
+    "tarih": "2026-12-27 03:28"
+  },
+  "BNBUSDT_15m_LONG": {
+    "sembol": "BNBUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 467.8,
+    "hedef": 487.512,
+    "stop": 459.3796,
+    "msg_id": 65,
+    "tarih": "2026-12-27 03:28"
   }
 }
