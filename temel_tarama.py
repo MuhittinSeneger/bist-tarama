@@ -12,21 +12,37 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import requests
+from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.utils import get_column_letter
 
 # ==================== AYARLAR ====================
 TOKEN = (os.getenv("TELEGRAM_TOKEN") or os.getenv("BOT_TOKEN") or "").strip()
 CHAT_ID = (os.getenv("TELEGRAM_CHAT_ID") or os.getenv("CHAT_ID") or "").strip()
-TOPIC_TEMEL_ID = 190  # Telegram'da açtığınız "BIST Temel Analiz & Bilanço" sekmesinin ID numarası
+TOPIC_TEMEL_ID = 190  # BIST Temel Analiz & Bilanço Sekmesi ID'si
 
 TEMEL_JSON_DOSYASI = "temel_onayli_hisseler.json"
+HAFIZA_DOSYASI = "bilanco_tespit_hafiza.json"
 EXCEL_DOSYASI = "BIST_Temel_Bilanco_Analizi.xlsx"
 GORSEL_1 = "temel_aciklanan_liderler.png"
 GORSEL_2 = "temel_beklenti_radari.png"
 
-HARIC_ENDEKS = {"XU030", "XU050", "XU100", "XBANK", "XUSIN", "XUMAL", "XUHIZ", "XHOLD", "XULAS", "XUTEK"}
+HARIC_ENDEKS = {
+    "XU030", "XU050", "XU100", "XBANK", "XUSIN", "XUMAL",
+    "XUHIZ", "XHOLD", "XULAS", "XUTEK", "XGMYO", "XELKT", "XGIDA"
+}
 
 def tr_simdi():
     return datetime.now(timezone(timedelta(hours=3)))
+
+def json_yukle(dosya, varsayilan):
+    if not os.path.exists(dosya):
+        return varsayilan
+    try:
+        with open(dosya, "r", encoding="utf-8") as f:
+            veri = json.load(f)
+        return veri if isinstance(veri, type(varsayilan)) else varsayilan
+    except Exception:
+        return varsayilan
 
 def json_kaydet(dosya, veri):
     try:
@@ -48,20 +64,13 @@ def tum_bist_hisseleri_al():
     except Exception:
         pass
 
-    try:
-        idx = bp.Index("XUTUM")
-        if hasattr(idx, "components") and idx.components:
-            return sorted([str(s).strip().upper() for s in idx.components if s not in HARIC_ENDEKS])
-    except Exception:
-        pass
-
-    # Yedek: XU100 + Yıldız Pazar geniş listesi
-    try:
-        idx100 = bp.Index("XU100")
-        if hasattr(idx100, "components") and idx100.components:
-            return sorted([str(s).strip().upper() for s in idx100.components if s not in HARIC_ENDEKS])
-    except Exception:
-        pass
+    for idx_kod in ("XUTUM", "XU100"):
+        try:
+            idx = bp.Index(idx_kod)
+            if hasattr(idx, "components") and idx.components:
+                return sorted([str(s).strip().upper() for s in idx.components if s not in HARIC_ENDEKS])
+        except Exception:
+            continue
     return []
 
 def _tablo_al(ticker, attr_list):
@@ -80,12 +89,158 @@ def _kalem_serisi(df, anahtar_kelimeler):
     if df is None or df.empty:
         return []
     for idx_name in df.index:
-        ad = str(idx_name).lower().replace("ı", "i").replace("ö", "o").replace("ü", "u").replace("ş", "s").replace("ğ", "g").replace("ç", "c")
+        ad = (
+            str(idx_name)
+            .lower()
+            .replace("ı", "i")
+            .replace("ö", "o")
+            .replace("ü", "u")
+            .replace("ş", "s")
+            .replace("ğ", "g")
+            .replace("ç", "c")
+        )
         if any(k in ad for k in anahtar_kelimeler):
             seri = pd.to_numeric(df.loc[idx_name], errors="coerce").dropna()
             if len(seri) > 0:
                 return [float(x) for x in seri.tolist()]
     return []
+
+def _bilanco_aciklanma_tarihi_bul(tk, sembol, son_donem, hafiza_sozluk):
+    bugun = tr_simdi().date()
+    bulunan_tarih = None
+
+    try:
+        haberler = getattr(tk, "news", None)
+        if callable(haberler):
+            haberler = haberler()
+        if isinstance(haberler, pd.DataFrame) and not haberler.empty:
+            for _, row in haberler.iterrows():
+                baslik = str(row.get("title") or row.get("baslik") or row.get("subject") or "").lower()
+                if any(k in baslik for k in ("finansal rapor", "finansal tablo", "bilanço", "bilanco")):
+                    raw_t = str(row.get("date") or row.get("tarih") or row.get("published") or "")[:10]
+                    if len(raw_t) == 10:
+                        bulunan_tarih = datetime.strptime(raw_t, "%Y-%m-%d").date()
+                        break
+        elif isinstance(haberler, list):
+            for h in haberler:
+                baslik = str(h.get("title") or h.get("baslik") or "").lower()
+                if any(k in baslik for k in ("finansal rapor", "finansal tablo", "bilanço", "bilanco")):
+                    raw_t = str(h.get("date") or h.get("tarih") or "")[:10]
+                    if len(raw_t) == 10:
+                        bulunan_tarih = datetime.strptime(raw_t, "%Y-%m-%d").date()
+                        break
+    except Exception:
+        pass
+
+    tarih_key = f"tarih_{sembol}_{son_donem}"
+    if bulunan_tarih:
+        hafiza_sozluk[tarih_key] = bulunan_tarih.strftime("%Y-%m-%d")
+    elif tarih_key in hafiza_sozluk:
+        try:
+            bulunan_tarih = datetime.strptime(hafiza_sozluk[tarih_key], "%Y-%m-%d").date()
+        except Exception:
+            bulunan_tarih = bugun
+    else:
+        hafiza_sozluk[tarih_key] = bugun.strftime("%Y-%m-%d")
+        return "YENİ TESPİT"
+
+    gun_farki = (bugun - bulunan_tarih).days
+    if gun_farki <= 0:
+        return "BUGÜN"
+    elif gun_farki == 1:
+        return "DÜN"
+    else:
+        return f"{gun_farki}G ÖNCE"
+
+def hisse_analiz_et(sembol, hafiza_sozluk):
+    try:
+        tk = bp.Ticker(sembol)
+        info = {}
+        try:
+            raw_info = tk.info if isinstance(tk.info, dict) else (tk.fast_info if isinstance(tk.fast_info, dict) else {})
+            info = raw_info or {}
+        except Exception:
+            info = {}
+
+        # 1. Fiyat ve Teknik Konum Analizi
+        hist = tk.history(period="6mo", interval="1d")
+        if hist is None or hist.empty or len(hist) < 30:
+            return None
+
+        c_col = next((c for c in hist.columns if str(c).lower() in ("close", "kapanis", "kapanış")), None)
+        if not c_col:
+            return None
+        closes = pd.to_numeric(hist[c_col], errors="coerce").dropna()
+        if len(closes) < 30:
+            return None
+
+        fiyat = float(closes.iloc[-1])
+        if fiyat <= 0:
+            return None
+
+        ema20 = float(closes.ewm(span=20, adjust=False).mean().iloc[-1])
+        prim_20g = ((fiyat - float(closes.iloc[-20])) / float(closes.iloc[-20]) * 100.0) if len(closes) >= 20 else 0.0
+
+        delta = closes.diff()
+        gain = delta.clip(lower=0).rolling(14).mean()
+        loss = (-delta.clip(upper=0)).rolling(14).mean()
+        rs = gain / loss.replace(0, np.nan)
+        rsi_val = float((100 - (100 / (1 + rs))).fillna(50.0).iloc[-1])
+
+        if prim_20g >= 24.0 or rsi_val >= 75.0 or fiyat > ema20 * 1.16:
+            teknik_durum = "ÖNCEDEN FİYATLANMIŞ"
+            teknik_ikon = "⚠️"
+        elif ema20 * 0.96 <= fiyat <= ema20 * 1.07 and rsi_val < 65.0:
+            teknik_durum = "DİPTE / ALIM BÖLGESİ"
+            teknik_ikon = "🟢"
+        elif fiyat > ema20 and rsi_val <= 75.0:
+            teknik_durum = "TRENDDE (İZLE)"
+            teknik_ikon = "🟡"
+        else:
+            teknik_durum = "DÜŞÜŞ / DİP ARAYIŞI"
+            teknik_ikon = "⚪"
+
+        # 2. Mali Tablolar (Çeyreklik)
+        inc_df = _tablo_al(tk, ["quarterly_income_stmt", "quarterly_financials", "income_stmt", "financials"])
+        bal_df = _tablo_al(tk, ["quarterly_balance_sheet", "balance_sheet"])
+        cf_df = _tablo_al(tk, ["quarterly_cashflow", "cashflow"])
+
+        if inc_df is None or bal_df is None:
+            return None
+
+        donem_cols = [str(c)[:10] for c in inc_df.columns]
+        son_donem = donem_cols[0] if donem_cols else "Bilinmiyor"
+        aciklanma_etiket = _bilanco_aciklanma_tarihi_bul(tk, sembol, son_donem, hafiza_sozluk)
+
+        satislar = _kalem_serisi(inc_df, ["hasilat", "satis gelir", "revenue", "total revenue", "sales"])
+        net_kar = _kalem_serisi(inc_df, ["donem net kar", "ana ortaklik", "net income", "net profit"])
+        esas_faal_kar = _kalem_serisi(inc_df, ["esas faaliyet kar", "operating income", "ebit"])
+        brut_kar = _kalem_serisi(inc_df, ["brut kar", "gross profit"])
+        faal_gider = _kalem_serisi(inc_df, ["faaliyet gider", "operating expense", "genel yonetim"])
+        favok = _kalem_serisi(inc_df, ["favok", "ebitda"])
+        hbk = _kalem_serisi(inc_df, ["hisse basina", "eps", "basic eps"])
+
+        ozkaynak = _kalem_serisi(bal_df, ["ozkaynak", "ozsermaye", "stockholders equity", "total equity"])
+        odenmis_sermaye = _kalem_serisi(bal_df, ["odenmis sermaye", "common stock", "share capital"])
+        kv_borc = _kalem_serisi(bal_df, ["kisa vadeli yukumluluk", "current liabilities"])
+        nakit = _kalem_serisi(bal_df, ["nakit ve nakit benzer", "cash and cash equivalents"])
+        toplam_borc = _kalem_serisi(bal_df, ["toplam borc", "finansal borc", "total debt"])
+
+        isletme_nakit = _kalem_serisi(cf_df, ["isletme faaliyet", "operating cash flow"])
+        yatirim_harcama = _kalem_serisi(cf_df, ["yatirim faaliyet", "capital expenditure", "capex"])
+
+        if not net_kar or not ozkaynak or ozkaynak[0] <= 0:
+            return None
+
+        # 3. Videodaki 3'lü Excel Puanlama Formülü (+15 Tavan Sınırı)
+        fk = float(info.get("trailingPE") or info.get("peRatio") or 0)
+        pddd = float(info.get("priceToBook") or info.get("pbRatio") or 0)
+        sermaye_son = odenmis_sermaye[0] if (odenmis_sermaye and odenmis_sermaye[0] > 0) else float(info.get("sharesOutstanding") or 1)
+
+        if pddd <= 0 and sermaye_son > 0:
+            pddd = (fiyat * sermaye_son) / ozkaynak[0]
+
+        yillik_net_kar_tahmin = sum(net_kar[:4]) if len(net_kar) >= 4 else (net_kar[0] * 4)
 
 def hisse_analiz_et(sembol):
     try:
