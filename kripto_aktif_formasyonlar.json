@@ -1296,5 +1296,71 @@
     "stop": 4.106724000000001,
     "msg_id": 147,
     "tarih": "2026-12-27 13:27"
+  },
+  "PROMUSDT_1h_LONG": {
+    "sembol": "PROMUSDT",
+    "periyot": "1h",
+    "yon": "LONG",
+    "formasyon": "Fib Golden Zone LONG",
+    "giris": 4.193,
+    "hedef": 4.507,
+    "stop": 4.075595999999999,
+    "msg_id": 148,
+    "tarih": "2026-12-27 14:31"
+  },
+  "XAIUSDT_4h_SHORT": {
+    "sembol": "XAIUSDT",
+    "periyot": "4h",
+    "yon": "SHORT",
+    "formasyon": "Fib Tepe Reddi SHORT",
+    "giris": 0.00456,
+    "hedef": 0.00413614,
+    "stop": 0.0047424,
+    "msg_id": 149,
+    "tarih": "2026-12-27 14:31"
+  },
+  "FOGOUSDT_1d_LONG": {
+    "sembol": "FOGOUSDT",
+    "periyot": "1d",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 0.00129,
+    "hedef": 0.0015600000000000002,
+    "stop": 0.00121905,
+    "msg_id": 150,
+    "tarih": "2026-12-27 14:31"
+  },
+  "PAXGUSDT_1h_LONG": {
+    "sembol": "PAXGUSDT",
+    "periyot": "1h",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 3616.01,
+    "hedef": 3762.5303999999996,
+    "stop": 3557.73135,
+    "msg_id": 151,
+    "tarih": "2026-12-27 14:31"
+  },
+  "LINEAUSDT_4h_LONG": {
+    "sembol": "LINEAUSDT",
+    "periyot": "4h",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 0.001703,
+    "hedef": 0.0018549999999999999,
+    "stop": 0.00163488,
+    "msg_id": 152,
+    "tarih": "2026-12-27 14:31"
+  },
+  "SENTUSDT_4h_LONG": {
+    "sembol": "SENTUSDT",
+    "periyot": "4h",
+    "yon": "LONG",
+    "formasyon": "Yükselen Üçgen",
+    "giris": 0.02873,
+    "hedef": 0.032236999999999995,
+    "stop": 0.0275808,
+    "msg_id": 153,
+    "tarih": "2026-12-27 14:31"
   }
 }
