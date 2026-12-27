@@ -1753,6 +1753,41 @@ def _sinyal_isle(df, sembol, periyot, sonuc, kategori, aktifler, ozet, xu100_guc
     rr_ok, _, rr = yon_ve_rr_gecerli_mi(fiyat, hedef, stop, periyot)
     if not rr_ok:
         return
+def _sinyal_isle(df, sembol, periyot, sonuc, kategori, aktifler, ozet, xu100_guclu=True, gunluk_ema20_ustu=True):
+    formasyon_ad, boyun, hedef, stop, cizgiler, yon = sonuc
+    fiyat = float(df["Close"].iloc[-1])
+    if yon == "YUKARI" and not xu100_guclu:
+        return
+    if yon == "YUKARI" and periyot in ("1h", "4h") and not gunluk_ema20_ustu:
+        return
+
+    max_stop_pct = PERIYOT_MAX_STOP.get(periyot, 0.030)
+    if yon == "YUKARI":
+        min_izinli_stop = round(fiyat * (1.0 - max_stop_pct), 2)
+        if stop < min_izinli_stop:
+            stop = min_izinli_stop
+    elif yon == "ASAGI":
+        max_izinli_stop = round(fiyat * (1.0 + max_stop_pct), 2)
+        if stop > max_izinli_stop:
+            stop = max_izinli_stop
+
+    rr_ok, _, rr = yon_ve_rr_gecerli_mi(fiyat, hedef, stop, periyot)
+    if not rr_ok:
+        return
+
+    # XU100 Kompozit Güç & Pozitif Uyumsuzluk Kontrolü
+    kompozit_ok, kompozit_not = xu100_kompozit_kontrol(df, periyot)
+    if kompozit_ok and yon == "YUKARI":
+        formasyon_ad = f"{formasyon_ad} • {kompozit_not}"
+
+    anahtar = f"{sembol}_{periyot}_{kategori}_{formasyon_ad}_{yon}"
+    uyari_listesi = ozet.setdefault("uyarilar", [])
+    if anahtar in uyari_listesi:
+        return
+    mevcut = aktifler.get(anahtar)
+    if mevcut and mevcut.get("durum") == "AKTIF":
+        return
+        
     anahtar = f"{sembol}_{periyot}_{kategori}_{formasyon_ad}_{yon}"
     uyari_listesi = ozet.setdefault("uyarilar", [])
     if anahtar in uyari_listesi:
