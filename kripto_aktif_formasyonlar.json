@@ -1494,5 +1494,71 @@
     "stop": 61.01892,
     "msg_id": 165,
     "tarih": "2026-12-27 16:40"
+  },
+  "HOLOUSDT_1h_SHORT": {
+    "sembol": "HOLOUSDT",
+    "periyot": "1h",
+    "yon": "SHORT",
+    "formasyon": "Fib Tepe Reddi SHORT",
+    "giris": 0.0374,
+    "hedef": 0.0343404,
+    "stop": 0.0384472,
+    "msg_id": 166,
+    "tarih": "2026-12-27 17:26"
+  },
+  "COWUSDT_15m_LONG": {
+    "sembol": "COWUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 0.1163,
+    "hedef": 0.1205,
+    "stop": 0.1142066,
+    "msg_id": 167,
+    "tarih": "2026-12-27 17:26"
+  },
+  "ALGOUSDT_4h_SHORT": {
+    "sembol": "ALGOUSDT",
+    "periyot": "4h",
+    "yon": "SHORT",
+    "formasyon": "İkili Tepe",
+    "giris": 0.1055,
+    "hedef": 0.09590000000000001,
+    "stop": 0.10972,
+    "msg_id": 168,
+    "tarih": "2026-12-27 17:26"
+  },
+  "XAUTUSDT_1h_LONG": {
+    "sembol": "XAUTUSDT",
+    "periyot": "1h",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 3627.28,
+    "hedef": 3773.3311999999996,
+    "stop": 3570.6348500000004,
+    "msg_id": 169,
+    "tarih": "2026-12-27 17:26"
+  },
+  "HOLOUSDT_4h_SHORT": {
+    "sembol": "HOLOUSDT",
+    "periyot": "4h",
+    "yon": "SHORT",
+    "formasyon": "Fib Tepe Reddi SHORT",
+    "giris": 0.0374,
+    "hedef": 0.033082799999999996,
+    "stop": 0.03889600000000001,
+    "msg_id": 170,
+    "tarih": "2026-12-27 17:26"
+  },
+  "SYNUSDT_15m_LONG": {
+    "sembol": "SYNUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 0.07928,
+    "hedef": 0.0825712,
+    "stop": 0.07785296,
+    "msg_id": 171,
+    "tarih": "2026-12-27 17:26"
   }
 }
