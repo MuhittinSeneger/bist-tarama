@@ -232,7 +232,7 @@ def hisse_analiz_et(sembol, hafiza_sozluk):
         if not net_kar or not ozkaynak or ozkaynak[0] <= 0:
             return None
 
-        # 3. Videodaki 3'lü Excel Puanlama Formülü (+15 Tavan Sınırı)
+                # 3. Eksik F/K ve PD/DD Otomatik Hesaplama + 3'lü Excel Puanlama
         fk = float(info.get("trailingPE") or info.get("peRatio") or 0)
         pddd = float(info.get("priceToBook") or info.get("pbRatio") or 0)
         sermaye_son = odenmis_sermaye[0] if (odenmis_sermaye and odenmis_sermaye[0] > 0) else float(info.get("sharesOutstanding") or 1)
@@ -243,6 +243,9 @@ def hisse_analiz_et(sembol, hafiza_sozluk):
         yillik_net_kar_tahmin = sum(net_kar[:4]) if len(net_kar) >= 4 else (net_kar[0] * 4)
         ozsermaye_karliligi = (yillik_net_kar_tahmin / ozkaynak[0]) * 100.0
         hbk_son = hbk[0] if hbk else (yillik_net_kar_tahmin / sermaye_son if sermaye_son > 0 else 0)
+
+        if fk <= 0 and hbk_son > 0:
+            fk = fiyat / hbk_son
 
         puan_1 = (ozsermaye_karliligi / 10.0) - pddd
         puan_2 = ((yillik_net_kar_tahmin / sermaye_son) * 10.0 / fiyat) - 1.0 if sermaye_son > 0 else 0.0
@@ -318,7 +321,7 @@ def hisse_analiz_et(sembol, hafiza_sozluk):
         elif "Dönüşüm" not in marj_senaryo and (fk > 45.0 or pddd > 10.0):
             carpan_bonus = -2.5
 
-        # 7. Gelecek Çeyrek Beklenti İvmesi (Son 2 Çeyrek + Mevsimsellik + Yatırım)
+        # 7. Gelecek Çeyrek Beklenti İvmesi
         beklenti_puani = 0.0
         if len(net_kar) >= 3 and net_kar[0] > net_kar[1] > net_kar[2]:
             beklenti_puani += 3.0
@@ -331,9 +334,37 @@ def hisse_analiz_et(sembol, hafiza_sozluk):
         if marj_artiyor and not tek_seferlik_mi:
             beklenti_puani += 2.0
 
+        # 8. 6'lı Bileşke Hedef Eder Fiyat (TL), Prim Potansiyeli (%) ve Bedelsiz Potansiyeli (%)
+        degerlemeler = []
+        ref_fk, ref_pddd = 8.5, 1.85
+        if fk > 0:
+            degerlemeler.append((ref_fk / fk) * fiyat)
+        if pddd > 0:
+            degerlemeler.append((ref_pddd / pddd) * fiyat)
+        if ozsermaye_karliligi > 0 and pddd > 0:
+            degerlemeler.append(((ozsermaye_karliligi / 10.0) / pddd) * fiyat)
+        if sermaye_son > 0:
+            if yillik_net_kar_tahmin > 0:
+                degerlemeler.append((yillik_net_kar_tahmin * ref_fk) / sermaye_son)
+            yillik_ebit = sum(esas_faal_kar[:4]) if len(esas_faal_kar) >= 4 else (ebit_0 * 4)
+            if yillik_ebit > 0:
+                degerlemeler.append(((yillik_ebit / sermaye_son) * ref_pddd) * fiyat / 10.0)
+            yillik_favok = sum(favok[:4]) if len(favok) >= 4 else ((favok[0] * 4) if favok else 0)
+            net_borc_val = (toplam_borc[0] - nakit[0]) if (toplam_borc and nakit) else 0.0
+            if yillik_favok > 0:
+                favok_eder = ((yillik_favok * 7.5) - net_borc_val) / sermaye_son
+                if favok_eder > 0:
+                    degerlemeler.append(favok_eder)
+
+        gecerli_deg = [min(max(d, fiyat * 0.25), fiyat * 3.5) for d in degerlemeler if d > 0]
+        hedef_eder = round(sum(gecerli_deg) / len(gecerli_deg), 2) if gecerli_deg else fiyat
+        potansiyel_pct = round(((hedef_eder - fiyat) / fiyat) * 100.0, 1) if fiyat > 0 else 0.0
+        bedelsiz_pct = round(max(((ozkaynak[0] - sermaye_son) / sermaye_son) * 100.0, 0.0), 1) if sermaye_son > 0 else 0.0
+
         genel_skor = round(bilanco_puan + excel_toplam_puan + senaryo_bonus + carpan_bonus, 2)
 
-        if ("Süper Büyüme" in marj_senaryo or "Dönüşüm" in marj_senaryo) and bilanco_puan >= 6 and "ALIM BÖLGESİ" in teknik_durum:
+        # Öncelik Kategorisi Belirleme (PD/DD > 15 olanlar 2. İzleme Listesine alınır)
+        if ("Süper Büyüme" in marj_senaryo or "Dönüşüm" in marj_senaryo) and bilanco_puan >= 6 and "ALIM BÖLGESİ" in teknik_durum and 0 < pddd <= 15.0:
             oncelik_grup = 1
             oncelik_etiket = "1. ÖNCELİKLİ ALIM"
         elif ("Süper Büyüme" in marj_senaryo or "Dönüşüm" in marj_senaryo) and bilanco_puan >= 6 and "ÖNCEDEN FİYATLANMIŞ" not in teknik_durum:
@@ -348,6 +379,9 @@ def hisse_analiz_et(sembol, hafiza_sozluk):
             "son_donem": son_donem,
             "aciklanma_etiket": aciklanma_etiket,
             "fiyat": round(fiyat, 2),
+            "hedef_eder": hedef_eder,
+            "potansiyel_pct": potansiyel_pct,
+            "bedelsiz_pct": bedelsiz_pct,
             "fk": round(fk, 1) if fk > 0 else 0.0,
             "pddd": round(pddd, 2),
             "roe": round(ozsermaye_karliligi, 1),
@@ -455,6 +489,9 @@ def renkli_excel_olustur(aciklanan_list, bekleyen_list, tum_list, dosya_yolu):
                 "Tespit Fiyatı (TL)": x["tespit_fiyat"],
                 "Güncel Fiyat (TL)": x["fiyat"],
                 "Radar Getiri (%)": x["radar_getiri"],
+                "Hedef Eder (TL)": x["hedef_eder"],
+                "Prim Potansiyeli (%)": x["potansiyel_pct"],
+                "Bedelsiz Potansiyeli (%)": x["bedelsiz_pct"],
                 "Bilanço Puanı (12)": x["bilanco_puan"],
                 "Faaliyet Kâr Durumu": x["marj_senaryo"],
                 "F/K": x["fk"] if x["fk"] > 0 else "-",
@@ -462,9 +499,9 @@ def renkli_excel_olustur(aciklanan_list, bekleyen_list, tum_list, dosya_yolu):
                 "Özsermaye Kârlılığı (%)": x["roe"],
                 "Teknik Konum": x["teknik_durum"],
                 "RSI (14)": x["rsi"],
-                "20G Prim (%)": x["prim_20g"],
                 "Toplam Skor": x["genel_skor"],
             })
+
         return pd.DataFrame(satirlar)
 
     with pd.ExcelWriter(dosya_yolu, engine="openpyxl") as writer:
@@ -570,11 +607,12 @@ def main():
     tum_sirali = sorted(sonuclar, key=lambda x: (x["oncelik_grup"], -x["genel_skor"]))
 
     top_aciklanan = aciklananlar[:18]
-    kolonlar_1 = ["HİSSE • AÇIKLANMA", "TESPİT -> GÜNCEL", "BİLANÇO", "F/K | PD/DD", "FAALİYET KÂR DURUMU", "20G PRİM / RSI", "TEKNİK KONUM", "SKOR"]
+    kolonlar_1 = ["HİSSE • AÇIKLANMA", "TESPİT -> GÜNCEL", "BİLANÇO", "F/K | PD/DD", "FAALİYET KÂR DURUMU", "HEDEF EDER (POT.)", "TEKNİK KONUM", "SKOR | RSI"]
     rows_1 = []
     for x in top_aciklanan:
         s_bg, t_bg = _kategori_rozet_bilgisi(x["marj_senaryo"], x["teknik_durum"])
         r_renk = "#4ade80" if x["radar_getiri"] > 0 else ("#f87171" if x["radar_getiri"] < 0 else "#cbd5e1")
+        pot_renk = "#4ade80" if x["potansiyel_pct"] > 0 else "#f87171"
         fk_str = f"{x['fk']:.1f}" if x["fk"] > 0 else "-"
         rows_1.append([
             (f"{x['sembol']} ({x['son_donem'][:7]} • {x['aciklanma_etiket']})", "#ffffff", None),
@@ -582,10 +620,11 @@ def main():
             (f"{x['bilanco_puan']}/12", "#38bdf8", None),
             (f"{fk_str} | {x['pddd']:.2f}", "#e2e8f0", None),
             (x["marj_senaryo"], "#ffffff", s_bg),
-            (f"%{x['prim_20g']:+.1f} | {x['rsi']}", "#cbd5e1", None),
+            (f"{x['hedef_eder']:.2f} TL (%{x['potansiyel_pct']:+.1f})", pot_renk, None),
             (f"{x['teknik_ikon']} {x['teknik_durum']}", "#ffffff", t_bg),
-            (f"{x['genel_skor']:.1f}", "#4ade80", None),
+            (f"{x['genel_skor']:.1f} | {x['rsi']:.0f}", "#4ade80", None),
         ])
+
 
     gorsel_tablo_ciz(
         baslik="BİLANÇOSU AÇIKLANAN TEMEL ANALİZ LİDERLERİ (SAYFA 1/2)",
@@ -602,21 +641,23 @@ def main():
     time.sleep(1.0)
 
     top_bekleyen = bekleyenler[:18]
-    kolonlar_2 = ["HİSSE • SON DÖNEM", "TESPİT -> GÜNCEL", "BİLANÇO", "BEKLENTİ", "FAALİYET KÂR DURUMU", "20G PRİM / RSI", "TEKNİK GİRİŞ DURUMU", "SKOR"]
+    kolonlar_2 = ["HİSSE • SON DÖNEM", "TESPİT -> GÜNCEL", "BİLANÇO", "BEKLENTİ", "FAALİYET KÂR DURUMU", "HEDEF EDER (POT.)", "TEKNİK GİRİŞ DURUMU", "SKOR | RSI"]
     rows_2 = []
     for x in top_bekleyen:
         s_bg, t_bg = _kategori_rozet_bilgisi(x["marj_senaryo"], x["teknik_durum"])
         r_renk = "#4ade80" if x["radar_getiri"] > 0 else ("#f87171" if x["radar_getiri"] < 0 else "#cbd5e1")
+        pot_renk = "#4ade80" if x["potansiyel_pct"] > 0 else "#f87171"
         rows_2.append([
             (f"{x['sembol']} ({x['son_donem'][:7]})", "#ffffff", None),
             (x["radar_metin"], r_renk, None),
             (f"{x['bilanco_puan']}/12", "#38bdf8", None),
             (f"★ {x['beklenti_puani']:.1f}", "#facc15", None),
             (x["marj_senaryo"], "#ffffff", s_bg),
-            (f"%{x['prim_20g']:+.1f} | {x['rsi']}", "#cbd5e1", None),
+            (f"{x['hedef_eder']:.2f} TL (%{x['potansiyel_pct']:+.1f})", pot_renk, None),
             (f"{x['teknik_ikon']} {x['teknik_durum']}", "#ffffff", t_bg),
-            (f"{x['genel_skor']:.1f}", "#c084fc", None),
+            (f"{x['genel_skor']:.1f} | {x['rsi']:.0f}", "#c084fc", None),
         ])
+
 
     gorsel_tablo_ciz(
         baslik="BİLANÇO BEKLENTİ RADARI — GELECEK ÇEYREK ÖNGÖRÜ LİSTESİ (SAYFA 2/2)",
