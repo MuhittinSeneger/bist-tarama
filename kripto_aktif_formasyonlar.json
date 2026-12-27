@@ -1,1 +1,13 @@
-{ }
+{
+  "PROMUSDT_1d_LONG": {
+    "sembol": "PROMUSDT",
+    "periyot": "1d",
+    "yon": "LONG",
+    "formasyon": "Fib Dip Bölgesi LONG",
+    "giris": 4.266,
+    "hedef": 5.711496,
+    "stop": 4.0953599999999994,
+    "msg_id": 172,
+    "tarih": "2026-12-27 17:58"
+  }
+}
