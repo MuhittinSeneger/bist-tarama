@@ -42,8 +42,9 @@ BAR_SAYISI = 120
 HARIC_STABLE = {
     "USDCUSDT", "FDUSDUSDT", "TUSDUSDT", "USDPUSDT", "DAIUSDT",
     "EURUSDT", "AEURUSDT", "BUSDUSDT", "USTCUSDT", "USDEUSDT",
-    "BFUSDUSDT", "USD1USDT", "XUSDUSDT",
+    "BFUSDUSDT", "USD1USDT", "XUSDUSDT", "RLUSDUSDT", "USDGUSDT",
 }
+
 
 def tr_simdi():
     return datetime.now(timezone(timedelta(hours=3)))
