@@ -1,0 +1,50 @@
+{
+  "ASGYO": {
+    "bilanco_puan": 7,
+    "excel_puan": 34.13,
+    "marj_senaryo": "S1: Dikkat (Marj Erimesi)",
+    "teknik_durum": "DİPTE / ALIM BÖLGESİ"
+  },
+  "SAMAT": {
+    "bilanco_puan": 7,
+    "excel_puan": 13.11,
+    "marj_senaryo": "S3: Compounder (Kâr+Marj↑)",
+    "teknik_durum": "DİPTE / ALIM BÖLGESİ"
+  },
+  "PAGYO": {
+    "bilanco_puan": 7,
+    "excel_puan": 6.25,
+    "marj_senaryo": "S3: Compounder (Kâr+Marj↑)",
+    "teknik_durum": "DİPTE / ALIM BÖLGESİ"
+  },
+  "SURGY": {
+    "bilanco_puan": 7,
+    "excel_puan": 8.22,
+    "marj_senaryo": "S1: Dikkat (Marj Erimesi)",
+    "teknik_durum": "DİPTE / ALIM BÖLGESİ"
+  },
+  "AVPGY": {
+    "bilanco_puan": 7,
+    "excel_puan": 4.44,
+    "marj_senaryo": "S3: Compounder (Kâr+Marj↑)",
+    "teknik_durum": "DİPTE / ALIM BÖLGESİ"
+  },
+  "AAGYO": {
+    "bilanco_puan": 8,
+    "excel_puan": 3.2,
+    "marj_senaryo": "S3: Compounder (Kâr+Marj↑)",
+    "teknik_durum": "ÖNCEDEN FİYATLANMIŞ"
+  },
+  "GEDZA": {
+    "bilanco_puan": 8,
+    "excel_puan": 2.84,
+    "marj_senaryo": "S3: Compounder (Kâr+Marj↑)",
+    "teknik_durum": "DÜŞÜŞ / DİP ARAYIŞI"
+  },
+  "PKENT": {
+    "bilanco_puan": 8,
+    "excel_puan": 1.01,
+    "marj_senaryo": "S3: Compounder (Kâr+Marj↑)",
+    "teknik_durum": "DİPTE / ALIM BÖLGESİ"
+  }
+}
