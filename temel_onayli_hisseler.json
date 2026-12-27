@@ -20,13 +20,6 @@
     "teknik_durum": "DİPTE / ALIM BÖLGESİ",
     "oncelik_etiket": "1. ÖNCELİKLİ ALIM"
   },
-  "KONYA": {
-    "bilanco_puan": 8,
-    "excel_puan": -10.0,
-    "marj_senaryo": "Süper Büyüme (Kâr+Marj↑)",
-    "teknik_durum": "DİPTE / ALIM BÖLGESİ",
-    "oncelik_etiket": "1. ÖNCELİKLİ ALIM"
-  },
   "TEKTU": {
     "bilanco_puan": 7,
     "excel_puan": -10.0,
@@ -53,6 +46,13 @@
     "excel_puan": 4.37,
     "marj_senaryo": "Süper Büyüme (Kâr+Marj↑)",
     "teknik_durum": "TRENDDE (İZLE)",
+    "oncelik_etiket": "2. İZLEME LİSTESİ"
+  },
+  "KONYA": {
+    "bilanco_puan": 8,
+    "excel_puan": -10.0,
+    "marj_senaryo": "Süper Büyüme (Kâr+Marj↑)",
+    "teknik_durum": "DİPTE / ALIM BÖLGESİ",
     "oncelik_etiket": "2. İZLEME LİSTESİ"
   }
 }
