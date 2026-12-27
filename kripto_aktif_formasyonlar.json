@@ -1,1 +1,13 @@
-{}
+{
+  "BIGTIMEUSDT_1d_LONG": {
+    "sembol": "BIGTIMEUSDT",
+    "periyot": "1d",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 0.00497,
+    "hedef": 0.006299999999999999,
+    "stop": 0.0047712,
+    "msg_id": 215,
+    "tarih": "2026-12-28 02:22"
+  }
+}
