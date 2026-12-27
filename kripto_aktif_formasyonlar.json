@@ -21,15 +21,15 @@
     "msg_id": 173,
     "tarih": "2026-12-27 18:23"
   },
-  "DYMUSDT_4h_LONG": {
-    "sembol": "DYMUSDT",
-    "periyot": "4h",
-    "yon": "LONG",
-    "formasyon": "İkili Dip",
-    "giris": 0.00917,
-    "hedef": 0.010689999999999998,
-    "stop": 0.00891324,
-    "msg_id": 174,
-    "tarih": "2026-12-27 18:23"
+  "PSGUSDT_15m_SHORT": {
+    "sembol": "PSGUSDT",
+    "periyot": "15m",
+    "yon": "SHORT",
+    "formasyon": "İkili Tepe",
+    "giris": 0.257,
+    "hedef": 0.239,
+    "stop": 0.25957,
+    "msg_id": 182,
+    "tarih": "2026-12-27 19:25"
   }
 }
