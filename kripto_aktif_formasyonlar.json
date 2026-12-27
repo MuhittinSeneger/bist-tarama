@@ -966,5 +966,71 @@
     "stop": 0.00470316,
     "msg_id": 101,
     "tarih": "2026-12-27 08:35"
+  },
+  "ANTBUSDT_15m_SHORT": {
+    "sembol": "ANTBUSDT",
+    "periyot": "15m",
+    "yon": "SHORT",
+    "formasyon": "İkili Tepe",
+    "giris": 157.1,
+    "hedef": 150.336,
+    "stop": 159.68995,
+    "msg_id": 102,
+    "tarih": "2026-12-27 09:34"
+  },
+  "TAOUSDT_15m_LONG": {
+    "sembol": "TAOUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "Alçalan Kama",
+    "giris": 181.5,
+    "hedef": 189.26,
+    "stop": 178.233,
+    "msg_id": 103,
+    "tarih": "2026-12-27 09:34"
+  },
+  "UNIUSDT_15m_LONG": {
+    "sembol": "UNIUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 4.585,
+    "hedef": 4.7204,
+    "stop": 4.50247,
+    "msg_id": 104,
+    "tarih": "2026-12-27 09:34"
+  },
+  "UNIUSDT_1h_LONG": {
+    "sembol": "UNIUSDT",
+    "periyot": "1h",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 4.585,
+    "hedef": 4.789,
+    "stop": 4.45662,
+    "msg_id": 105,
+    "tarih": "2026-12-27 09:34"
+  },
+  "INJUSDT_15m_LONG": {
+    "sembol": "INJUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 5.201,
+    "hedef": 5.40404,
+    "stop": 5.107381999999999,
+    "msg_id": 106,
+    "tarih": "2026-12-27 09:34"
+  },
+  "MONUSDT_15m_LONG": {
+    "sembol": "MONUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "Alçalan Kama",
+    "giris": 0.008882,
+    "hedef": 0.00925728,
+    "stop": 0.008722124,
+    "msg_id": 107,
+    "tarih": "2026-12-27 09:34"
   }
 }
