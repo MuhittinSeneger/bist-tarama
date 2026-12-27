@@ -405,11 +405,19 @@ def grafik_ciz(df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, 
         linewidths=[1.4, 1.3, 1.4],
     )
 
-    fig, axes = mpf.plot(
-        df, type="candle", style=style, volume=True, addplot=addplots,
-        hlines=hlines_dict, panel_ratios=(5, 1.3, 1.5), figsize=(14.8, 7.6),
-        returnfig=True, tight_layout=False
+    fig_mpf, axes = mpf.plot(
+        df,
+        type="candle",
+        style=style,
+        volume=True,
+        addplot=addplots,
+        hlines=hlines_dict,
+        panel_ratios=(5.5, 1.5, 1.4),
+        xlim=(-1, len(df) + 5),
+        figsize=(14.2, 7.4),
+        returnfig=True,
     )
+    fig_mpf.patch.set_facecolor(bg_ana)
 
     if cizgiler:
         for c in cizgiler:
@@ -418,55 +426,39 @@ def grafik_ciz(df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, 
                 ys = [float(p[1]) for p in c]
                 axes[0].plot(xs, ys, color="#38bdf8", linewidth=1.8, alpha=0.95)
 
-    # Tüm panellerin sağında tam 5 mumluk boşluk bırak
-    for ax_p in axes:
-        ax_p.set_xlim(-1, len(df) + 5)
+    # BIST kodundaki birebir eksen konumlandırma (Sol sıfıra yakın + sağda 7 mumluk net boşluk + sağ eksen rakamları)
+    for ax_sub in axes:
+        pos = ax_sub.get_position()
+        ax_sub.set_position([0.02, pos.y0, 0.635, pos.height])
+        ax_sub.set_xlim(-1, len(df) + 6)
 
-    # Sol kenarı sıfıra yaklaştır, sağ tarafta fiyat rakamları için alan aç
-    fig.subplots_adjust(left=0.015, right=0.71, top=0.90, bottom=0.11)
-
-    # Sağ eksen (fiyat, hacim, RSI) rakamlarını görünür ve okunaklı yap
-    for idx_a, ax_p in enumerate(axes):
-        if idx_a % 2 == 1:  # Sağ ikiz eksenler (Price, Volume, RSI)
-            ax_p.yaxis.tick_right()
-            ax_p.tick_params(axis="y", labelleft=False, labelright=True, colors="#cbd5e1", labelsize=8.5, pad=3)
+    for idx_a, ax_sub in enumerate(axes):
+        if idx_a % 2 == 1:
+            ax_sub.yaxis.tick_right()
+            ax_sub.yaxis.set_label_position("right")
+            ax_sub.tick_params(axis="y", labelleft=False, labelright=True, colors="#cbd5e1", labelsize=8.5, pad=3)
         else:
-            ax_p.tick_params(axis="y", labelleft=False, labelright=False)
+            ax_sub.tick_params(axis="y", labelleft=False, labelright=False)
 
-    # Sağ alt köşede taşan son tarih etiketini gizle
-    fig.canvas.draw()
-    for ax_p in axes:
-        lbls = [t.get_text() for t in ax_p.get_xticklabels()]
-        if lbls:
-            lbls[-1] = ""
-            ax_p.set_xticklabels(lbls)
+    ax_rsi = axes[-2]
+    ax_rsi.axhline(70, color="#ef4444", linestyle=":", linewidth=0.8, alpha=0.7)
+    ax_rsi.axhline(30, color="#22c55e", linestyle=":", linewidth=0.8, alpha=0.7)
+    ax_rsi.set_ylim(10, 90)
+    ax_rsi.text(0.01, 0.82, f"RSI(14): {rsi}", transform=ax_rsi.transAxes, color="#ffffff", fontsize=8, fontweight="bold")
 
-    # Üst Sol Başlık ve Sağ Rozet
     yon_ek = "" if yon in formasyon_ad else f" ({yon})"
-    fig.text(
-        0.015, 0.945,
-        f"{sembol}  |  {etiket}  |  {formasyon_ad}{yon_ek} • {durum_etiket}",
-        color="#ffffff", fontsize=10.5, fontweight="bold", va="center"
-    )
-    fig.text(
-        0.745, 0.945,
-        " [15M / 1S / 4S / G] MSNGR BOT ",
-        color="#38bdf8", fontsize=8.8, fontweight="bold", ha="right", va="center",
-        bbox=dict(boxstyle="round,pad=0.30", facecolor="#0f172a", edgecolor="#1e3a8a", linewidth=1.1)
-    )
-
-    axes[4].text(0.01, 0.85, f"RSI(14): {rsi}", transform=axes[4].transAxes, color="#e2e8f0", fontsize=8.5, fontweight="bold")
-    fig.text(0.36, 0.50, "MSNGR", color="#ffffff", alpha=0.035, fontsize=68, fontweight="bold", ha="center", va="center", rotation=18)
-
+    fig_mpf.text(0.02, 0.945, f"{sembol}  |  {etiket}  |  {formasyon_ad}{yon_ek} • {durum_etiket}", color="#ffffff", fontsize=10.5, fontweight="bold")
+    fig_mpf.text(0.70, 0.945, "[15M / 1S / 4S / G] MSNGR BOT", color="#ffffff", fontsize=9.0, fontweight="bold", ha="right", bbox=dict(boxstyle="round,pad=0.3", facecolor="#1e293b", edgecolor="#38bdf8"))
+    fig_mpf.text(0.35, 0.52, "MSNGR", fontsize=95, fontweight="bold", color="#ffffff", alpha=0.055, ha="center", va="center", rotation=22)
 
     # Sağ Bilgi Kartı (FTMUSDT Tasarımı)
-    ax_card = fig.add_axes([0.765, 0.06, 0.215, 0.89])
+    ax_card = fig_mpf.add_axes([0.725, 0.08, 0.255, 0.82])
     ax_card.set_facecolor(bg_kart)
     ax_card.set_xticks([])
     ax_card.set_yticks([])
-    for sp in ax_card.spines.values():
-        sp.set_edgecolor(border_renk)
-        sp.set_linewidth(1.2)
+    for spine in ax_card.spines.values():
+        spine.set_edgecolor(border_renk)
+        spine.set_linewidth(1.2)
 
     ax_card.text(0.5, 0.935, f"{sembol}", color="#ffffff", fontsize=16, fontweight="bold", ha="center", va="center")
     ax_card.text(
@@ -493,8 +485,8 @@ def grafik_ciz(df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, 
 
     ax_card.text(0.5, 0.045, "Yatırım Tavsiyesi Değildir.", color="#f59e0b", fontsize=8.5, fontweight="bold", ha="center", va="center")
 
-    fig.savefig(dosya, dpi=140, facecolor=bg_ana)
-    plt.close(fig)
+    fig_mpf.savefig(dosya, dpi=150, bbox_inches="tight", facecolor=bg_ana)
+    plt.close(fig_mpf)
     return dosya
 
 
