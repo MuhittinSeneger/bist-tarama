@@ -5,7 +5,48 @@
   "rapor_gonderildi": false,
   "haftalik_gonderildi": false,
   "aylik_gonderildi": false,
-  "yeni": [],
+  "yeni": [
+    {
+      "sembol": "ECILC",
+      "periyot": "GÜNLÜK",
+      "periyot_kisa": "GÜNLÜK",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "yon": "YUKARI",
+      "ikon": "●",
+      "fark_str": "%+0.21",
+      "fiyat": 47.5
+    },
+    {
+      "sembol": "FONET",
+      "periyot": "GÜNLÜK",
+      "periyot_kisa": "GÜNLÜK",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "yon": "YUKARI",
+      "ikon": "●",
+      "fark_str": "%+0.56",
+      "fiyat": 3.57
+    },
+    {
+      "sembol": "INTET",
+      "periyot": "GÜNLÜK",
+      "periyot_kisa": "GÜNLÜK",
+      "formasyon": "Simetrik Üçgen",
+      "yon": "YUKARI",
+      "ikon": "●",
+      "fark_str": "%+0.00",
+      "fiyat": 36.42
+    },
+    {
+      "sembol": "USHOL",
+      "periyot": "GÜNLÜK",
+      "periyot_kisa": "GÜNLÜK",
+      "formasyon": "Alçalan Kama",
+      "yon": "YUKARI",
+      "ikon": "○",
+      "fark_str": "%-0.55",
+      "fiyat": 54.5
+    }
+  ],
   "basarili": [],
   "stop": [],
   "iptal": [],
