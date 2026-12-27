@@ -1164,5 +1164,71 @@
     "stop": 0.0399492,
     "msg_id": 135,
     "tarih": "2026-12-27 11:35"
+  },
+  "AEVOUSDT_15m_SHORT": {
+    "sembol": "AEVOUSDT",
+    "periyot": "15m",
+    "yon": "SHORT",
+    "formasyon": "İkili Tepe",
+    "giris": 0.01497,
+    "hedef": 0.0143712,
+    "stop": 0.015239460000000002,
+    "msg_id": 136,
+    "tarih": "2026-12-27 12:29"
+  },
+  "BTCUSDT_15m_LONG": {
+    "sembol": "BTCUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 49830.81,
+    "hedef": 51417.3424,
+    "stop": 48933.85542,
+    "msg_id": 137,
+    "tarih": "2026-12-27 12:29"
+  },
+  "LTCUSDT_15m_LONG": {
+    "sembol": "LTCUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 42.37,
+    "hedef": 43.6548,
+    "stop": 41.60733999999999,
+    "msg_id": 138,
+    "tarih": "2026-12-27 12:29"
+  },
+  "TRXUSDT_15m_SHORT": {
+    "sembol": "TRXUSDT",
+    "periyot": "15m",
+    "yon": "SHORT",
+    "formasyon": "İkili Tepe",
+    "giris": 0.2873,
+    "hedef": 0.275008,
+    "stop": 0.29171099999999994,
+    "msg_id": 139,
+    "tarih": "2026-12-27 12:29"
+  },
+  "WLDUSDT_15m_SHORT": {
+    "sembol": "WLDUSDT",
+    "periyot": "15m",
+    "yon": "SHORT",
+    "formasyon": "Yükselen Kama",
+    "giris": 0.255,
+    "hedef": 0.24430000000000002,
+    "stop": 0.25959,
+    "msg_id": 140,
+    "tarih": "2026-12-27 12:29"
+  },
+  "ALGOUSDT_15m_LONG": {
+    "sembol": "ALGOUSDT",
+    "periyot": "15m",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 0.109,
+    "hedef": 0.11366,
+    "stop": 0.107038,
+    "msg_id": 141,
+    "tarih": "2026-12-27 12:29"
   }
 }
