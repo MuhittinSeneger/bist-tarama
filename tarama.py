@@ -29,24 +29,14 @@ ARSIV_DOSYASI = "islem_arsivi.json"
 PERYODIK_GORSEL_DOSYASI = "periyodik_performans.png"
 
 ENDEKSLER = ["XU030", "XU100"]
-SEKTOR_LISTESI = [
-    ("XBANK", "Bankacılık"),
-    ("XUSIN", "Sınai"),
-    ("XUMAL", "Mali"),
-    ("XUHIZ", "Hizmetler"),
-    ("XHOLD", "Holding"),
-    ("XULAS", "Ulaştırma"),
-    ("XUTEK", "Teknoloji"),
-    ("XGMYO", "GYO"),
-    ("XELKT", "Elektrik"),
-    ("XGIDA", "Gıda İçecek"),
-]
 
-MIN_RR_ORANI = 1.75
-MIN_HACIM_ORANI = 1.3
+MIN_RR_ORANI = 2.50              # Stop mesafesinin en az 2.5 katı hedef şartı
+MIN_HACIM_ORANI = 1.35           # Kırılım mumu ortalamanın en az %35 üzerinde olmalı
 KIRILIM_ALT_YAKINLIK_PCT = 0.006
 KIRILIM_UST_TOLERANS_PCT = 0.012
-PERIYOT_MAX_STOP = {"1h": 0.030, "4h": 0.040, "1d": 0.055}  # Periyoda göre esnek stop
+PERIYOT_MAX_STOP = {"1h": 0.020, "4h": 0.030, "1d": 0.040}  # Daraltılmış periyot stop tavanı
+PERIYOT_MIN_HEDEF_PCT = {"1h": 0.040, "4h": 0.060, "1d": 0.080}  # Minimum hedef kâr oranı
+
 MIN_GUNLUK_TL_HACIM = 30_000_000
 MAX_PDDD = 20.0
 BAR_SAYISI = 120
@@ -475,7 +465,7 @@ def hacim_orani_hesapla(df, periyot=20):
     son = df["Volume"].iloc[-1]
     return round(float(son / ort), 2) if (ort and ort > 0) else 0.0
 
-def yon_ve_rr_gecerli_mi(fiyat, hedef, stop):
+def yon_ve_rr_gecerli_mi(fiyat, hedef, stop, periyot="1d"):
     if fiyat <= 0 or hedef <= 0 or stop <= 0:
         return False, None, None
     if hedef > fiyat > stop:
@@ -488,8 +478,16 @@ def yon_ve_rr_gecerli_mi(fiyat, hedef, stop):
     odul = abs(hedef - fiyat)
     if risk <= 0:
         return False, None, None
+
+    # Minimum hedef kâr yüzdesi kontrolü
+    hedef_pct = odul / fiyat
+    min_hedef = PERIYOT_MIN_HEDEF_PCT.get(periyot, 0.060)
+    if hedef_pct < min_hedef:
+        return False, None, None
+
     rr = round(odul / risk, 2)
     return rr >= MIN_RR_ORANI, yon, rr
+
 
 def sinyal_filtreden_gecer_mi(df, fiyat, boyun, yon, hacim_orani, sembol=""):
     if sembol not in ENDEKSLER and MIN_HACIM_ORANI > 0:
@@ -1341,14 +1339,16 @@ def gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet, rapor_etiket="GÜN SONU
             hedef_mi = bool(item.get("hedef_gecildi"))
             yildiz = "♦ " if cift_mi else ("▲ " if hedef_mi else "")
             satir_renk = "#fbbf24" if cift_mi else ("#86efac" if hedef_mi else "#f8fafc")
-            form_kisa = (
+                        form_kisa = (
                 item.get("formasyon", "")
                 .replace("Düşen Trend Kırılımı", "Düşen Trend")
                 .replace("Fib Dip Bölgesi AL", "Fib Dip AL")
                 .replace("Fib Golden Zone AL", "Golden Zone")
+                .replace("(Erken)", "(Erk)")
             )
             sol = f"{yildiz}{item['sembol']} ({pa}) • {form_kisa}"
-            rows.append((sol[:32], f"%{kp:+.2f}", "#16a34a" if kp >= 0 else "#dc2626", satir_renk))
+            rows.append((sol[:28], f"%{kp:+.2f}", "#16a34a" if kp >= 0 else "#dc2626", satir_renk))
+
         if not rows:
             rows.append(("Aktif Sinyal Yok", "-", "#64748b", "#94a3b8"))
         return rows
@@ -1663,7 +1663,7 @@ def _sinyal_isle(df, sembol, periyot, sonuc, kategori, aktifler, ozet, xu100_guc
         if stop > max_izinli_stop:
             stop = max_izinli_stop
 
-    rr_ok, _, rr = yon_ve_rr_gecerli_mi(fiyat, hedef, stop)
+    rr_ok, _, rr = yon_ve_rr_gecerli_mi(fiyat, hedef, stop, periyot)
     if not rr_ok:
         return
     anahtar = f"{sembol}_{periyot}_{kategori}_{formasyon_ad}_{yon}"
