@@ -1330,7 +1330,7 @@ def gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet, rapor_etiket="GÜN SONU
     klasik_list = [x for x in aktif_list if any(k in x.get("formasyon", "") for k in ("TOBO", "İkili Dip", "Fincan Kulp"))]
     fibo_list = [x for x in aktif_list if "Fib" in x.get("formasyon", "")]
 
-    def _tek_satir_hazirla(kaynak_list):
+def _tek_satir_hazirla(kaynak_list):
         rows = []
         for item in kaynak_list:
             pa = kisa_map.get(item.get("periyot", "1d"), "G")
@@ -1339,7 +1339,7 @@ def gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet, rapor_etiket="GÜN SONU
             hedef_mi = bool(item.get("hedef_gecildi"))
             yildiz = "♦ " if cift_mi else ("▲ " if hedef_mi else "")
             satir_renk = "#fbbf24" if cift_mi else ("#86efac" if hedef_mi else "#f8fafc")
-                        form_kisa = (
+            form_kisa = (
                 item.get("formasyon", "")
                 .replace("Düşen Trend Kırılımı", "Düşen Trend")
                 .replace("Fib Dip Bölgesi AL", "Fib Dip AL")
@@ -1348,18 +1348,16 @@ def gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet, rapor_etiket="GÜN SONU
             )
             sol = f"{yildiz}{item['sembol']} ({pa}) • {form_kisa}"
             rows.append((sol[:28], f"%{kp:+.2f}", "#16a34a" if kp >= 0 else "#dc2626", satir_renk))
-
         if not rows:
             rows.append(("Aktif Sinyal Yok", "-", "#64748b", "#94a3b8"))
         return rows
-
-    s4_rows = []
+        s4_rows = []
     for item in hedef_ustu_list:
         pa = kisa_map.get(item.get("periyot", "1d"), "G")
         cift_mi = bool(item.get("cift_onay"))
         yildiz = "♦ " if cift_mi else "▲ "
         satir_renk = "#fbbf24" if cift_mi else "#86efac"
-        s4_rows.append((f"{yildiz}{item['sembol']} ({pa}) • 1.Hedef"[:32], f"%{item['kz_pct']:+.2f}", "#16a34a", satir_renk))
+        s4_rows.append((f"{yildiz}{item['sembol']} ({pa}) • 1.Hedef"[:28], f"%{item['kz_pct']:+.2f}", "#16a34a", satir_renk))
     for item in kapanan_list:
         raw_p = str(item.get("periyot_kisa", "G"))
         pa = "1S" if "1" in raw_p else ("4S" if "4" in raw_p else "G")
@@ -1371,7 +1369,7 @@ def gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet, rapor_etiket="GÜN SONU
             .replace("MALİYET STOP", "Maliyet")
         )
         rozet_k = "#16a34a" if kp >= 1.0 else ("#0284c7" if kp >= -0.3 else "#dc2626")
-        s4_rows.append((f"• {item['sembol']} ({pa}) • {durum_ad}"[:32], f"%{kp:+.2f}", rozet_k, "#f8fafc"))
+        s4_rows.append((f"• {item['sembol']} ({pa}) • {durum_ad}"[:28], f"%{kp:+.2f}", rozet_k, "#f8fafc"))
     if not s4_rows:
         s4_rows.append(("Bugün Kapanan İşlem Yok", "-", "#64748b", "#94a3b8"))
 
@@ -1442,6 +1440,10 @@ def gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet, rapor_etiket="GÜN SONU
                 files={"document": doc_f},
                 timeout=35,
             )
+        os.remove(GUNSONU_GORSEL_2)
+
+
+
         
 # ==================== TELEGRAM & HİBRİT İZ SÜREN STOP TAKİBİ ====================
 def _tg_istek_retry(url, data=None, files=None, deneme=3):
