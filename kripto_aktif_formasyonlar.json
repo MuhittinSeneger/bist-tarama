@@ -11,32 +11,6 @@
     "tarih": "2026-12-28 03:34",
     "maliyete_cekildi": true
   },
-  "PUMPUSDT_1h_SHORT": {
-    "sembol": "PUMPUSDT",
-    "periyot": "1h",
-    "yon": "SHORT",
-    "formasyon": "Fib Tepe Reddi SHORT",
-    "giris": 0.003319,
-    "hedef": 0.003093066,
-    "stop": 0.003118,
-    "msg_id": 220,
-    "tarih": "2026-12-28 03:34",
-    "maliyete_cekildi": true,
-    "hedef_gecildi": true
-  },
-  "VTHOUSDT_1h_SHORT": {
-    "sembol": "VTHOUSDT",
-    "periyot": "1h",
-    "yon": "SHORT",
-    "formasyon": "Fib Tepe Reddi SHORT",
-    "giris": 0.000437,
-    "hedef": 0.000394326,
-    "stop": 0.000397,
-    "msg_id": 221,
-    "tarih": "2026-12-28 04:56",
-    "maliyete_cekildi": true,
-    "hedef_gecildi": true
-  },
   "PROMUSDT_1h_SHORT": {
     "sembol": "PROMUSDT",
     "periyot": "1h",
@@ -143,8 +117,9 @@
     "formasyon": "Fib Dip Bölgesi LONG",
     "giris": 0.04763,
     "hedef": 0.05698074,
-    "stop": 0.04677266,
+    "stop": 0.04763,
     "msg_id": 247,
-    "tarih": "2026-12-28 14:38"
+    "tarih": "2026-12-28 14:38",
+    "maliyete_cekildi": true
   }
 }
