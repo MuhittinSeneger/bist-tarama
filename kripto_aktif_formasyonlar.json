@@ -18,10 +18,11 @@
     "formasyon": "Fib Tepe Reddi SHORT",
     "giris": 0.003319,
     "hedef": 0.003093066,
-    "stop": 0.003319,
+    "stop": 0.003118,
     "msg_id": 220,
     "tarih": "2026-12-28 03:34",
-    "maliyete_cekildi": true
+    "maliyete_cekildi": true,
+    "hedef_gecildi": true
   },
   "VTHOUSDT_1h_SHORT": {
     "sembol": "VTHOUSDT",
@@ -30,10 +31,11 @@
     "formasyon": "Fib Tepe Reddi SHORT",
     "giris": 0.000437,
     "hedef": 0.000394326,
-    "stop": 0.000437,
+    "stop": 0.000397,
     "msg_id": 221,
     "tarih": "2026-12-28 04:56",
-    "maliyete_cekildi": true
+    "maliyete_cekildi": true,
+    "hedef_gecildi": true
   },
   "PROMUSDT_1h_SHORT": {
     "sembol": "PROMUSDT",
@@ -67,5 +69,49 @@
     "stop": 0.008944148,
     "msg_id": 230,
     "tarih": "2026-12-28 07:56"
+  },
+  "ZROUSDT_1d_LONG": {
+    "sembol": "ZROUSDT",
+    "periyot": "1d",
+    "yon": "LONG",
+    "formasyon": "Düşen Trend Kırılımı",
+    "giris": 0.55,
+    "hedef": 1.177,
+    "stop": 0.53508,
+    "msg_id": 236,
+    "tarih": "2026-12-28 09:58"
+  },
+  "ANTBUSDT_4h_SHORT": {
+    "sembol": "ANTBUSDT",
+    "periyot": "4h",
+    "yon": "SHORT",
+    "formasyon": "Simetrik Üçgen",
+    "giris": 154.77,
+    "hedef": 131.7465,
+    "stop": 159.10356000000002,
+    "msg_id": 237,
+    "tarih": "2026-12-28 09:58"
+  },
+  "UNIUSDT_1h_SHORT": {
+    "sembol": "UNIUSDT",
+    "periyot": "1h",
+    "yon": "SHORT",
+    "formasyon": "İkili Tepe",
+    "giris": 4.447,
+    "hedef": 4.197,
+    "stop": 4.527046,
+    "msg_id": 238,
+    "tarih": "2026-12-28 09:58"
+  },
+  "VTHOUSDT_4h_LONG": {
+    "sembol": "VTHOUSDT",
+    "periyot": "4h",
+    "yon": "LONG",
+    "formasyon": "Fib Golden Zone LONG",
+    "giris": 0.000393,
+    "hedef": 0.00048,
+    "stop": 0.000381996,
+    "msg_id": 239,
+    "tarih": "2026-12-28 09:58"
   }
 }
