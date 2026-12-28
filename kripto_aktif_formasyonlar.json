@@ -6,9 +6,10 @@
     "formasyon": "Yükselen Kama",
     "giris": 4.303,
     "hedef": 3.8526499999999997,
-    "stop": 4.380454,
+    "stop": 4.303,
     "msg_id": 223,
-    "tarih": "2026-12-28 04:56"
+    "tarih": "2026-12-28 04:56",
+    "maliyete_cekildi": true
   },
   "MIRAUSDT_1h_SHORT": {
     "sembol": "MIRAUSDT",
@@ -20,17 +21,6 @@
     "stop": 0.02516496,
     "msg_id": 224,
     "tarih": "2026-12-28 04:57"
-  },
-  "MONUSDT_1h_SHORT": {
-    "sembol": "MONUSDT",
-    "periyot": "1h",
-    "yon": "SHORT",
-    "formasyon": "İkili Tepe",
-    "giris": 0.008786,
-    "hedef": 0.00799,
-    "stop": 0.008944148,
-    "msg_id": 230,
-    "tarih": "2026-12-28 07:56"
   },
   "ZROUSDT_1d_LONG": {
     "sembol": "ZROUSDT",
@@ -98,18 +88,6 @@
     "msg_id": 246,
     "tarih": "2026-12-28 13:43"
   },
-  "CATIUSDT_1h_LONG": {
-    "sembol": "CATIUSDT",
-    "periyot": "1h",
-    "yon": "LONG",
-    "formasyon": "Fib Dip Bölgesi LONG",
-    "giris": 0.04763,
-    "hedef": 0.05698074,
-    "stop": 0.04763,
-    "msg_id": 247,
-    "tarih": "2026-12-28 14:38",
-    "maliyete_cekildi": true
-  },
   "ANTBUSDT_4h_LONG": {
     "sembol": "ANTBUSDT",
     "periyot": "4h",
@@ -153,5 +131,49 @@
     "stop": 0.04440604,
     "msg_id": 257,
     "tarih": "2026-12-28 16:54"
+  },
+  "KORUBUSDT_4h_LONG": {
+    "sembol": "KORUBUSDT",
+    "periyot": "4h",
+    "yon": "LONG",
+    "formasyon": "Fib Golden Zone LONG",
+    "giris": 6.16,
+    "hedef": 7.09,
+    "stop": 5.98752,
+    "msg_id": 261,
+    "tarih": "2026-12-28 17:43"
+  },
+  "SNDKBUSDT_1h_LONG": {
+    "sembol": "SNDKBUSDT",
+    "periyot": "1h",
+    "yon": "LONG",
+    "formasyon": "Alçalan Kama",
+    "giris": 84.09,
+    "hedef": 90.20549999999999,
+    "stop": 82.57638,
+    "msg_id": 262,
+    "tarih": "2026-12-28 17:43"
+  },
+  "ALGOUSDT_4h_LONG": {
+    "sembol": "ALGOUSDT",
+    "periyot": "4h",
+    "yon": "LONG",
+    "formasyon": "Fib Golden Zone LONG",
+    "giris": 0.1039,
+    "hedef": 0.1163,
+    "stop": 0.1009908,
+    "msg_id": 263,
+    "tarih": "2026-12-28 17:44"
+  },
+  "XRPUSDT_4h_SHORT": {
+    "sembol": "XRPUSDT",
+    "periyot": "4h",
+    "yon": "SHORT",
+    "formasyon": "Simetrik Üçgen",
+    "giris": 0.7636,
+    "hedef": 0.6784100000000001,
+    "stop": 0.7849807999999999,
+    "msg_id": 264,
+    "tarih": "2026-12-28 17:44"
   }
 }
