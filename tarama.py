@@ -18,11 +18,13 @@ from scipy.signal import argrelextrema
 # ==================== AYARLAR ====================
 TOKEN = (os.getenv("TELEGRAM_TOKEN") or os.getenv("BOT_TOKEN") or "").strip()
 CHAT_ID = (os.getenv("TELEGRAM_CHAT_ID") or os.getenv("CHAT_ID") or "").strip()
+BIST_KONU_ID = 3  # Telegram grubundaki "BIST Formasyon..." sekmesinin Topic ID'si
 
 TAKIP_DOSYASI = "aktif_formasyonlar.json"
 OZET_DOSYASI = "gunluk_ozet.json"
 SABAH_GORSEL_1 = "sabah_bulteni_1.png"
 SABAH_GORSEL_2 = "sabah_bulteni_2_kap.png"
+ACILIS_GORSEL = "acilis_yol_haritasi.png"
 ARSIV_DOSYASI = "islem_arsivi.json"
 PERYODIK_GORSEL_DOSYASI = "periyodik_performans.png"
 
@@ -32,8 +34,8 @@ MIN_RR_ORANI = 2.50              # Stop mesafesinin en az 2.5 katı hedef şart�
 MIN_HACIM_ORANI = 1.35           # Kırılım mumu ortalamanın en az %35 üzerinde olmalı
 KIRILIM_ALT_YAKINLIK_PCT = 0.006
 KIRILIM_UST_TOLERANS_PCT = 0.012
-PERIYOT_MAX_STOP = {"1h": 0.020, "4h": 0.030, "1d": 0.040}  # Daraltılmış periyot stop tavanı
-PERIYOT_MIN_HEDEF_PCT = {"1h": 0.040, "4h": 0.060, "1d": 0.080}  # Minimum hedef kâr oranı
+PERIYOT_MAX_STOP = {"1h": 0.020, "4h": 0.030, "1d": 0.040}
+PERIYOT_MIN_HEDEF_PCT = {"1h": 0.040, "4h": 0.060, "1d": 0.080}
 
 MIN_GUNLUK_TL_HACIM = 30_000_000
 MAX_PDDD = 20.0
@@ -71,7 +73,7 @@ def ozet_yukle():
     varsayilan = {
         "tarih": bugun,
         "sabah_gonderildi": False,
-        "ogle_gonderildi": False,
+        "acilis_gonderildi": False,
         "rapor_gonderildi": False,
         "haftalik_gonderildi": False,
         "aylik_gonderildi": False,
@@ -132,7 +134,7 @@ def tedbirli_hisseleri_al() -> set:
     tedbirliler = set()
     try:
         url = "https://borsaistanbul.com"
-        resp = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=12)
+        resp = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=10)
         if resp.ok and resp.text:
             tablolar = pd.read_html(resp.text)
             for df in tablolar:
@@ -245,7 +247,7 @@ def veri_cek(sembol, periyot, deneme=2, tail_limit=BAR_SAYISI):
     gecmis = PERIYOT_GECMIS.get(periyot, "1y")
     for i in range(deneme):
         try:
-            time.sleep(0.16)
+            time.sleep(0.04)
             if sembol.startswith("X") and len(sembol) <= 6:
                 raw = bp.Index(sembol).history(period=gecmis, interval=periyot)
             else:
@@ -256,7 +258,7 @@ def veri_cek(sembol, periyot, deneme=2, tail_limit=BAR_SAYISI):
             return df.tail(tail_limit).copy() if tail_limit else df.copy()
         except Exception as e:
             if "429" in str(e) and i < deneme - 1:
-                time.sleep(2.5 * (i + 1))
+                time.sleep(1.0 * (i + 1))
                 continue
             return None
     return None
@@ -315,9 +317,33 @@ def kuresel_ve_kur_bilgisi_al():
         "BRENT": ("-", 0.0),
         "S&P 500": ("-", 0.0),
         "NASDAQ": ("-", 0.0),
+        "VIX": ("-", 0.0),
     }
     headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
 
+    # 1. borsapy FX modülü
+    bp_map = [
+        ("USD/TRY", ["USD", "USDTRY"]),
+        ("EUR/TRY", ["EUR", "EURTRY"]),
+        ("GRAM ALTIN", ["GA", "GRAM-ALTIN", "XAU"]),
+        ("ONS ALTIN", ["ONS", "XAUUSD"]),
+        ("BRENT", ["BRENT"]),
+    ]
+    for etiket, kodlar in bp_map:
+        for kod in kodlar:
+            try:
+                if hasattr(bp, "FX"):
+                    df_fx = df_normalize(bp.FX(kod).history(period="5d", interval="1d"))
+                    if df_fx is not None and len(df_fx) >= 2:
+                        son = float(df_fx["Close"].iloc[-1])
+                        onc = float(df_fx["Close"].iloc[-2])
+                        deg = ((son - onc) / onc * 100.0) if onc > 0 else 0.0
+                        sonuc[etiket] = (f"{son:,.2f}", round(deg, 2))
+                        break
+            except Exception:
+                continue
+
+    # 2. Yahoo Finance query2
     sembol_map = [
         ("USD/TRY", "USDTRY=X"),
         ("EUR/TRY", "EURTRY=X"),
@@ -325,14 +351,16 @@ def kuresel_ve_kur_bilgisi_al():
         ("BRENT", "BZ=F"),
         ("S&P 500", "%5EGSPC"),
         ("NASDAQ", "%5EIXIC"),
+        ("VIX", "%5EVIX"),
     ]
     for etiket, kod in sembol_map:
+        if sonuc[etiket][0] != "-":
+            continue
         try:
             url = f"https://yahoo.com{kod}?range=5d&interval=1d"
             resp = requests.get(url, headers=headers, timeout=10)
             if resp.ok:
-                data = resp.json()
-                res = data["chart"]["result"][0]
+                res = resp.json()["chart"]["result"][0]
                 meta = res["meta"]
                 closes = [c for c in res["indicators"]["quote"][0]["close"] if c is not None]
                 son = float(meta.get("regularMarketPrice") or (closes[-1] if closes else 0))
@@ -343,34 +371,21 @@ def kuresel_ve_kur_bilgisi_al():
         except Exception:
             continue
 
+    # 3. Açık Döviz API Yedeği
     try:
-        r_tr = requests.get("https://truncgil.com", headers=headers, timeout=10)
-        if r_tr.ok:
-            d_tr = r_tr.json()
-            eslesme = [
-                ("USD/TRY", ["USD", "ABD DOLARI"]),
-                ("EUR/TRY", ["EUR", "EURO"]),
-                ("GRAM ALTIN", ["gram-altin", "GRA", "GRAM ALTIN"]),
-                ("ONS ALTIN", ["ons", "ONS", "ONS ALTIN"]),
-            ]
-            for hedef_etiket, anahtarlar in eslesme:
-                if sonuc[hedef_etiket][0] != "-" and hedef_etiket != "GRAM ALTIN":
-                    continue
-                for k in anahtarlar:
-                    if k in d_tr and isinstance(d_tr[k], dict):
-                        raw_f = str(d_tr[k].get("Satış") or d_tr[k].get("Selling") or "").replace("$", "").replace("₺", "").strip()
-                        raw_d = str(d_tr[k].get("Değişim") or d_tr[k].get("Change") or "0").replace("%", "").replace(",", ".").strip()
-                        if "," in raw_f and "." in raw_f:
-                            raw_f = raw_f.replace(".", "").replace(",", ".")
-                        elif "," in raw_f:
-                            raw_f = raw_f.replace(",", ".")
-                        f_val = float(raw_f)
-                        if f_val > 0:
-                            sonuc[hedef_etiket] = (f"{f_val:,.2f}", round(float(raw_d or 0), 2))
-                            break
+        r_fx = requests.get("https://er-api.com", headers=headers, timeout=10)
+        if r_fx.ok:
+            rates = r_fx.json().get("rates", {})
+            try_rate = float(rates.get("TRY", 0))
+            eur_rate = float(rates.get("EUR", 0))
+            if try_rate > 0 and sonuc["USD/TRY"][0] == "-":
+                sonuc["USD/TRY"] = (f"{try_rate:,.2f}", 0.0)
+            if try_rate > 0 and eur_rate > 0 and sonuc["EUR/TRY"][0] == "-":
+                sonuc["EUR/TRY"] = (f"{(try_rate / eur_rate):,.2f}", 0.0)
     except Exception:
         pass
 
+    # 4. Gram Altın <-> Ons Altın Hesabı
     try:
         if sonuc["GRAM ALTIN"][0] == "-" and sonuc["ONS ALTIN"][0] != "-" and sonuc["USD/TRY"][0] != "-":
             ons_v = float(sonuc["ONS ALTIN"][0].replace(",", ""))
@@ -437,847 +452,182 @@ def kap_bildirimleri_al():
     except Exception as e:
         print(f"[INFO] KAP akışı pas geçildi: {e}", flush=True)
     return bildirimler
-# ==================== TEKNİK İNDİKATÖRLER & KOMPOZİT TEYİT ====================
-def rsi_serisi_hesapla(close_series, periyot=14):
-    delta = close_series.diff()
-    gain = delta.clip(lower=0)
-    loss = -delta.clip(upper=0)
-    avg_gain = gain.rolling(window=periyot, min_periods=periyot).mean()
-    avg_loss = loss.rolling(window=periyot, min_periods=periyot).mean()
-    rs = avg_gain / avg_loss.replace(0, np.nan)
-    return (100 - (100 / (1 + rs))).fillna(50.0)
-
-def rsi_hesapla(close_series, periyot=14):
-    son = rsi_serisi_hesapla(close_series, periyot).iloc[-1]
-    return round(float(son), 2) if pd.notna(son) else 0.0
-
-def hacim_orani_hesapla(df, periyot=20):
-    if "Volume" not in df.columns or len(df) < periyot + 1:
-        return 0.0
-    ort = df["Volume"].iloc[-(periyot + 1):-1].mean()
-    son = df["Volume"].iloc[-1]
-    return round(float(son / ort), 2) if (ort and ort > 0) else 0.0
-
-def xu100_kompozit_kontrol(df, periyot="1d", df_xu100=None):
-    """
-    Hissenin XU100 endeksine göre göreceli gücünü (Hisse / XU100)
-    ve RSI pozitif uyumsuzluk teyidini kontrol eder.
-    """
-    try:
-        if df is None or len(df) < 35:
-            return False, ""
-
-        # 1. Pozitif Uyumsuzluk Kontrolü (Fiyat dip yaparken RSI daha yüksek dip yapıyorsa)
-        pozitif_uyumsuzluk = False
-        sub = df.tail(35)
-        lows = sub["Low"].to_numpy(dtype=float)
-        rsi_vals = rsi_serisi_hesapla(sub["Close"], 14).to_numpy(dtype=float)
-        dip_noktalar = argrelextrema(lows, np.less_equal, order=3)[0]
-        if len(dip_noktalar) >= 2:
-            d1, d2 = int(dip_noktalar[-2]), int(dip_noktalar[-1])
-            if (d2 - d1) >= 5 and d2 >= len(sub) - 8:
-                if lows[d2] <= lows[d1] * 1.005 and rsi_vals[d2] > rsi_vals[d1] + 2.5:
-                    pozitif_uyumsuzluk = True
-
-        # 2. XU100 Kompozit Göreceli Güç (Hisse / XU100) Kontrolü
-        kompozit_guclu = False
-        if df_xu100 is not None and len(df_xu100) >= 25:
-            ortak = pd.DataFrame({
-                "hisse": df["Close"],
-                "xu": df_xu100["Close"]
-            }).dropna()
-            if len(ortak) >= 25:
-                rs_seri = ortak["hisse"] / ortak["xu"]
-                rs_ema21 = rs_seri.ewm(span=21, adjust=False).mean()
-                if float(rs_seri.iloc[-1]) > float(rs_ema21.iloc[-1]) and float(rs_seri.iloc[-1]) > float(rs_seri.iloc[-5]):
-                    kompozit_guclu = True
-
-        notlar = []
-        if kompozit_guclu:
-            notlar.append("XU100 Kompozit Güçlü")
-        if pozitif_uyumsuzluk:
-            notlar.append("Pozitif Uyumsuzluk")
-
-        if notlar:
-            return True, " + ".join(notlar)
-        return False, ""
-    except Exception:
-        return False, ""
-
-def yon_ve_rr_gecerli_mi(fiyat, hedef, stop, periyot="1d"):
-    if fiyat <= 0 or hedef <= 0 or stop <= 0:
-        return False, None, None
-    if hedef > fiyat > stop:
-        yon = "YUKARI"
-    elif hedef < fiyat < stop:
-        yon = "ASAGI"
-    else:
-        return False, None, None
-    risk = abs(fiyat - stop)
-    odul = abs(hedef - fiyat)
-    if risk <= 0:
-        return False, None, None
-
-    hedef_pct = odul / fiyat
-    min_hedef = PERIYOT_MIN_HEDEF_PCT.get(periyot, 0.060)
-    if hedef_pct < min_hedef:
-        return False, None, None
-
-    rr = round(odul / risk, 2)
-    return rr >= MIN_RR_ORANI, yon, rr
-
-def sinyal_filtreden_gecer_mi(df, fiyat, boyun, yon, hacim_orani, sembol=""):
-    if sembol not in ENDEKSLER and MIN_HACIM_ORANI > 0:
-        if hacim_orani < MIN_HACIM_ORANI:
-            return False, ""
-    if boyun <= 0 or df is None or len(df) < 2:
-        return False, ""
-    son_acilis = float(df["Open"].iloc[-1])
-    son_kapanis = float(df["Close"].iloc[-1])
-    if yon == "YUKARI":
-        if son_kapanis <= son_acilis:
-            return False, ""
-        alt_sinir = boyun * (1.0 - KIRILIM_ALT_YAKINLIK_PCT)
-        ust_sinir = boyun * (1.0 + KIRILIM_UST_TOLERANS_PCT)
-        if not (alt_sinir <= fiyat <= ust_sinir):
-            return False, ""
-        durum_etiket = "KIRILIMA ÇOK YAKIN" if fiyat < boyun else "TAM KIRILIM ANINDA"
-        return True, durum_etiket
-    elif yon == "ASAGI":
-        if son_kapanis >= son_acilis:
-            return False, ""
-        ust_sinir = boyun * (1.0 + KIRILIM_ALT_YAKINLIK_PCT)
-        alt_sinir = boyun * (1.0 - KIRILIM_UST_TOLERANS_PCT)
-        if not (alt_sinir <= fiyat <= ust_sinir):
-            return False, ""
-        durum_etiket = "KIRILIMA ÇOK YAKIN" if fiyat > boyun else "TAM KIRILIM ANINDA"
-        return True, durum_etiket
-    return False, ""
-
-# ==================== ORİJİNAL 8 FORMASYON TESPİTİ ====================
-def formasyon_bul(df, periyot="1d"):
-    max_stop_pct = PERIYOT_MAX_STOP.get(periyot, 0.030)
-    close = df["Close"].to_numpy(dtype=float)
-    high = df["High"].to_numpy(dtype=float)
-    low = df["Low"].to_numpy(dtype=float)
-    idx_str = [pd.Timestamp(t).strftime("%Y-%m-%d %H:%M:%S") for t in df.index]
-    n = len(df)
-    if n < 50:
-        return None
-    fiyat = float(close[-1])
-    order = 5
-    tepe_idx = argrelextrema(high, np.greater_equal, order=order)[0]
-    dip_idx = argrelextrema(low, np.less_equal, order=order)[0]
-    if len(tepe_idx) < 2 or len(dip_idx) < 2:
-        return None
-
-    # 1. İkili Dip
-    if len(dip_idx) >= 2:
-        d1, d2 = int(dip_idx[-2]), int(dip_idx[-1])
-        v1, v2 = float(low[d1]), float(low[d2])
-        ara_tepeler = [int(t) for t in tepe_idx if d1 < t < d2]
-        if ara_tepeler and 8 <= (d2 - d1) <= 85:
-            t_mid = max(ara_tepeler, key=lambda x: high[x])
-            boyun = float(high[t_mid])
-            fark_pct = abs(v1 - v2) / max(v1, v2)
-            if fark_pct <= 0.045 and boyun * 0.992 <= fiyat <= boyun * 1.012:
-                yukseklik = max(boyun - min(v1, v2), fiyat * 0.055)
-                hedef = round(boyun + yukseklik, 2)
-                stop = round(max(min(v1, v2) * 0.985, fiyat * (1.0 - max_stop_pct)), 2)
-                ok, yon, _ = yon_ve_rr_gecerli_mi(fiyat, hedef, stop)
-                if ok:
-                    cizgiler = [
-                        [(idx_str[d1], v1), (idx_str[t_mid], boyun), (idx_str[d2], v2)],
-                        [(idx_str[t_mid], boyun), (idx_str[-1], boyun)],
-                    ]
-                    return ("İkili Dip", round(boyun, 2), hedef, stop, cizgiler, yon)
-
-    # 2. İkili Tepe
-    if len(tepe_idx) >= 2:
-        t1, t2 = int(tepe_idx[-2]), int(tepe_idx[-1])
-        v1, v2 = float(high[t1]), float(high[t2])
-        ara_dipler = [int(d) for d in dip_idx if t1 < d < t2]
-        if ara_dipler and 8 <= (t2 - t1) <= 85:
-            d_mid = min(ara_dipler, key=lambda x: low[x])
-            boyun = float(low[d_mid])
-            fark_pct = abs(v1 - v2) / max(v1, v2)
-            if fark_pct <= 0.045 and boyun * 0.988 <= fiyat <= boyun * 1.008:
-                yukseklik = max(max(v1, v2) - boyun, fiyat * 0.055)
-                hedef = round(boyun - yukseklik, 2)
-                stop = round(min(max(v1, v2) * 1.015, fiyat * (1.0 + max_stop_pct)), 2)
-                ok, yon, _ = yon_ve_rr_gecerli_mi(fiyat, hedef, stop)
-                if ok:
-                    cizgiler = [
-                        [(idx_str[t1], v1), (idx_str[d_mid], boyun), (idx_str[t2], v2)],
-                        [(idx_str[d_mid], boyun), (idx_str[-1], boyun)],
-                    ]
-                    return ("İkili Tepe", round(boyun, 2), hedef, stop, cizgiler, yon)
-
-    # 3. TOBO
-    if len(dip_idx) >= 3:
-        s1, bas, s2 = int(dip_idx[-3]), int(dip_idx[-2]), int(dip_idx[-1])
-        v_s1, v_bas, v_s2 = float(low[s1]), float(low[bas]), float(low[s2])
-        t_sol = [int(t) for t in tepe_idx if s1 < t < bas]
-        t_sag = [int(t) for t in tepe_idx if bas < t < s2]
-        if t_sol and t_sag and (s2 - s1) <= 100:
-            p1, p2 = max(t_sol, key=lambda x: high[x]), max(t_sag, key=lambda x: high[x])
-            boyun = (float(high[p1]) + float(high[p2])) / 2.0
-            if (
-                v_bas < v_s1 * 0.96
-                and v_bas < v_s2 * 0.96
-                and abs(v_s1 - v_s2) / max(v_s1, v_s2) <= 0.12
-                and boyun * 0.992 <= fiyat <= boyun * 1.012
-            ):
-                yukseklik = max(boyun - v_bas, fiyat * 0.055)
-                hedef = round(boyun + yukseklik, 2)
-                stop = round(max(min(v_s1, v_s2) * 0.98, fiyat * (1.0 - max_stop_pct)), 2)
-                ok, yon, _ = yon_ve_rr_gecerli_mi(fiyat, hedef, stop)
-                if ok:
-                    cizgiler = [
-                        [(idx_str[s1], v_s1), (idx_str[bas], v_bas), (idx_str[s2], v_s2)],
-                        [(idx_str[p1], float(high[p1])), (idx_str[p2], float(high[p2]))],
-                    ]
-                    return ("TOBO", round(boyun, 2), hedef, stop, cizgiler, yon)
-
-    # 4. OBO
-    if len(tepe_idx) >= 3:
-        s1, bas, s2 = int(tepe_idx[-3]), int(tepe_idx[-2]), int(tepe_idx[-1])
-        v_s1, v_bas, v_s2 = float(high[s1]), float(high[bas]), float(high[s2])
-        d_sol = [int(d) for d in dip_idx if s1 < d < bas]
-        d_sag = [int(d) for d in dip_idx if bas < d < s2]
-        if d_sol and d_sag and (s2 - s1) <= 100:
-            k1, k2 = min(d_sol, key=lambda x: low[x]), min(d_sag, key=lambda x: low[x])
-            boyun = (float(low[k1]) + float(low[k2])) / 2.0
-            if (
-                v_bas > v_s1 * 1.04
-                and v_bas > v_s2 * 1.04
-                and abs(v_s1 - v_s2) / max(v_s1, v_s2) <= 0.12
-                and boyun * 0.988 <= fiyat <= boyun * 1.008
-            ):
-                yukseklik = max(v_bas - boyun, fiyat * 0.055)
-                hedef = round(boyun - yukseklik, 2)
-                stop = round(min(max(v_s1, v_s2) * 1.02, fiyat * (1.0 + max_stop_pct)), 2)
-                ok, yon, _ = yon_ve_rr_gecerli_mi(fiyat, hedef, stop)
-                if ok:
-                    cizgiler = [
-                        [(idx_str[s1], v_s1), (idx_str[bas], v_bas), (idx_str[s2], v_s2)],
-                        [(idx_str[k1], float(low[k1])), (idx_str[k2], float(low[k2]))],
-                    ]
-                    return ("OBO", round(boyun, 2), hedef, stop, cizgiler, yon)
-
-    # 5. Fincan Kulp (YUKARI)
-    if n >= 70:
-        pencere = min(n, 110)
-        sub_h, sub_l = high[-pencere:], low[-pencere:]
-        kulp_bar = min(18, max(5, pencere // 7))
-        govde_h, govde_l = sub_h[:-kulp_bar], sub_l[:-kulp_bar]
-        kulp_h, kulp_l = sub_h[-kulp_bar:], sub_l[-kulp_bar:]
-        if len(govde_h) >= 40:
-            sol_idx = int(np.argmax(govde_h[: len(govde_h) // 2]))
-            sag_offset = len(govde_h) // 2
-            sag_idx = int(np.argmax(govde_h[sag_offset:])) + sag_offset
-            sol_dudak, sag_dudak = float(govde_h[sol_idx]), float(govde_h[sag_idx])
-            boyun = (sol_dudak + sag_dudak) / 2.0
-            dip_bas, dip_son = min(sol_idx, sag_idx), max(sol_idx, sag_idx)
-            if dip_son - dip_bas >= 15:
-                fincan_dip = float(np.min(govde_l[dip_bas : dip_son + 1]))
-                kulp_dip, kulp_tepe = float(np.min(kulp_l)), float(np.max(kulp_h))
-                dudak_fark = abs(sol_dudak - sag_dudak) / max(boyun, 1e-9)
-                derinlik = (boyun - fincan_dip) / max(boyun, 1e-9)
-                kulp_derinlik = (kulp_tepe - kulp_dip) / max(boyun, 1e-9)
-                if (
-                    dudak_fark <= 0.05
-                    and 0.10 <= derinlik <= 0.45
-                    and 0.02 <= kulp_derinlik <= min(derinlik * 0.55, 0.15)
-                    and kulp_dip > fincan_dip * 1.03
-                    and boyun * 0.994 <= fiyat <= boyun * 1.012
-                ):
-                    yukseklik = max(boyun - fincan_dip, fiyat * 0.055)
-                    hedef = round(boyun + yukseklik, 2)
-                    stop = round(max(kulp_dip * 0.98, fiyat * (1.0 - max_stop_pct)), 2)
-                    ok, yon, _ = yon_ve_rr_gecerli_mi(fiyat, hedef, stop)
-                    if ok:
-                        abs_sol = n - pencere + sol_idx
-                        abs_dip = n - pencere + dip_bas + int(np.argmin(govde_l[dip_bas : dip_son + 1]))
-                        abs_sag = n - pencere + sag_idx
-                        cizgiler = [
-                            [(idx_str[abs_sol], sol_dudak), (idx_str[abs_dip], fincan_dip), (idx_str[abs_sag], sag_dudak)],
-                            [(idx_str[abs_sol], boyun), (idx_str[-1], boyun)],
-                        ]
-                        return ("Fincan Kulp", round(boyun, 2), hedef, stop, cizgiler, yon)
-
-    # 6. Ters Fincan Kulp (ASAGI)
-    if n >= 70:
-        pencere = min(n, 110)
-        sub_h, sub_l = high[-pencere:], low[-pencere:]
-        kulp_bar = min(18, max(5, pencere // 7))
-        govde_h, govde_l = sub_h[:-kulp_bar], sub_l[:-kulp_bar]
-        kulp_h, kulp_l = sub_h[-kulp_bar:], sub_l[-kulp_bar:]
-        if len(govde_l) >= 40:
-            sol_idx = int(np.argmin(govde_l[: len(govde_l) // 2]))
-            sag_offset = len(govde_l) // 2
-            sag_idx = int(np.argmin(govde_l[sag_offset:])) + sag_offset
-            sol_taban, sag_taban = float(govde_l[sol_idx]), float(govde_l[sag_idx])
-            boyun = (sol_taban + sag_taban) / 2.0
-            tepe_bas, tepe_son = min(sol_idx, sag_idx), max(sol_idx, sag_idx)
-            if tepe_son - tepe_bas >= 15:
-                fincan_tepe = float(np.max(govde_h[tepe_bas : tepe_son + 1]))
-                kulp_tepe, kulp_dip = float(np.max(kulp_h)), float(np.min(kulp_l))
-                taban_fark = abs(sol_taban - sag_taban) / max(boyun, 1e-9)
-                yukseklik_pct = (fincan_tepe - boyun) / max(boyun, 1e-9)
-                kulp_yukseklik_pct = (kulp_tepe - kulp_dip) / max(boyun, 1e-9)
-                if (
-                    taban_fark <= 0.05
-                    and 0.10 <= yukseklik_pct <= 0.45
-                    and 0.02 <= kulp_yukseklik_pct <= min(yukseklik_pct * 0.55, 0.15)
-                    and kulp_tepe < fincan_tepe * 0.97
-                    and boyun * 0.988 <= fiyat <= boyun * 1.006
-                ):
-                    yukseklik = max(fincan_tepe - boyun, fiyat * 0.055)
-                    hedef = round(boyun - yukseklik, 2)
-                    stop = round(min(kulp_tepe * 1.02, fiyat * (1.0 + max_stop_pct)), 2)
-                    ok, yon, _ = yon_ve_rr_gecerli_mi(fiyat, hedef, stop)
-                    if ok:
-                        abs_sol = n - pencere + sol_idx
-                        abs_tepe = n - pencere + tepe_bas + int(np.argmax(govde_h[tepe_bas : tepe_son + 1]))
-                        abs_sag = n - pencere + sag_idx
-                        cizgiler = [
-                            [(idx_str[abs_sol], sol_taban), (idx_str[abs_tepe], fincan_tepe), (idx_str[abs_sag], sag_taban)],
-                            [(idx_str[abs_sol], boyun), (idx_str[-1], boyun)],
-                        ]
-                        return ("Ters Fincan Kulp", round(boyun, 2), hedef, stop, cizgiler, yon)
-
-    # 7. Üçgen ve Kama Formasyonları
-    if len(tepe_idx) >= 2 and len(dip_idx) >= 2:
-        t1, t2 = int(tepe_idx[-2]), int(tepe_idx[-1])
-        d1, d2 = int(dip_idx[-2]), int(dip_idx[-1])
-        if (t2 - t1) >= 6 and (d2 - d1) >= 6 and min(t1, d1) >= n - 95:
-            ht1, ht2 = float(high[t1]), float(high[t2])
-            ld1, ld2 = float(low[d1]), float(low[d2])
-            ust_egim = (ht2 - ht1) / max(t2 - t1, 1)
-            alt_egim = (ld2 - ld1) / max(d2 - d1, 1)
-            ust_guncel = ht2 + ust_egim * ((n - 1) - t2)
-            alt_guncel = ld2 + alt_egim * ((n - 1) - d2)
-            genislik_bas = abs(max(ht1, ht2) - min(ld1, ld2))
-            genislik_son = ust_guncel - alt_guncel
-            if genislik_son > 0 and genislik_son < genislik_bas * 0.78:
-                ust_yatay = abs(ht2 - ht1) / max(ht1, 1e-9) <= 0.018
-                alt_yatay = abs(ld2 - ld1) / max(ld1, 1e-9) <= 0.018
-                form_ad, boyun_seviye, yon_aday = None, None, None
-                if ust_yatay and alt_egim > 0 and ust_guncel * 0.994 <= fiyat <= ust_guncel * 1.012:
-                    form_ad, boyun_seviye, yon_aday = "Yükselen Üçgen", ust_guncel, "YUKARI"
-                elif alt_yatay and ust_egim < 0 and alt_guncel * 0.988 <= fiyat <= alt_guncel * 1.006:
-                    form_ad, boyun_seviye, yon_aday = "Alçalan Üçgen", alt_guncel, "ASAGI"
-                elif ust_egim < 0 and alt_egim > 0:
-                    if ust_guncel * 0.994 <= fiyat <= ust_guncel * 1.012:
-                        form_ad, boyun_seviye, yon_aday = "Simetrik Üçgen", ust_guncel, "YUKARI"
-                    elif alt_guncel * 0.988 <= fiyat <= alt_guncel * 1.006:
-                        form_ad, boyun_seviye, yon_aday = "Simetrik Üçgen", alt_guncel, "ASAGI"
-                elif ust_egim < 0 and alt_egim < 0 and abs(ust_egim) > abs(alt_egim) * 1.15:
-                    if ust_guncel * 0.994 <= fiyat <= ust_guncel * 1.012:
-                        form_ad, boyun_seviye, yon_aday = "Alçalan Kama", ust_guncel, "YUKARI"
-                elif ust_egim > 0 and alt_egim > 0 and alt_egim > ust_egim * 1.15:
-                    if alt_guncel * 0.988 <= fiyat <= alt_guncel * 1.006:
-                        form_ad, boyun_seviye, yon_aday = "Yükselen Kama", alt_guncel, "ASAGI"
-                if form_ad and boyun_seviye:
-                    yukseklik = max(genislik_bas * 0.85, fiyat * 0.055)
-                    if yon_aday == "YUKARI":
-                        hedef = round(boyun_seviye + yukseklik, 2)
-                        stop = round(max(min(ld2, alt_guncel) * 0.985, fiyat * (1.0 - max_stop_pct)), 2)
-                    else:
-                        hedef = round(boyun_seviye - yukseklik, 2)
-                        stop = round(min(max(ht2, ust_guncel) * 1.015, fiyat * (1.0 + max_stop_pct)), 2)
-                    ok, yon, _ = yon_ve_rr_gecerli_mi(fiyat, hedef, stop)
-                    if ok:
-                        cizgiler = [
-                            [(idx_str[t1], ht1), (idx_str[-1], round(ust_guncel, 2))],
-                            [(idx_str[d1], ld1), (idx_str[-1], round(alt_guncel, 2))],
-                        ]
-                        return (form_ad, round(boyun_seviye, 2), hedef, stop, cizgiler, yon)
-
-    # 8. Düşen Trend Kırılımı (YUKARI)
-    if len(tepe_idx) >= 2:
-        t1, t2 = int(tepe_idx[-2]), int(tepe_idx[-1])
-        ht1, ht2 = float(high[t1]), float(high[t2])
-        if 8 <= (t2 - t1) <= 95 and ht1 > ht2 * 1.03 and t2 < (n - 2):
-            egim = (ht2 - ht1) / float(t2 - t1)
-            ihlal_var = False
-            for k in range(t1 + 1, t2):
-                cizgi_k = ht1 + egim * (k - t1)
-                if float(close[k]) > cizgi_k * 1.008:
-                    ihlal_var = True
-                    break
-            if not ihlal_var:
-                kirilim_seviye = ht1 + egim * ((n - 1) - t1)
-                if kirilim_seviye > 0 and kirilim_seviye * 0.994 <= fiyat <= kirilim_seviye * 1.012:
-                    ara_dipler = [float(low[d]) for d in dip_idx if t1 <= d < n]
-                    son_dip = min(ara_dipler) if ara_dipler else float(np.min(low[t1:]))
-                    hedef = round(max(ht1, kirilim_seviye + (ht1 - son_dip) * 0.65), 2)
-                    stop = round(max(son_dip * 0.98, fiyat * (1.0 - max_stop_pct)), 2)
-                    ok, yon, _ = yon_ve_rr_gecerli_mi(fiyat, hedef, stop)
-                    if ok:
-                        cizgiler = [
-                            [(idx_str[t1], ht1), (idx_str[-1], round(kirilim_seviye, 2))],
-                        ]
-                        return ("Düşen Trend Kırılımı", round(kirilim_seviye, 2), hedef, stop, cizgiler, yon)
-    return None
-# ==================== ORİJİNAL FİBONACCİ SİNYAL TESPİTİ ====================
-def fib_sinyal_bul(df, pencere=80, periyot="1d"):
-    max_stop_pct = PERIYOT_MAX_STOP.get(periyot, 0.030)
-    if df is None or len(df) < pencere:
-        return None
-    sub = df.tail(pencere)
-    high = sub["High"].to_numpy(dtype=float)
-    low = sub["Low"].to_numpy(dtype=float)
-    close = sub["Close"].to_numpy(dtype=float)
-    idx_str = [pd.Timestamp(t).strftime("%Y-%m-%d %H:%M:%S") for t in sub.index]
-    fiyat = float(close[-1])
-    onceki_fiyat = float(close[-2])
-
-    # SENARYO 0: FİBO AYNA (-21.4 / -38.2) DİP DÖNÜŞÜ
-    if len(sub) >= 35:
-        ana_sub = sub.iloc[:-12]
-        a_high = ana_sub["High"].to_numpy(dtype=float)
-        a_low = ana_sub["Low"].to_numpy(dtype=float)
-        i_tepe = int(np.argmax(a_high))
-        i_dip0 = int(np.argmin(a_low))
-        if i_tepe < i_dip0:
-            seviye_100 = float(a_high[i_tepe])
-            seviye_0 = float(a_low[i_dip0])
-            dalga_boyu = seviye_100 - seviye_0
-            if dalga_boyu > 0:
-                ayna_214 = seviye_0 - dalga_boyu * 0.214
-                ayna_382 = seviye_0 - dalga_boyu * 0.382
-                hedef_382 = seviye_0 + dalga_boyu * 0.382
-                hedef_618 = seviye_0 + dalga_boyu * 0.618
-                son_dip = float(np.min(low[-12:]))
-                if ayna_382 * 0.985 <= son_dip <= ayna_214 * 1.015:
-                    tetik_seviye = ayna_214 if fiyat < seviye_0 else seviye_0
-                    if tetik_seviye * 0.992 <= fiyat <= tetik_seviye * 1.020 and fiyat > onceki_fiyat:
-                        hedef = round(hedef_382 if hedef_382 > fiyat * 1.055 else hedef_618, 2)
-                        stop = round(max(son_dip * 0.985, fiyat * (1.0 - max_stop_pct)), 2)
-                        ok, yon, _ = yon_ve_rr_gecerli_mi(fiyat, hedef, stop, periyot)
-                        if ok:
-                            cizgiler = [
-                                [(idx_str[i_tepe], seviye_100), (idx_str[i_dip0], seviye_0)],
-                                [(idx_str[i_dip0], seviye_0), (idx_str[-1], seviye_0)],
-                                [(idx_str[-6], ayna_214), (idx_str[-1], ayna_214)],
-                            ]
-                            return ("Fib Ayna (-21.4) AL", round(tetik_seviye, 2), hedef, stop, cizgiler, yon)
-
-    i_hi = int(np.argmax(high))
-    i_lo = int(np.argmin(low))
-
-    # SENARYO A: Düşüş Bacağına Çekilen Fib -> Dip Bölgesi Dönüşü (+21.4 -> 38.2 / 61.8)
-    if i_hi < i_lo:
-        hi_val = float(high[i_hi])
-        lo_val = float(low[i_lo])
-        fark = hi_val - lo_val
-        if fark <= 0:
-            return None
-        tetik_0214 = lo_val + fark * 0.214
-        hedef_0382 = lo_val + fark * 0.382
-        hedef_0618 = lo_val + fark * 0.618
-        if float(np.min(low[-12:])) <= lo_val * 1.025 and tetik_0214 * 0.994 <= fiyat <= tetik_0214 * 1.012:
-            hedef = round(hedef_0382 if hedef_0382 > fiyat * 1.055 else hedef_0618, 2)
-            stop = round(max(lo_val * 0.975, fiyat * (1.0 - max_stop_pct)), 2)
-            ok, yon, _ = yon_ve_rr_gecerli_mi(fiyat, hedef, stop, periyot)
-            if ok:
-                cizgiler = [
-                    [(idx_str[i_hi], hi_val), (idx_str[i_lo], lo_val)],
-                    [(idx_str[i_lo], tetik_0214), (idx_str[-1], tetik_0214)],
-                ]
-                return ("Fib Dip Bölgesi AL", round(tetik_0214, 2), hedef, stop, cizgiler, yon)
-
-    # SENARYO B: Yükseliş Bacağına Çekilen Fib -> Golden Zone (0.50-0.618) Desteği veya Tepe Reddi
-    if i_lo < i_hi:
-        lo_val = float(low[i_lo])
-        hi_val = float(high[i_hi])
-        fark = hi_val - lo_val
-        if fark <= 0:
-            return None
-        fib_0382 = hi_val - fark * 0.382
-        fib_0500 = hi_val - fark * 0.500
-        fib_0618 = hi_val - fark * 0.618
-
-        if fib_0618 * 0.985 <= float(np.min(low[-6:])) <= fib_0500 * 1.015 and fib_0500 * 0.994 <= fiyat <= fib_0500 * 1.012:
-            hedef = round(hi_val, 2)
-            stop = round(max(fib_0618 * 0.975, fiyat * (1.0 - max_stop_pct)), 2)
-            ok, yon, _ = yon_ve_rr_gecerli_mi(fiyat, hedef, stop, periyot)
-            if ok:
-                cizgiler = [
-                    [(idx_str[i_lo], lo_val), (idx_str[i_hi], hi_val)],
-                    [(idx_str[-6], fib_0500), (idx_str[-1], fib_0500)],
-                ]
-                return ("Fib Golden Zone AL", round(fib_0500, 2), hedef, stop, cizgiler, yon)
-
-        if float(np.max(high[-12:])) >= hi_val * 0.98 and fib_0382 * 0.988 <= fiyat <= fib_0382 * 1.006:
-            hedef = round(hi_val - fark * 0.786, 2)
-            stop = round(min(hi_val * 1.02, fiyat * (1.0 + max_stop_pct)), 2)
-            ok, yon, _ = yon_ve_rr_gecerli_mi(fiyat, hedef, stop, periyot)
-            if ok:
-                cizgiler = [
-                    [(idx_str[i_lo], lo_val), (idx_str[i_hi], hi_val)],
-                    [(idx_str[-6], fib_0382), (idx_str[-1], fib_0382)],
-                ]
-                return ("Fib Tepe Reddi SAT", round(fib_0382, 2), hedef, stop, cizgiler, yon)
-
-    return None
-
-# ==================== ORİJİNAL KOYU TERMİNAL + MSNGR SİNYAL KARTI GRAFİK ====================
-def grafik_ciz(df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, yon, durum_etiket, rr, rsi, hacim_orani, skor=7, fk_str="-", pddd_str="-"):
-    dosya = f"grafik_{sembol}_{periyot}.png"
-    etiket = PERIYOT_ETIKET.get(periyot, periyot)
-    stop_yuzde_bilgi = int(round(PERIYOT_MAX_STOP.get(periyot, 0.030) * 100))
-    hacim_var = bool("Volume" in df.columns and float(df["Volume"].fillna(0).sum()) > 0.0)
-    fiyat = float(df["Close"].iloc[-1])
-    onceki = float(df["Close"].iloc[-2]) if len(df) >= 2 else fiyat
-    degisim_pct = ((fiyat - onceki) / onceki * 100.0) if onceki > 0 else 0.0
-    bg_ana = "#0b1120"
-    bg_kart = "#111827"
-    bg_kutu = "#1e293b"
-    border_renk = "#334155"
-    mc = mpf.make_marketcolors(
-        up="#10b981", down="#f43f5e", edge="inherit", wick="inherit",
-        volume={"up": "#10b981", "down": "#f43f5e"},
-    )
-    style = mpf.make_mpf_style(
-        base_mpf_style="nightclouds",
-        marketcolors=mc,
-        facecolor=bg_ana,
-        figcolor=bg_ana,
-        gridcolor="#1e293b",
-        gridstyle=":",
-        rc={"axes.edgecolor": border_renk, "xtick.color": "#94a3b8", "ytick.color": "#94a3b8"},
-    )
-    ema20 = df["Close"].ewm(span=20, adjust=False).mean()
-    ema50 = df["Close"].ewm(span=50, adjust=False).mean()
-    rsi_ser = rsi_serisi_hesapla(df["Close"], 14)
-    addplots = [
-        mpf.make_addplot(ema20, panel=0, color="#38bdf8", width=1.3),
-        mpf.make_addplot(ema50, panel=0, color="#f59e0b", width=1.3),
-        mpf.make_addplot(rsi_ser, panel=2 if hacim_var else 1, color="#818cf8", width=1.2, ylabel="RSI"),
-    ]
-    hlines_dict = dict(
-        hlines=[hedef, boyun, stop],
-        colors=["#22c55e", "#f59e0b", "#ef4444"],
-        linestyle=["--", "-.", "--"],
-        linewidths=[1.4, 1.3, 1.4],
-    )
-    alines_kwargs = {}
-    if cizgiler:
-        valid_lines = []
-        for c in cizgiler:
-            if isinstance(c, list) and len(c) >= 2:
-                pts = [(pd.Timestamp(p[0]), float(p[1])) for p in c]
-                valid_lines.append(pts)
-        if valid_lines:
-            alines_kwargs["alines"] = dict(
-                alines=valid_lines,
-                colors=["#38bdf8"] * len(valid_lines),
-                linewidths=[1.8] * len(valid_lines),
-                alpha=0.95,
-            )
-    try:
-        panel_oranlari = (5.5, 1.5, 1.4) if hacim_var else (6.0, 1.6)
-        fig_mpf, axes = mpf.plot(
-            df,
-            type="candle",
-            style=style,
-            volume=hacim_var,
-            addplot=addplots,
-            hlines=hlines_dict,
-            panel_ratios=panel_oranlari,
-            xlim=(-1, len(df) + 5),
-            figsize=(14.2, 7.4),
-            returnfig=True,
-            **alines_kwargs,
-        )
-        fig_mpf.patch.set_facecolor(bg_ana)
-        for ax_sub in axes:
-            pos = ax_sub.get_position()
-            ax_sub.set_position([0.065, pos.y0, 0.625, pos.height])
-            ax_sub.set_xlim(-1, len(df) + 7)
-        ax_rsi = axes[-2] if hacim_var else axes[-1]
-        ax_rsi.axhline(70, color="#ef4444", linestyle=":", linewidth=0.8, alpha=0.7)
-        ax_rsi.axhline(30, color="#22c55e", linestyle=":", linewidth=0.8, alpha=0.7)
-        ax_rsi.set_ylim(10, 90)
-        ax_rsi.text(0.01, 0.82, f"RSI(14): {rsi}", transform=ax_rsi.transAxes, color="#ffffff", fontsize=8, fontweight="bold")
-        fig_mpf.text(0.055, 0.945, f"{sembol}  |  {etiket}  |  {formasyon_ad} ({yon}) • {durum_etiket}", color="#ffffff", fontsize=10.5, fontweight="bold")
-        fig_mpf.text(0.675, 0.945, "[1 SAAT / 4 SAAT / GÜNLÜK] MSNGR BOT", color="#ffffff", fontsize=9.2, fontweight="bold", ha="right", bbox=dict(boxstyle="round,pad=0.3", facecolor="#1e293b", edgecolor="#38bdf8"))
-        fig_mpf.text(0.37, 0.52, "MSNGR", fontsize=95, fontweight="bold", color="#ffffff", alpha=0.055, ha="center", va="center", rotation=22)
-        ax_card = fig_mpf.add_axes([0.72, 0.08, 0.255, 0.82])
-        ax_card.set_facecolor(bg_kart)
-        ax_card.set_xticks([])
-        ax_card.set_yticks([])
-        for spine in ax_card.spines.values():
-            spine.set_edgecolor(border_renk)
-            spine.set_linewidth(1.2)
-        ax_card.text(0.06, 0.945, "((•)) MSNGR SİNYAL KARTI", color="#ffffff", fontsize=10.5, fontweight="bold", ha="left", va="center")
-        skor_bg = "#15803d" if skor >= 8 else ("#b45309" if skor >= 6 else "#475569")
-        ax_card.text(0.94, 0.945, f" ★ {skor}/10 ", color="#ffffff", fontsize=9.0, fontweight="bold", ha="right", va="center", bbox=dict(boxstyle="round,pad=0.25", facecolor=skor_bg, edgecolor="none"))
-        hero_box = patches.FancyBboxPatch((0.05, 0.81), 0.90, 0.095, boxstyle="round,pad=0.01", facecolor=bg_kutu, edgecolor=border_renk, linewidth=1.0)
-        ax_card.add_patch(hero_box)
-        ax_card.text(0.09, 0.858, f"{fiyat:.2f} TL", color="#ffffff", fontsize=16, fontweight="bold", ha="left", va="center")
-        deg_bg = "#16a34a" if degisim_pct >= 0 else "#dc2626"
-        deg_ok = "▲" if degisim_pct >= 0 else "▼"
-        ax_card.text(0.91, 0.858, f" %{degisim_pct:+.2f} {deg_ok} ", color="#ffffff", fontsize=9.5, fontweight="bold", ha="right", va="center", bbox=dict(boxstyle="round,pad=0.32", facecolor=deg_bg, edgecolor="none"))
-        durum_bg = "#16a34a" if "TAM KIRILIM" in durum_etiket else "#d97706"
-        ax_card.text(0.06, 0.755, "Durum:", color="#cbd5e1", fontsize=9.0, ha="left", va="center")
-        ax_card.text(0.24, 0.755, f" ● {durum_etiket} ", color="#ffffff", fontsize=7.8, fontweight="bold", ha="left", va="center", bbox=dict(boxstyle="round,pad=0.28", facecolor=durum_bg, edgecolor="none"))
-        ax_card.text(0.06, 0.70, "Formasyon:", color="#cbd5e1", fontsize=9.0, ha="left", va="center")
-        ax_card.text(0.34, 0.70, f"{formasyon_ad} ({yon})", color="#38bdf8", fontsize=9.0, fontweight="bold", ha="left", va="center")
-        bar_y = 0.585
-        ax_card.plot([0.07, 0.93], [bar_y, bar_y], color="#334155", linewidth=5.0, solid_capstyle="round")
-        aralik = abs(hedef - stop) if abs(hedef - stop) > 1e-6 else 1.0
-        oran = np.clip(abs(fiyat - stop) / aralik, 0.05, 0.95)
-        fiyat_x = 0.07 + oran * 0.86
-        ax_card.plot([0.07, fiyat_x], [bar_y, bar_y], color="#22c55e", linewidth=5.0, solid_capstyle="round")
-        ax_card.plot(fiyat_x, bar_y, marker="o", markersize=8, color="#ffffff", markeredgecolor="#22c55e", markeredgewidth=2)
-        ax_card.text(fiyat_x, bar_y + 0.035, f"Giriş: {fiyat:.2f}", color="#ffffff", fontsize=8.8, fontweight="bold", ha="center")
-        ax_card.text(0.07, bar_y - 0.04, f"Stop: {stop:.2f}", color="#ef4444", fontsize=8.5, fontweight="bold", ha="left")
-        ax_card.text(0.93, bar_y - 0.04, f"Hedef: {hedef:.2f}", color="#22c55e", fontsize=8.5, fontweight="bold", ha="right")
-        hedef_pct = ((hedef - fiyat) / fiyat * 100.0) if fiyat > 0 else 0.0
-        stop_pct = ((stop - fiyat) / fiyat * 100.0) if fiyat > 0 else 0.0
-        seviyeler = [
-            ("Kırılım Eşiği:", f"{boyun:.2f} TL", "#ffffff", 0.475),
-            ("1. Hedef (İz Süren):", f"{hedef:.2f} TL (%{hedef_pct:+.2f})", "#22c55e", 0.420),
-            (f"Stop (Max %{stop_yuzde_bilgi}):", f"{stop:.2f} TL (%{stop_pct:+.2f})", "#ef4444", 0.365),
-        ]
-        for lbl, val, clr, yp in seviyeler:
-            ax_card.text(0.06, yp, lbl, color="#cbd5e1", fontsize=9.0, ha="left", va="center")
-            ax_card.text(0.94, yp, val, color=clr, fontsize=9.0, fontweight="bold", ha="right", va="center")
-            ax_card.plot([0.06, 0.94], [yp - 0.025, yp - 0.025], color="#1e293b", linewidth=0.9)
-        kutular = [
-            ("Risk / Ödül (R/R):", f"{rr}", 0.06, 0.215),
-            ("Hacim Oranı:", f"{hacim_orani}x", 0.52, 0.215),
-            ("RSI (14):", f"{rsi}", 0.06, 0.105),
-            ("F/K | PD/DD:", f"{fk_str} | {pddd_str}", 0.52, 0.105),
-        ]
-        for k_baslik, k_deger, kx, ky in kutular:
-            box = patches.FancyBboxPatch((kx, ky), 0.42, 0.088, boxstyle="round,pad=0.008", facecolor=bg_kutu, edgecolor=border_renk, linewidth=0.9)
-            ax_card.add_patch(box)
-            ax_card.text(kx + 0.03, ky + 0.062, k_baslik, color="#cbd5e1", fontsize=8.0, ha="left", va="center")
-            ax_card.text(kx + 0.03, ky + 0.025, k_deger, color="#ffffff", fontsize=10.8, fontweight="bold", ha="left", va="center")
-        ax_card.text(0.06, 0.04, f"MSNGR • {tr_simdi().strftime('%d.%m.%Y %H:%M')}\nYatırım tavsiyesi değildir.", color="#ffffff", fontsize=7.8, ha="left", va="center")
-        fig_mpf.savefig(dosya, dpi=150, bbox_inches="tight", facecolor=bg_ana)
-        plt.close(fig_mpf)
-        return dosya if os.path.exists(dosya) else None
-    except Exception as e:
-        print(f"[GRAFIK-HATA] {sembol} {periyot}: {e}", flush=True)
-        return None
-
-# ==================== SABAH 08:30 BÜLTENİ (2 SAYFA GÖRSEL + DETAYLI METİN) ====================
-def sabah_bulteni_olustur_ve_gonder(semboller, tedbirli_sayisi, aktifler, ozet):
+# ==================== 1. SABAH 07:35 MAKRO, TAKVİM & KAP BÜLTENİ ====================
+def sabah_makro_bulteni_gonder(aktifler, ozet):
     simdi_str = tr_simdi().strftime("%d.%m.%Y • %H:%M TSİ")
     kuresel = kuresel_ve_kur_bilgisi_al()
     kap_listesi = kap_bildirimleri_al()
 
-    endeks_kartlar = []
-    xu100_destek, xu100_direnc, xu100_rsi, xu100_ema_durum = "-", "-", "-", "EMA20 Üstü"
-    for kod, ad in [("XU100", "XU100"), ("XU030", "XU030"), ("XBANK", "XBANK"), ("XUSIN", "XUSIN"), ("XULAS", "XULAS")]:
-        df_e = veri_cek(kod, "1d", tail_limit=60)
-        if df_e is not None and len(df_e) >= 20:
-            son_c = float(df_e["Close"].iloc[-1])
-            onc_c = float(df_e["Close"].iloc[-2])
-            deg = ((son_c - onc_c) / onc_c * 100.0) if onc_c > 0 else 0.0
-            renk = "#15803d" if deg >= 0 else "#b91c1c"
-            endeks_kartlar.append((ad, f"{son_c:,.2f} (%{deg:+.2f})", renk))
-            if kod == "XU100":
-                ema20_v = float(df_e["Close"].ewm(span=20, adjust=False).mean().iloc[-1])
-                ma50_v = float(df_e["Close"].rolling(50).mean().iloc[-1])
-                rsi_v = rsi_hesapla(df_e["Close"], 14)
-                d1 = float(df_e["Low"].tail(10).min())
-                r1 = float(df_e["High"].tail(10).max())
-                xu100_destek = f"{ema20_v:,.0f} / {d1:,.0f}"
-                xu100_direnc = f"{r1:,.0f} / {ma50_v:,.0f} (MA50)"
-                xu100_rsi = f"{rsi_v:.0f}"
-                xu100_ema_durum = "EMA20 Üstü" if son_c >= ema20_v else "EMA20 Altı"
+    sp_deg = kuresel["S&P 500"][1]
+    nq_deg = kuresel["NASDAQ"][1]
+    if sp_deg > 0.25 and nq_deg > 0.25:
+        kuresel_ton = "POZİTİF RİSK İŞTAHI (ABD Alıcılı)"
+        ton_renk = "#22c55e"
+    elif sp_deg < -0.25 or nq_deg < -0.25:
+        kuresel_ton = "TEMKİNLİ / BASKILI (ABD Satıcılı)"
+        ton_renk = "#ef4444"
+    else:
+        kuresel_ton = "YATAY / DENGELİ AÇILIŞ BEKLENTİSİ"
+        ton_renk = "#38bdf8"
 
-    adaylar = []
-    yukselis_sayisi, dusus_sayisi = 0, 0
-    kap_sembol_set = {k["sembol"] for k in kap_listesi}
-
-    def _sabah_aday_tara(sembol):
-        if sembol in ENDEKSLER:
-            return [], 0
-        df_1d = veri_cek(sembol, "1d", tail_limit=100)
-        if df_1d is None or len(df_1d) < 30:
-            return [], 0
-        yon_flag = 1 if float(df_1d["Close"].iloc[-1]) >= float(df_1d["Close"].iloc[-2]) else -1
-        if spek_veya_sig_mi(df_1d):
-            return [], yon_flag
-        bulunan = []
-        fiyat = float(df_1d["Close"].iloc[-1])
-        f_res = formasyon_bul(df_1d, periyot="1d")
-        fib_res = fib_sinyal_bul(df_1d, periyot="1d")
-        cift_onay = bool(f_res and fib_res)
-        for res in (f_res, fib_res):
-            if res and res[5] == "YUKARI":
-                boyun = res[1]
-                fark_p = (fiyat - boyun) / boyun * 100.0
-                if -1.0 <= fark_p <= 0.8:
-                    bulunan.append({
-                        "sembol": sembol,
-                        "periyot": "GÜNLÜK",
-                        "ad": res[0],
-                        "boyun": boyun,
-                        "hedef": res[2],
-                        "stop": res[3],
-                        "fark_pct": round(fark_p, 2),
-                        "cift_onay": cift_onay,
-                    })
-                    break
-        return bulunan, yon_flag
-
-    with ThreadPoolExecutor(max_workers=4) as ex:
-        for fut in as_completed({ex.submit(_sabah_aday_tara, s): s for s in semboller[:320]}):
-            try:
-                res_list, y_flag = fut.result()
-                if y_flag > 0:
-                    yukselis_sayisi += 1
-                elif y_flag < 0:
-                    dusus_sayisi += 1
-                if res_list:
-                    adaylar.extend(res_list)
-            except Exception:
-                pass
-
-    adaylar.sort(key=lambda x: (not x["cift_onay"], abs(x["fark_pct"])))
-
-    hedefe_yakin, stopa_yakin = [], []
-    karda_sayisi = 0
-    for _, v in aktifler.items():
-        if v.get("durum") != "AKTIF" or v.get("yon") != "YUKARI":
-            continue
-        giris = float(v.get("giris_fiyat", 0))
-        sf = float(v.get("son_fiyat", giris))
-        hf = float(v.get("hedef", 0))
-        st = float(v.get("stop", 0))
-        if sf > giris > 0:
-            karda_sayisi += 1
-        pa = PERIYOT_KISA.get(v.get("periyot", "1d"), "GÜNLÜK")
-        if sf > 0 and hf > sf and ((hf - sf) / sf * 100.0) <= 3.5:
-            hedefe_yakin.append((v["sembol"], pa, f"Hedefe %{(hf - sf) / sf * 100:.1f} Kaldı"))
-        if sf > 0 and st > 0 and ((sf - st) / sf * 100.0) <= 1.2:
-            stopa_yakin.append((v["sembol"], pa, f"Stopa %{(sf - st) / sf * 100:.1f} Kaldı"))
-    # --- SAYFA 1/2 ÇİZİMİ ---
     fig = plt.figure(figsize=(16, 9.2), facecolor="#0b1120")
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_facecolor("#0b1120")
     ax.axis("off")
 
     fig.text(0.5, 0.48, "MSNGR", fontsize=120, fontweight="bold", color="#ffffff", alpha=0.04, ha="center", va="center", rotation=22)
-    ax.text(0.03, 0.945, "MSNGR • SEANS ÖNCESİ PİYASA & İZLEME BÜLTENİ (1/2)", color="#ffffff", fontsize=18.5, fontweight="bold", ha="left", va="center")
+    ax.text(0.03, 0.945, "MSNGR • SABAH MAKRO, KÜRESEL PİYASALAR & KAP BÜLTENİ", color="#ffffff", fontsize=17.5, fontweight="bold", ha="left", va="center")
     ax.text(0.97, 0.945, simdi_str, color="#38bdf8", fontsize=13.5, fontweight="bold", ha="right", va="center")
 
+    ust_kartlar = [
+        ("USD/TRY", f"{kuresel['USD/TRY'][0]} TL", "#1e3a8a"),
+        ("EUR/TRY", f"{kuresel['EUR/TRY'][0]} TL", "#1e3a8a"),
+        ("GRAM ALTIN", f"{kuresel['GRAM ALTIN'][0]} TL", "#b45309"),
+        ("ONS ALTIN", f"{kuresel['ONS ALTIN'][0]} USD", "#b45309"),
+        ("BRENT", f"{kuresel['BRENT'][0]} USD", "#0f766e"),
+    ]
     xp = 0.03
-    for ad, val, bg in endeks_kartlar[:5]:
-        ax.text(xp, 0.88, f" {ad}: {val} ", color="#ffffff", fontsize=11.5, fontweight="bold", ha="left", va="center",
+    for ad, val, bg in ust_kartlar:
+        ax.text(xp, 0.878, f" {ad}: {val} ", color="#ffffff", fontsize=11.5, fontweight="bold", ha="left", va="center",
                 bbox=dict(boxstyle="round,pad=0.45", facecolor=bg, edgecolor="#334155"))
         xp += 0.19
 
-    kur_satir = (
-        f"KÜRESEL & KUR:   USD/TRY: {kuresel['USD/TRY'][0]}   |   ONS ALTIN: {kuresel['ONS ALTIN'][0]} $   |   "
-        f"BRENT: {kuresel['BRENT'][0]} $   |   S&P 500: %{kuresel['S&P 500'][1]:+.2f}   |   NASDAQ: %{kuresel['NASDAQ'][1]:+.2f}"
+    kuresel_bant = (
+        f"KÜRESEL GÖRÜNÜM:   S&P 500: {kuresel['S&P 500'][0]} (%{sp_deg:+.2f})   |   "
+        f"NASDAQ: {kuresel['NASDAQ'][0]} (%{nq_deg:+.2f})   |   VIX: {kuresel['VIX'][0]}   |   "
+        f"BIST AÇILIŞ TONU: {kuresel_ton}"
     )
-    ax.add_patch(patches.FancyBboxPatch((0.03, 0.805), 0.94, 0.045, boxstyle="round,pad=0.005", facecolor="#1e293b", edgecolor="#334155"))
-    ax.text(0.045, 0.827, kur_satir, color="#e2e8f0", fontsize=11, fontweight="bold", ha="left", va="center")
+    ax.add_patch(patches.FancyBboxPatch((0.03, 0.802), 0.94, 0.046, boxstyle="round,pad=0.005", facecolor="#1e293b", edgecolor="#334155"))
+    ax.text(0.045, 0.825, kuresel_bant, color=ton_renk, fontsize=10.8, fontweight="bold", ha="left", va="center")
 
-    sutun1_satirlar = []
-    for r in adaylar[:7]:
-        ikon = "⭐" if r["cift_onay"] else ("🔥" if r["sembol"] in kap_sembol_set else "○")
-        renk = "#facc15" if r["cift_onay"] else ("#38bdf8" if r["sembol"] in kap_sembol_set else "#22c55e")
-        sutun1_satirlar.append((f"{ikon} {r['sembol']} [{r['periyot']}]", f"{r['ad']} • %{r['fark_pct']:+.2f}", renk))
-    if not sutun1_satirlar:
-        sutun1_satirlar.append(("○ Yakın Aday Yok", "Seans içi kırılım bekleniyor", "#94a3b8"))
+    sutun1 = [
+        ("► ABD Endeksleri:", f"S&P %{sp_deg:+.2f}  |  Nasdaq %{nq_deg:+.2f}", ton_renk),
+        ("► Döviz Sepeti:", f"USD {kuresel['USD/TRY'][0]}  |  EUR {kuresel['EUR/TRY'][0]}", "#e2e8f0"),
+        ("► Altın Cephesi:", f"Gram {kuresel['GRAM ALTIN'][0]} TL  |  Ons {kuresel['ONS ALTIN'][0]}", "#facc15"),
+        ("► Enerji / Petrol:", f"Brent {kuresel['BRENT'][0]} USD (Havacılık/Sanayi Etkisi)", "#38bdf8"),
+        ("► Risk Göstergesi:", f"VIX Korku Endeksi: {kuresel['VIX'][0]}", "#cbd5e1"),
+        ("► Makro Strateji:", "İlk 15 Dk Açılış Boşluğu & Hacim Teyidi Beklenmeli", "#22c55e"),
+    ]
 
-    sutun2_satirlar = []
-    for s, pa, acik in hedefe_yakin[:3]:
-        sutun2_satirlar.append((f"🎯 {s} [{pa}]", acik, "#22c55e"))
-    for s, pa, acik in stopa_yakin[:3]:
-        sutun2_satirlar.append((f"🛑 {s} [{pa}]", acik, "#ef4444"))
-    aktif_toplam = sum(1 for v in aktifler.values() if v.get("durum") == "AKTIF" and v.get("yon") == "YUKARI")
-    sutun2_satirlar.append(("📊 Toplam Takip:", f"{aktif_toplam} Aktif  |  {karda_sayisi} Kârda", "#38bdf8"))
+    sutun2 = []
+    for k in kap_listesi[:6]:
+        oran_b = k["oran"] if k["oran"] else k["tur"]
+        sutun2.append((f"◆ #{k['sembol']} • {oran_b}", k["baslik"][:44] + "...", "#38bdf8"))
+    if not sutun2:
+        sutun2.append(("● Öne Çıkan Yeni KAP Yok", "Seans içi bildirimler anlık takip ediliyor", "#94a3b8"))
 
-    sutun3_satirlar = [
-        ("📍 XU100 Destek:", xu100_destek, "#ef4444"),
-        ("📍 XU100 Direnç:", xu100_direnc, "#22c55e"),
-        ("📈 Trend & RSI:", f"{xu100_ema_durum} • RSI(14): {xu100_rsi}", "#38bdf8"),
-        ("📊 Piyasa Genişliği:", f"{yukselis_sayisi} ▲ / {dusus_sayisi} ▼", "#cbd5e1"),
-        ("🚫 Elenen Tedbirli:", f"{tedbirli_sayisi} Hisse Filtrelendi", "#f59e0b"),
-        ("💡 Günün Notu:", "Açılışta İlk 15 Dk Hacim Teyidi Önemli", "#ffffff"),
+    aktif_yukari = [v for v in aktifler.values() if v.get("durum") == "AKTIF" and v.get("yon") == "YUKARI"]
+    karda_say = sum(1 for v in aktif_yukari if float(v.get("son_fiyat", 0)) > float(v.get("giris_fiyat", 0)))
+    sutun3 = [
+        ("► 09:45 Bülteni:", "BIST 100 & Sektör Teknik Yol Haritası", "#38bdf8"),
+        ("► 10:00 Seans Açılışı:", "BIST Pay Piyasası Sürekli İşlem Başlangıcı", "#22c55e"),
+        ("► 10:15 - 17:15:", "Saatlik Formasyon + Fibo + Kompozit Tarama", "#facc15"),
+        ("► 18:25 Kapanış:", "Gün Sonu Piyasa Özeti & Portföy Karnesi", "#c084fc"),
+        ("► Açık Portföy:", f"{len(aktif_yukari)} Aktif İşlem  |  {karda_say} Kârda Taşınıyor", "#ffffff"),
+        ("► Risk Kuralı:", "Stop Seviyelerine Sadık Kal • Kademeli İşlem", "#ef4444"),
     ]
 
     for baslik, renk, x0, satirlar in [
-        ("1. KIRILIMA EN YAKIN ADAYLAR", "#22c55e", 0.03, sutun1_satirlar),
-        ("2. AÇIK POZİSYON & KRİTİK SEVİYELER", "#f59e0b", 0.355, sutun2_satirlar),
-        ("3. BIST 100 TEKNİK & PİYASA GÖRÜNÜMÜ", "#38bdf8", 0.68, sutun3_satirlar),
+        ("1. KÜRESEL PİYASALAR & EMTİA ANALİZİ", "#38bdf8", 0.03, sutun1),
+        ("2. KAP & YENİ İŞ İLİŞKİLERİ (SATIŞ ORANLI)", "#facc15", 0.355, sutun2),
+        ("3. GÜNÜN TAKVİMİ & BOT ÇALIŞMA PLANI", "#22c55e", 0.68, sutun3),
     ]:
         ax.add_patch(patches.FancyBboxPatch((x0, 0.09), 0.29, 0.685, boxstyle="round,pad=0.006", facecolor="#111827", edgecolor="#334155", linewidth=1.2))
         ax.add_patch(plt.Rectangle((x0, 0.09), 0.006, 0.685, facecolor=renk, edgecolor="none"))
-        ax.text(x0 + 0.018, 0.742, baslik, color="#ffffff", fontsize=12.5, fontweight="bold", ha="left", va="center")
+        ax.text(x0 + 0.018, 0.742, baslik, color="#ffffff", fontsize=12.0, fontweight="bold", ha="left", va="center")
         ax.plot([x0 + 0.015, x0 + 0.275], [0.715, 0.715], color="#334155", linewidth=1.2)
         ys = 0.665
-        for sol, sag, cr in satirlar[:7]:
-            ax.text(x0 + 0.018, ys, sol, color="#ffffff", fontsize=11.5, fontweight="bold", ha="left", va="center")
-            ax.text(x0 + 0.275, ys - 0.032, sag, color=cr, fontsize=10.5, fontweight="bold", ha="right", va="center")
+        for sol, sag, cr in satirlar[:6]:
+            ax.text(x0 + 0.018, ys, sol, color="#ffffff", fontsize=11.0, fontweight="bold", ha="left", va="center")
+            ax.text(x0 + 0.275, ys - 0.032, sag, color=cr, fontsize=10.0, fontweight="bold", ha="right", va="center")
             ax.plot([x0 + 0.018, x0 + 0.275], [ys - 0.052, ys - 0.052], color="#1e293b", linewidth=0.8)
-            ys -= 0.082
+            ys -= 0.088
 
-    ax.text(0.5, 0.04, "MSNGR PRO • Sayfa 1/2: Piyasa & Teknik Görünüm • KAP Detayları 2. Görselde & Alt Mesajdadır • Yatırım tavsiyesi değildir.",
-            color="#94a3b8", fontsize=10.5, fontweight="bold", ha="center", va="center")
+    ax.text(0.5, 0.04, "MSNGR PRO • Sabah Makro & KAP Bülteni • Saat 09:45'te Seans Açılış Teknik Yol Haritası Yayınlanacaktır • Yatırım tavsiyesi değildir.",
+            color="#94a3b8", fontsize=10.2, fontweight="bold", ha="center", va="center")
     fig.savefig(SABAH_GORSEL_1, dpi=190, bbox_inches="tight", facecolor="#0b1120")
     plt.close(fig)
     if os.path.exists(SABAH_GORSEL_1):
-        telegram_foto_gonder(SABAH_GORSEL_1, f"🌅 *MSNGR SEANS ÖNCESİ BÜLTENİ (Sayfa 1/2)* — {simdi_str}")
+        telegram_foto_gonder(SABAH_GORSEL_1, f"🌅 *MSNGR SABAH MAKRO & KAP BÜLTENİ* — {simdi_str}")
         os.remove(SABAH_GORSEL_1)
 
-    # --- SAYFA 2/2: KAP & YENİ İŞ İLİŞKİLERİ (YILLIK SATIŞA ORANLI) ---
     if kap_listesi:
-        fig2 = plt.figure(figsize=(15.5, 8.2), facecolor="#0b1120")
-        ax2 = fig2.add_axes([0, 0, 1, 1])
-        ax2.set_facecolor("#0b1120")
-        ax2.axis("off")
-        ax2.text(0.03, 0.935, "MSNGR • ÖNEMLİ KAP BİLDİRİMLERİ & YENİ İŞ İLİŞKİLERİ (2/2)", color="#ffffff", fontsize=18, fontweight="bold", ha="left", va="center")
-        ax2.text(0.97, 0.935, simdi_str, color="#facc15", fontsize=13, fontweight="bold", ha="right", va="center")
-
-        yk = 0.83
-        aday_set = {a["sembol"] for a in adaylar}
-        for item in kap_listesi[:6]:
-            eslesme = "  🔥 [TEKNİK KIRILIMA YAKIN]" if item["sembol"] in aday_set else ""
-            ax2.add_patch(patches.FancyBboxPatch((0.03, yk - 0.085), 0.94, 0.10, boxstyle="round,pad=0.005", facecolor="#111827", edgecolor="#334155"))
-            ax2.text(0.045, yk - 0.02, f"#{item['sembol']}  •  {item['tur']}{eslesme}", color="#38bdf8", fontsize=12.5, fontweight="bold", ha="left", va="center")
-            if item["oran"]:
-                ax2.text(0.955, yk - 0.02, item["oran"], color="#22c55e", fontsize=12.5, fontweight="bold", ha="right", va="center")
-            ax2.text(0.045, yk - 0.062, item["baslik"], color="#e2e8f0", fontsize=11, ha="left", va="center")
-            yk -= 0.125
-
-        ax2.text(0.5, 0.04, "MSNGR PRO • KAP & Yıllık Satış Oranı Analizi • Yatırım tavsiyesi değildir.", color="#94a3b8", fontsize=10.5, ha="center", va="center")
-        fig2.savefig(SABAH_GORSEL_2, dpi=190, bbox_inches="tight", facecolor="#0b1120")
-        plt.close(fig2)
-        if os.path.exists(SABAH_GORSEL_2):
-            telegram_foto_gonder(SABAH_GORSEL_2, f"📰 *MSNGR KAP & YENİ İŞ İLİŞKİLERİ (Sayfa 2/2)* — {simdi_str}")
-            os.remove(SABAH_GORSEL_2)
-
-    detay_satirlar = [f"📋 *SEANS ÖNCESİ DETAYLI İZLEME LİSTESİ ({simdi_str})*"]
-    if adaylar:
-        detay_satirlar.append("\n🎯 *Kırılıma En Yakın Adaylar:*")
-        for r in adaylar[:12]:
-            yildiz = "⭐ " if r["cift_onay"] else "• "
-            detay_satirlar.append(
-                f"{yildiz}*{r['sembol']}* [{r['periyot']}] — {r['ad']} | Eşik: *{r['boyun']:.2f}* (%{r['fark_pct']:+.2f}) | Hedef: *{r['hedef']:.2f}* | Stop: *{r['stop']:.2f}*"
-            )
-    if kap_listesi:
-        detay_satirlar.append("\n📰 *Öne Çıkan KAP Bildirimleri:*")
-        for k in kap_listesi[:6]:
+        kap_mesaj = [f"📰 *ÖNE ÇIKAN KAP BİLDİRİMLERİ ({simdi_str})*"]
+        for k in kap_listesi[:8]:
             oran_ek = f" (*{k['oran']}*)" if k["oran"] else ""
-            detay_satirlar.append(f"• *{k['sembol']}* — {k['baslik']}{oran_ek}")
+            kap_mesaj.append(f"• *#{k['sembol']}* [{k['tur']}] — {k['baslik']}{oran_ek}")
+        telegram_mesaj_gonder("\n".join(kap_mesaj))
 
-    telegram_mesaj_gonder("\n".join(detay_satirlar))
     ozet["sabah_gonderildi"] = True
     json_kaydet(OZET_DOSYASI, ozet)
 
+# ==================== 2. SEANS AÇILIŞ (09:45) BIST 100 TEKNİK YOL HARİTASI ====================
+def seans_acilis_yol_haritasi_gonder(aktifler, ozet):
+    simdi_str = tr_simdi().strftime("%d.%m.%Y • %H:%M TSİ")
+    sektor_kodlar = [("XU100", "BIST 100"), ("XU030", "BIST 30"), ("XBANK", "BANKACILIK"), ("XUSIN", "SANAYİ"), ("XHOLD", "HOLDİNG")]
+    sektor_sonuclar = []
+    xu_detay = {}
+
+    for kod, ad in sektor_kodlar:
+        df_e = veri_cek(kod, "1d", tail_limit=60)
+        if df_e is not None and len(df_e) >= 25:
+            son_c = float(df_e["Close"].iloc[-1])
+            onc_c = float(df_e["Close"].iloc[-2])
+            deg = ((son_c - onc_c) / onc_c * 100.0) if onc_c > 0 else 0.0
+            sektor_sonuclar.append((ad, son_c, round(deg, 2)))
+            if kod == "XU100":
+                ema20 = float(df_e["Close"].ewm(span=20, adjust=False).mean().iloc[-1])
+                ma50 = float(df_e["Close"].rolling(50).mean().iloc[-1])
+                rsi_v = rsi_hesapla(df_e["Close"], 14)
+                d1 = float(df_e["Low"].tail(10).min())
+                r1 = float(df_e["High"].tail(10).max())
+                xu_detay = {
+                    "kapanis": son_c,
+                    "deg": deg,
+                    "ema20": ema20,
+                    "ma50": ma50,
+                    "rsi": rsi_v,
+                    "destek": f"{ema20:,.0f} (EMA20) / {d1:,.0f}",
+                    "direnc": f"{r1:,.0f} / {ma50:,.0f} (MA50)",
+                    "trend": "POZİTİF (EMA20 Üstü)" if son_c >= ema20 else "BASKILI (EMA20 Altı)",
+                }
+
+    sektor_sirali = sorted(sektor_sonuclar, key=lambda x: x[2], reverse=True)
+    fig = plt.figure(figsize=(15.5, 8.2), facecolor="#0b1120")
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_facecolor("#0b1120")
+    ax.axis("off")
+
+    ax.text(0.03, 0.935, "MSNGR • SEANS AÇILIŞ BIST 100 & SEKTÖR TEKNİK YOL HARİTASI", color="#ffffff", fontsize=17.5, fontweight="bold", ha="left", va="center")
+    ax.text(0.97, 0.935, simdi_str, color="#38bdf8", fontsize=13.5, fontweight="bold", ha="right", va="center")
+
+    xp = 0.03
+    for ad, val, deg in sektor_sonuclar[:5]:
+        bg = "#15803d" if deg >= 0 else "#b91c1c"
+        ax.text(xp, 0.865, f" {ad}: {val:,.0f} (%{deg:+.2f}) ", color="#ffffff", fontsize=11.0, fontweight="bold", ha="left", va="center",
+                bbox=dict(boxstyle="round,pad=0.42", facecolor=bg, edgecolor="#334155"))
+        xp += 0.19
+
+    sol_satirlar = [
+        ("► Son Kapanış:", f"{xu_detay.get('kapanis', 0):,.2f} (%{xu_detay.get('deg', 0):+.2f})", "#ffffff"),
+        ("► Ana Trend Durumu:", xu_detay.get("trend", "-"), "#22c55e" if "POZİTİF" in xu_detay.get("trend", "") else "#ef4444"),
+        ("► Kritik Destekler:", xu_detay.get("destek", "-"), "#ef4444"),
+        ("► Kritik Dirençler:", xu_detay.get("direnc", "-"), "#22c55e"),
+        ("► Momentum (RSI 14):", f"{xu_detay.get('rsi', 0):.1f} ({'Güçlü Bölge' if xu_detay.get('rsi', 0) >= 50 else 'Zayıf Bölge'})", "#38bdf8"),
+    ]
+
+    sag_satirlar = []
+    for ad, val, deg in sektor_sirali:
+        renk = "#22c55e" if deg >= 0 else "#ef4444"
+        sag_satirlar.append((f"► {ad} Endeksi:", f"{val:,.2f}  (%{deg:+.2f})", renk))
+
+    for baslik, renk, x0, w0, satirlar in [
+        ("1. BIST 100 TEKNİK SEVİYELER & TREND", "#38bdf8", 0.03, 0.455, sol_satirlar),
+        ("2. SEKTÖREL GÜÇ SIRALAMASI (SON KAPANIŞ)", "#facc15", 0.515, 0.455, sag_satirlar),
+    ]:
+        ax.add_patch(patches.FancyBboxPatch((x0, 0.11), w0, 0.69, boxstyle="round,pad=0.006", facecolor="#111827", edgecolor="#334155", linewidth=1.2))
+        ax.add_patch(plt.Rectangle((x0, 0.11), 0.006, 0.69, facecolor=renk, edgecolor="none"))
+        ax.text(x0 + 0.02, 0.765, baslik, color="#ffffff", fontsize=13.0, fontweight="bold", ha="left", va="center")
 # ==================== ARŞİV & PERİYODİK PERFORMANS KARNESİ ====================
 def arsiv_islem_ekle(kayit, sonuc_durum, kapanis_fiyat):
     arsiv = json_yukle(ARSIV_DOSYASI, [])
@@ -1383,13 +733,13 @@ def periyodik_performans_gorseli_olustur(gun_sayisi=7, baslik="HAFTALIK PERFORMA
 
             if iptal_mi:
                 renk = "#94a3b8"
-                ikon = "⚪"
+                ikon = "○"
             elif kz > 0:
                 renk = "#22c55e"
-                ikon = "🎯"
+                ikon = "▲"
             else:
                 renk = "#ef4444"
-                ikon = "🛑"
+                ikon = "▼"
 
             form_yazi = str(item.get("formasyon", "")).replace("(Erken)", "(Erk)")
             sol_txt = f"{ikon} {item.get('sembol')} [{item.get('periyot_kisa', 'G')}] • {form_yazi}"
@@ -1411,8 +761,6 @@ def periyodik_performans_gorseli_olustur(gun_sayisi=7, baslik="HAFTALIK PERFORMA
         plt.close(fig)
         print(f"[PERIYODIK-GORSEL-HATA] {e}", flush=True)
         return None
-
-
 def gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet, rapor_etiket="GÜN SONU"):
     simdi_str = tr_simdi().strftime("%d.%m.%Y • %H:%M TSİ")
     kisa_map = {"1h": "1S", "4h": "4S", "1d": "G"}
@@ -1553,7 +901,7 @@ def gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet, rapor_etiket="GÜN SONU
                 tg_doc_url,
                 data={
                     "chat_id": CHAT_ID,
-                    "message_thread_id": 3,
+                    "message_thread_id": BIST_KONU_ID,
                     "caption": f"🎯 MSNGR BIST STRATEJİ & PORTFÖY KARNESİ ({rapor_etiket}) — {simdi_str}",
                 },
                 files={"document": doc_f},
@@ -1561,13 +909,17 @@ def gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet, rapor_etiket="GÜN SONU
             )
         os.remove(dosya_adi)
 
-# ==================== TELEGRAM & İZ SÜREN STOP TAKİBİ ====================
+# ==================== TELEGRAM (DOĞRU SEKME YÖNLENDİRMELİ) ====================
 def telegram_mesaj_gonder(metin):
     if not TOKEN or not CHAT_ID:
         return
     try:
         url = "https://" + "api.telegram.org/bot" + str(TOKEN) + "/sendMessage"
-        requests.post(url, data={"chat_id": CHAT_ID, "text": metin, "parse_mode": "Markdown"}, timeout=20)
+        requests.post(
+            url,
+            data={"chat_id": CHAT_ID, "message_thread_id": BIST_KONU_ID, "text": metin, "parse_mode": "Markdown"},
+            timeout=20,
+        )
     except Exception as e:
         print(f"[TG-MSG-HATA] {e}", flush=True)
 
@@ -1577,10 +929,15 @@ def telegram_foto_gonder(dosya, aciklama):
     try:
         url = "https://" + "api.telegram.org/bot" + str(TOKEN) + "/sendPhoto"
         with open(dosya, "rb") as f:
-            requests.post(url, data={"chat_id": CHAT_ID, "caption": aciklama, "parse_mode": "Markdown"}, files={"photo": f}, timeout=30)
+            requests.post(
+                url,
+                data={"chat_id": CHAT_ID, "message_thread_id": BIST_KONU_ID, "caption": aciklama, "parse_mode": "Markdown"},
+                files={"photo": f},
+                timeout=30,
+            )
     except Exception as e:
         print(f"[TG-PHOTO-HATA] {e}", flush=True)
-
+# ==================== İZ SÜREN STOP & KAPANIŞ RAPORU ====================
 def acik_pozisyonlari_kontrol_et(aktifler, ozet, veri_onbellek):
     simdi_str = tr_simdi().strftime("%d.%m.%Y %H:%M")
     for anahtar, kayit in list(aktifler.items()):
@@ -1681,11 +1038,7 @@ def gun_sonu_raporu_gonder(aktifler, ozet):
     simdi = tr_simdi()
     dk_toplam = simdi.hour * 60 + simdi.minute
 
-    if 780 <= dk_toplam <= 845 and not ozet.get("ogle_gonderildi"):
-        gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet, rapor_etiket="ÖĞLE SEANSI")
-        ozet["ogle_gonderildi"] = True
-        json_kaydet(OZET_DOSYASI, ozet)
-
+    # Öğle seansı kaldırıldı: Yalnızca 18:10 sonrası Gün Sonu (+ Cuma Haftalık, Ay Sonu Aylık) gönderilir
     if dk_toplam >= 1090 and not ozet.get("rapor_gonderildi"):
         gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet, rapor_etiket="GÜN SONU")
         ozet["rapor_gonderildi"] = True
@@ -1708,7 +1061,7 @@ def gun_sonu_raporu_gonder(aktifler, ozet):
 
         json_kaydet(OZET_DOSYASI, ozet)
 
-# ==================== SİNYAL İŞLEME & ANA TARAMA DÖNGÜSÜ ====================
+# ==================== SİNYAL İŞLEME & HIZLANDIRILMIŞ ANA TARAMA ====================
 def _sinyal_isle(df, sembol, periyot, sonuc, kategori, aktifler, ozet, xu100_guclu=True, gunluk_ema20_ustu=True, df_xu100=None):
     formasyon_ad, boyun, hedef, stop, cizgiler, yon = sonuc
     fiyat = float(df["Close"].iloc[-1])
@@ -1731,7 +1084,6 @@ def _sinyal_isle(df, sembol, periyot, sonuc, kategori, aktifler, ozet, xu100_guc
     if not rr_ok:
         return
 
-    # XU100 Kompozit Güç & Pozitif Uyumsuzluk İkinci Aşama Onayı
     kompozit_ok, kompozit_not = xu100_kompozit_kontrol(df, periyot, df_xu100=df_xu100)
     if kompozit_ok and yon == "YUKARI":
         formasyon_ad = f"{formasyon_ad} • {kompozit_not}"
@@ -1752,7 +1104,10 @@ def _sinyal_isle(df, sembol, periyot, sonuc, kategori, aktifler, ozet, xu100_guc
     if not filtre_ok:
         return
 
-    fk_str, pddd_str, _, _ = temel_veri_al(sembol)
+    fk_str, pddd_str, pddd_val, _ = temel_veri_al(sembol)
+    if pddd_val is not None and (pddd_val <= 0 or pddd_val > MAX_PDDD):
+        return
+
     skor = 6
     if rr >= 3.0:
         skor += 1
@@ -1819,15 +1174,21 @@ def tara():
 
     aktifler = json_yukle(TAKIP_DOSYASI, {})
     ozet = ozet_yukle()
-    semboller, tedbirli_sayisi = sembol_listesi_al()
     dk_toplam = simdi.hour * 60 + simdi.minute
 
-    # 1. Sabah 07:00 - 09:50 arası Seans Öncesi Bülteni
-    if not manuel_mi and (420 <= dk_toplam <= 590) and not ozet.get("sabah_gonderildi"):
-        sabah_bulteni_olustur_ve_gonder(semboller, tedbirli_sayisi, aktifler, ozet)
+    # 1. Sabah 07:15 - 08:45 arası: Makro, Küresel Piyasalar & KAP Bülteni (~10 sn)
+    if not manuel_mi and (435 <= dk_toplam <= 525) and not ozet.get("sabah_gonderildi"):
+        sabah_makro_bulteni_gonder(aktifler, ozet)
         return
 
-    # 2. XU100 Endeks Verilerini Çek (Trend filtresi + Kompozit Kıyas için)
+    # 2. Seans Açılış 09:30 - 09:58 arası: BIST 100 & Sektör Teknik Yol Haritası (~10 sn)
+    if not manuel_mi and (570 <= dk_toplam <= 598) and not ozet.get("acilis_gonderildi"):
+        seans_acilis_yol_haritasi_gonder(aktifler, ozet)
+        return
+
+    semboller, _ = sembol_listesi_al()
+
+    # 3. XU100 Endeks Verileri (Trend filtresi + Kompozit Kıyas)
     df_xu100_1d = veri_cek("XU100", "1d", tail_limit=BAR_SAYISI)
     df_xu100_1h_tam = veri_cek("XU100", "1h", tail_limit=None)
     df_xu100_1h = df_xu100_1h_tam.tail(BAR_SAYISI).copy() if df_xu100_1h_tam is not None else None
@@ -1848,10 +1209,10 @@ def tara():
     if df_xu100_4h is not None:
         veri_onbellek[("XU100", "4h")] = df_xu100_4h
 
-    # 3. Açık Pozisyonların Stop & İz Süren Kontrolü
+    # 4. Açık Pozisyonların Stop & İz Süren Kontrolü
     acik_pozisyonlari_kontrol_et(aktifler, ozet, veri_onbellek)
 
-    # 4. Tüm Hisselerde Çoklu Zaman Dilimi (1S / 4S / Günlük) Formasyon & Fib + Kompozit Taraması
+    # 5. Hızlandırılmış Çoklu Zaman Dilimi (1S / 4S / Günlük) Formasyon + Fib + Kompozit Tarama
     def _hisse_tara(sembol):
         sonuclar = []
         df_1d = veri_onbellek.get((sembol, "1d")) or veri_cek(sembol, "1d", tail_limit=BAR_SAYISI)
@@ -1860,8 +1221,7 @@ def tara():
         veri_onbellek[(sembol, "1d")] = df_1d
 
         if sembol not in ENDEKSLER:
-            _, _, pddd_val, _ = temel_veri_al(sembol)
-            if spek_veya_sig_mi(df_1d, pddd_val):
+            if spek_veya_sig_mi(df_1d, None):
                 return sembol, {"1d": df_1d}, []
 
         ema20_1d = float(df_1d["Close"].ewm(span=20, adjust=False).mean().iloc[-1])
@@ -1885,7 +1245,7 @@ def tara():
 
         return sembol, periyot_verileri, sonuclar
 
-    with ThreadPoolExecutor(max_workers=4) as executor:
+    with ThreadPoolExecutor(max_workers=8) as executor:
         futures = {executor.submit(_hisse_tara, s): s for s in semboller}
         for fut in as_completed(futures):
             try:
@@ -1908,7 +1268,6 @@ def tara():
     json_kaydet(TAKIP_DOSYASI, aktifler)
     json_kaydet(OZET_DOSYASI, ozet)
 
-    # Sadece otomatik zamanlamada Öğle (13:15) ve Gün Sonu/Haftalık/Aylık (18:20) karnelerini gönder
     if not manuel_mi:
         gun_sonu_raporu_gonder(aktifler, ozet)
 
