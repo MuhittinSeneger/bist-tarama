@@ -1745,7 +1745,7 @@ def _sinyal_isle(df, sembol, periyot, sonuc, kategori, aktifler, ozet, xu100_guc
         skor += 1
     skor = min(skor, 10)
 
-        hedef_pct = ((hedef - fiyat) / fiyat * 100.0) if fiyat > 0 else 0.0
+    hedef_pct = ((hedef - fiyat) / fiyat * 100.0) if fiyat > 0 else 0.0
     stop_pct = ((stop - fiyat) / fiyat * 100.0) if fiyat > 0 else 0.0
     grafik_dosya = grafik_ciz(
         df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, yon, durum_etiket, rr, rsi, hacim_orani,
