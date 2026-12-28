@@ -50,9 +50,10 @@
     "formasyon": "Fib Tepe Reddi SHORT",
     "giris": 0.000437,
     "hedef": 0.000394326,
-    "stop": 0.000444866,
+    "stop": 0.000437,
     "msg_id": 221,
-    "tarih": "2026-12-28 04:56"
+    "tarih": "2026-12-28 04:56",
+    "maliyete_cekildi": true
   },
   "SAHARAUSDT_4h_SHORT": {
     "sembol": "SAHARAUSDT",
