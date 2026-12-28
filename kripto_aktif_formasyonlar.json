@@ -195,9 +195,10 @@
     "formasyon": "Fib Golden Zone LONG",
     "giris": 0.0851,
     "hedef": 0.0978,
-    "stop": 0.0835682,
+    "stop": 0.0851,
     "msg_id": 272,
-    "tarih": "2026-12-28 19:40"
+    "tarih": "2026-12-28 19:40",
+    "maliyete_cekildi": true
   },
   "BCHUSDT_1h_SHORT": {
     "sembol": "BCHUSDT",
