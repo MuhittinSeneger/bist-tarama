@@ -27,4 +27,7 @@ jobs:
           git config user.email "github-actions[bot]@https://github.com"
           git add kripto_aktif_formasyonlar.json || true
           git diff --staged --quiet || git commit -m "Kripto takip güncellendi"
+          git add .
+          git commit -m "Aktif kripto takibini kaydet" || exit 0
+          git pull --rebase origin main
           git push
