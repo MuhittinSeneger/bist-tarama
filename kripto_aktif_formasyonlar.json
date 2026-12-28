@@ -230,5 +230,38 @@
     "stop": 37.694160000000004,
     "msg_id": 290,
     "tarih": "2026-12-28 22:38"
+  },
+  "BANANAUSDT_1d_LONG": {
+    "sembol": "BANANAUSDT",
+    "periyot": "1d",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 2.569,
+    "hedef": 2.9600000000000004,
+    "stop": 2.46624,
+    "msg_id": 295,
+    "tarih": "2026-12-29 00:29"
+  },
+  "PUMPUSDT_1h_LONG": {
+    "sembol": "PUMPUSDT",
+    "periyot": "1h",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 0.003491,
+    "hedef": 0.003993,
+    "stop": 0.0034281620000000002,
+    "msg_id": 296,
+    "tarih": "2026-12-29 00:29"
+  },
+  "PUMPUSDT_4h_LONG": {
+    "sembol": "PUMPUSDT",
+    "periyot": "4h",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 0.003491,
+    "hedef": 0.003993,
+    "stop": 0.0033932520000000002,
+    "msg_id": 297,
+    "tarih": "2026-12-29 00:29"
   }
 }
