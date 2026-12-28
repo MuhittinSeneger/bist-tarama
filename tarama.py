@@ -1745,51 +1745,66 @@ def _sinyal_isle(df, sembol, periyot, sonuc, kategori, aktifler, ozet, xu100_guc
         skor += 1
     skor = min(skor, 10)
 
-    hedef_pct = ((hedef - fiyat) / fiyat * 100.0) if fiyat > 0 else 0.0
+        hedef_pct = ((hedef - fiyat) / fiyat * 100.0) if fiyat > 0 else 0.0
     stop_pct = ((stop - fiyat) / fiyat * 100.0) if fiyat > 0 else 0.0
     grafik_dosya = grafik_ciz(
         df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, yon, durum_etiket, rr, rsi, hacim_orani,
         skor=skor, fk_str=fk_str, pddd_str=pddd_str,
     )
-    kompozit_satir = f"🔥 *Kompozit Teyit:* {kompozit_not}\n" if (kompozit_ok and yon == "YUKARI") else ""
-    mesaj = (
-        f"🚨 *MSNGR YENİ SİNYAL ({durum_etiket})*\n"
-        f"📌 *{sembol}* [{etiket_tf}] — *{formasyon_ad}* ({yon})\n"
-        f"{kompozit_satir}"
-        f"💰 Fiyat: *{fiyat:.2f} TL*  |  Eşik: *{boyun:.2f} TL*\n"
-        f"🎯 1. Hedef: *{hedef:.2f} TL* (*%{hedef_pct:+.2f}*)\n"
-        f"🛑 Stop: *{stop:.2f} TL* (*%{stop_pct:+.2f}*)  |  ⚖️ R/R: *{rr}*\n"
-        f"📊 RSI: *{rsi}*  |  Hacim: *{hacim_orani}x*  |  Skor: *★ {skor}/10*"
-    )
+
+    if yon == "ASAGI":
+        mesaj = (
+            f"⚠️ *DÜŞÜŞ / SATIŞ BASKISI UYARISI (MSNGR)*\n"
+            f"• *{sembol}* {etiket_tf} | {durum_etiket} | ★ *{skor}/10*\n"
+            f"• *FORMASYON:* {formasyon_ad} (Aşağı Kırılım)\n"
+            f"• *Fiyat:* {fiyat:.2f} | *Destek/Boyun:* {boyun:.2f} (*%{((fiyat - boyun) / boyun * 100.0):+.2f}*)\n"
+            f"• *Olası Düşüş Hedefi:* {hedef:.2f} | *Stop:* {stop:.2f}\n"
+            f"• *RSI(14):* {rsi} | *Hacim:* {hacim_orani}x\n"
+            f"📌 _Portföyde varsa koruma/satış değerlendirilebilir._"
+        )
+    else:
+        kompozit_satir = f"🔥 *Kompozit Teyit:* {kompozit_not}\n" if kompozit_ok else ""
+        mesaj = (
+            f"🚨 *MSNGR YENİ SİNYAL ({durum_etiket})*\n"
+            f"📌 *{sembol}* [{etiket_tf}] — *{formasyon_ad}* (YUKARI)\n"
+            f"{kompozit_satir}"
+            f"💰 Fiyat: *{fiyat:.2f} TL*  |  Eşik: *{boyun:.2f} TL*\n"
+            f"🎯 1. Hedef: *{hedef:.2f} TL* (*%{hedef_pct:+.2f}*)\n"
+            f"🛑 Stop: *{stop:.2f} TL* (*%{stop_pct:+.2f}*)  |  ⚖️ R/R: *{rr}*\n"
+            f"📊 RSI: *{rsi}*  |  Hacim: *{hacim_orani}x*  |  Skor: *★ {skor}/10*"
+        )
+
     if grafik_dosya and os.path.exists(grafik_dosya):
         telegram_foto_gonder(grafik_dosya, mesaj)
         os.remove(grafik_dosya)
     else:
         telegram_mesaj_gonder(mesaj)
 
-    aktifler[anahtar] = {
-        "sembol": sembol,
-        "periyot": periyot,
-        "kategori": kategori,
-        "formasyon": formasyon_ad,
-        "yon": yon,
-        "durum": "AKTIF",
-        "giris_fiyat": round(fiyat, 2),
-        "son_fiyat": round(fiyat, 2),
-        "boyun": round(boyun, 2),
-        "hedef": round(hedef, 2),
-        "stop": round(stop, 2),
-        "hedef_gecildi": False,
-        "tarih": tr_simdi().strftime("%d.%m.%Y %H:%M"),
-    }
     uyari_listesi.append(anahtar)
+
     if yon == "YUKARI":
+        aktifler[anahtar] = {
+            "sembol": sembol,
+            "periyot": periyot,
+            "kategori": kategori,
+            "formasyon": formasyon_ad,
+            "yon": yon,
+            "durum": "AKTIF",
+            "giris_fiyat": round(fiyat, 2),
+            "son_fiyat": round(fiyat, 2),
+            "boyun": round(boyun, 2),
+            "hedef": round(hedef, 2),
+            "stop": round(stop, 2),
+            "hedef_gecildi": False,
+            "tarih": tr_simdi().strftime("%d.%m.%Y %H:%M"),
+        }
         ozet["yeni"].append({
             "sembol": sembol,
             "periyot_kisa": kisa_tf,
             "formasyon": formasyon_ad,
             "giris_fiyat": round(fiyat, 2),
         })
+
 
 def tara():
     simdi = tr_simdi()
