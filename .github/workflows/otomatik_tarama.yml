@@ -2,14 +2,16 @@ name: BIST Formasyon Tarama
 
 on:
   schedule:
-    # Sabah Seans Öncesi Bülteni (07:05 ve 07:45 TSİ yedekli)
-    - cron: '5 4 * * 1-5'
-    - cron: '45 4 * * 1-5'
-    # Gün İçi Otomatik Taramalar: 10:15, 11:15, 12:15, 13:15 (Öğle Raporlu), 14:15, 15:15, 16:15, 17:15 TSİ
+    # 1. Sabah Makro, Kur, Takvim & KAP Bülteni (07:35 TSİ)
+    - cron: '35 4 * * 1-5'
+    # 2. Seans Açılış BIST 100 Teknik Yol Haritası (09:45 TSİ)
+    - cron: '45 6 * * 1-5'
+    # 3. Gün İçi Canlı Formasyon + Fibo + Kompozit Taramalar (10:15 - 17:15 TSİ arası saatlik)
     - cron: '15 7-14 * * 1-5'
-    # Gün Sonu + Haftalık/Aylık Performans Karnesi (18:20 TSİ)
-    - cron: '20 15 * * 1-5'
+    # 4. Gün Sonu Piyasa Özeti & Portföy Karnesi + Haftalık/Aylık (18:25 TSİ)
+    - cron: '25 15 * * 1-5'
   workflow_dispatch:
+
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
