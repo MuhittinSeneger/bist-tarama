@@ -207,5 +207,16 @@
     "kz_pct": -4.0,
     "durum": "ZARAR-KES STOP",
     "tarih": "2026-12-28"
+  },
+  {
+    "sembol": "INTET",
+    "periyot": "1d",
+    "periyot_kisa": "GÜNLÜK",
+    "formasyon": "Simetrik Üçgen",
+    "giris_fiyat": 36.42,
+    "kapanis_fiyat": 34.96,
+    "kz_pct": -4.01,
+    "durum": "ZARAR-KES STOP",
+    "tarih": "2026-12-28"
   }
 ]
