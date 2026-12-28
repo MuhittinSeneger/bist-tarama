@@ -150,9 +150,10 @@
     "formasyon": "Alçalan Kama",
     "giris": 84.09,
     "hedef": 90.20549999999999,
-    "stop": 82.57638,
+    "stop": 84.09,
     "msg_id": 262,
-    "tarih": "2026-12-28 17:43"
+    "tarih": "2026-12-28 17:43",
+    "maliyete_cekildi": true
   },
   "ALGOUSDT_4h_LONG": {
     "sembol": "ALGOUSDT",
@@ -175,5 +176,27 @@
     "stop": 0.7849807999999999,
     "msg_id": 264,
     "tarih": "2026-12-28 17:44"
+  },
+  "INITUSDT_1h_SHORT": {
+    "sembol": "INITUSDT",
+    "periyot": "1h",
+    "yon": "SHORT",
+    "formasyon": "Fib Tepe Reddi SHORT",
+    "giris": 0.27526,
+    "hedef": 0.24878964,
+    "stop": 0.28021468,
+    "msg_id": 266,
+    "tarih": "2026-12-28 18:38"
+  },
+  "XPLUSDT_1h_LONG": {
+    "sembol": "XPLUSDT",
+    "periyot": "1h",
+    "yon": "LONG",
+    "formasyon": "Düşen Trend Kırılımı",
+    "giris": 0.02321,
+    "hedef": 0.024571400000000004,
+    "stop": 0.022792220000000002,
+    "msg_id": 267,
+    "tarih": "2026-12-28 18:38"
   }
 }
