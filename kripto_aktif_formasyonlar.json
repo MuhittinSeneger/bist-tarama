@@ -113,5 +113,16 @@
     "stop": 0.000381996,
     "msg_id": 239,
     "tarih": "2026-12-28 09:58"
+  },
+  "ALGOUSDT_4h_SHORT": {
+    "sembol": "ALGOUSDT",
+    "periyot": "4h",
+    "yon": "SHORT",
+    "formasyon": "İkili Tepe",
+    "giris": 0.1051,
+    "hedef": 0.09590000000000001,
+    "stop": 0.10804280000000001,
+    "msg_id": 244,
+    "tarih": "2026-12-28 12:49"
   }
 }
