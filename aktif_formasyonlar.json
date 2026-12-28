@@ -1,1 +1,32 @@
-{}
+{
+  "DZGYO_4h_FORMASYON_Yükselen Üçgen • XU100 Kompozit Güçlü_YUKARI": {
+    "sembol": "DZGYO",
+    "periyot": "4h",
+    "kategori": "FORMASYON",
+    "formasyon": "Yükselen Üçgen • XU100 Kompozit Güçlü",
+    "yon": "YUKARI",
+    "durum": "AKTIF",
+    "giris_fiyat": 8.14,
+    "son_fiyat": 8.14,
+    "boyun": 8.14,
+    "hedef": 9.31,
+    "stop": 7.9,
+    "hedef_gecildi": false,
+    "tarih": "29.12.2026 02:28"
+  },
+  "RGYAS_1d_FORMASYON_Simetrik Üçgen_YUKARI": {
+    "sembol": "RGYAS",
+    "periyot": "1d",
+    "kategori": "FORMASYON",
+    "formasyon": "Simetrik Üçgen",
+    "yon": "YUKARI",
+    "durum": "AKTIF",
+    "giris_fiyat": 151.8,
+    "son_fiyat": 151.8,
+    "boyun": 151.83,
+    "hedef": 180.22,
+    "stop": 146.37,
+    "hedef_gecildi": false,
+    "tarih": "29.12.2026 02:29"
+  }
+}

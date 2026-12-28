@@ -1,11 +1,17 @@
 {
-  "tarih": "2026-12-28",
-  "sabah_gonderildi": true,
-  "ogle_gonderildi": false,
+  "tarih": "2026-12-29",
+  "sabah_gonderildi": false,
+  "acilis_gonderildi": false,
   "rapor_gonderildi": false,
   "haftalik_gonderildi": false,
   "aylik_gonderildi": false,
   "yeni": [
+    {
+      "sembol": "DZGYO",
+      "periyot_kisa": "4 SAAT",
+      "formasyon": "Yükselen Üçgen • XU100 Kompozit Güçlü",
+      "giris_fiyat": 8.14
+    },
     {
       "sembol": "RGYAS",
       "periyot_kisa": "GÜNLÜK",
@@ -14,38 +20,24 @@
     }
   ],
   "basarili": [],
-  "stop": [
-    {
-      "sembol": "USHOL",
-      "periyot": "GÜNLÜK",
-      "periyot_kisa": "GÜNLÜK",
-      "formasyon": "Alçalan Kama",
-      "durum_detay": "ZARAR-KES STOP",
-      "kz_pct": -4.0,
-      "fiyat": 52.32
-    },
-    {
-      "sembol": "ECILC",
-      "periyot": "GÜNLÜK",
-      "periyot_kisa": "GÜNLÜK",
-      "formasyon": "Fib Dip Bölgesi AL",
-      "durum_detay": "ZARAR-KES STOP",
-      "kz_pct": -4.0,
-      "fiyat": 45.6
-    },
-    {
-      "sembol": "INTET",
-      "periyot_kisa": "GÜNLÜK",
-      "formasyon": "Simetrik Üçgen",
-      "kz_pct": -4.01,
-      "durum_detay": "ZARAR-KES STOP"
-    }
-  ],
+  "stop": [],
   "iptal": [],
   "uyarilar": [
+    "CGCAM_4h_FORMASYON_Simetrik Üçgen_ASAGI",
+    "CIMSA_1h_FORMASYON_Alçalan Üçgen_ASAGI",
+    "DOFRB_4h_FORMASYON_Alçalan Üçgen_ASAGI",
+    "DZGYO_4h_FORMASYON_Yükselen Üçgen • XU100 Kompozit Güçlü_YUKARI",
+    "ECILC_4h_FORMASYON_Yükselen Kama_ASAGI",
+    "ECZYT_4h_FORMASYON_Yükselen Kama_ASAGI",
+    "EMPAE_4h_FORMASYON_Simetrik Üçgen_ASAGI",
+    "GMTAS_4h_FORMASYON_İkili Tepe_ASAGI",
+    "KOCMT_4h_FORMASYON_Alçalan Üçgen_ASAGI",
     "KORDS_1d_FORMASYON_İkili Tepe_ASAGI",
+    "OYAKC_1h_FORMASYON_Alçalan Üçgen_ASAGI",
     "RGYAS_1d_FORMASYON_Simetrik Üçgen_YUKARI",
+    "SAHOL_4h_FORMASYON_Ters Fincan Kulp_ASAGI",
+    "TATGD_4h_FORMASYON_Simetrik Üçgen_ASAGI",
+    "TNZTP_4h_FORMASYON_Yükselen Kama_ASAGI",
     "USHOL_1d_FORMASYON_Simetrik Üçgen_ASAGI"
-  ],
-  "acilis_gonderildi": false
+  ]
 }
