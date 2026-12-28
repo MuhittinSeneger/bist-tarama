@@ -932,6 +932,7 @@ def fib_sinyal_bul(df, pencere=80, periyot="1d"):
     return None
 
 # ==================== ORİJİNAL KOYU TERMİNAL + MSNGR SİNYAL KARTI GRAFİK ====================
+# ==================== ORİJİNAL KOYU TERMİNAL + MSNGR SİNYAL KARTI GRAFİK ====================
 def grafik_ciz(df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, yon, durum_etiket, rr, rsi, hacim_orani, skor=7, fk_str="-", pddd_str="-"):
     dosya = f"grafik_{sembol}_{periyot}.png"
     etiket = PERIYOT_ETIKET.get(periyot, periyot)
@@ -1023,6 +1024,57 @@ def grafik_ciz(df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, 
         ax_card.text(0.06, 0.945, "((•)) MSNGR SİNYAL KARTI", color="#ffffff", fontsize=10.5, fontweight="bold", ha="left", va="center")
         skor_bg = "#15803d" if skor >= 8 else ("#b45309" if skor >= 6 else "#475569")
         ax_card.text(0.94, 0.945, f" ★ {skor}/10 ", color="#ffffff", fontsize=9.0, fontweight="bold", ha="right", va="center", bbox=dict(boxstyle="round,pad=0.25", facecolor=skor_bg, edgecolor="none"))
+        hero_box = patches.FancyBboxPatch((0.05, 0.81), 0.90, 0.095, boxstyle="round,pad=0.01", facecolor=bg_kutu, edgecolor=border_renk, linewidth=1.0)
+        ax_card.add_patch(hero_box)
+        ax_card.text(0.09, 0.858, f"{fiyat:.2f} TL", color="#ffffff", fontsize=16, fontweight="bold", ha="left", va="center")
+        deg_bg = "#16a34a" if degisim_pct >= 0 else "#dc2626"
+        deg_ok = "▲" if degisim_pct >= 0 else "▼"
+        ax_card.text(0.91, 0.858, f" %{degisim_pct:+.2f} {deg_ok} ", color="#ffffff", fontsize=9.5, fontweight="bold", ha="right", va="center", bbox=dict(boxstyle="round,pad=0.32", facecolor=deg_bg, edgecolor="none"))
+        durum_bg = "#16a34a" if "TAM KIRILIM" in durum_etiket else "#d97706"
+        ax_card.text(0.06, 0.755, "Durum:", color="#cbd5e1", fontsize=9.0, ha="left", va="center")
+        ax_card.text(0.24, 0.755, f" ● {durum_etiket} ", color="#ffffff", fontsize=7.8, fontweight="bold", ha="left", va="center", bbox=dict(boxstyle="round,pad=0.28", facecolor=durum_bg, edgecolor="none"))
+        ax_card.text(0.06, 0.70, "Formasyon:", color="#cbd5e1", fontsize=9.0, ha="left", va="center")
+        ax_card.text(0.34, 0.70, f"{formasyon_ad} ({yon})", color="#38bdf8", fontsize=9.0, fontweight="bold", ha="left", va="center")
+        bar_y = 0.585
+        ax_card.plot([0.07, 0.93], [bar_y, bar_y], color="#334155", linewidth=5.0, solid_capstyle="round")
+        aralik = abs(hedef - stop) if abs(hedef - stop) > 1e-6 else 1.0
+        oran = np.clip(abs(fiyat - stop) / aralik, 0.05, 0.95)
+        fiyat_x = 0.07 + oran * 0.86
+        ax_card.plot([0.07, fiyat_x], [bar_y, bar_y], color="#22c55e", linewidth=5.0, solid_capstyle="round")
+        ax_card.plot(fiyat_x, bar_y, marker="o", markersize=8, color="#ffffff", markeredgecolor="#22c55e", markeredgewidth=2)
+        ax_card.text(fiyat_x, bar_y + 0.035, f"Giriş: {fiyat:.2f}", color="#ffffff", fontsize=8.8, fontweight="bold", ha="center")
+        ax_card.text(0.07, bar_y - 0.04, f"Stop: {stop:.2f}", color="#ef4444", fontsize=8.5, fontweight="bold", ha="left")
+        ax_card.text(0.93, bar_y - 0.04, f"Hedef: {hedef:.2f}", color="#22c55e", fontsize=8.5, fontweight="bold", ha="right")
+        hedef_pct = ((hedef - fiyat) / fiyat * 100.0) if fiyat > 0 else 0.0
+        stop_pct = ((stop - fiyat) / fiyat * 100.0) if fiyat > 0 else 0.0
+        seviyeler = [
+            ("Kırılım Eşiği:", f"{boyun:.2f} TL", "#ffffff", 0.475),
+            ("1. Hedef (İz Süren):", f"{hedef:.2f} TL (%{hedef_pct:+.2f})", "#22c55e", 0.420),
+            (f"Stop (Max %{stop_yuzde_bilgi}):", f"{stop:.2f} TL (%{stop_pct:+.2f})", "#ef4444", 0.365),
+        ]
+        for lbl, val, clr, yp in seviyeler:
+            ax_card.text(0.06, yp, lbl, color="#cbd5e1", fontsize=9.0, ha="left", va="center")
+            ax_card.text(0.94, yp, val, color=clr, fontsize=9.0, fontweight="bold", ha="right", va="center")
+            ax_card.plot([0.06, 0.94], [yp - 0.025, yp - 0.025], color="#1e293b", linewidth=0.9)
+        kutular = [
+            ("Risk / Ödül (R/R):", f"{rr}", 0.06, 0.215),
+            ("Hacim Oranı:", f"{hacim_orani}x", 0.52, 0.215),
+            ("RSI (14):", f"{rsi}", 0.06, 0.105),
+            ("F/K | PD/DD:", f"{fk_str} | {pddd_str}", 0.52, 0.105),
+        ]
+        for k_baslik, k_deger, kx, ky in kutular:
+            box = patches.FancyBboxPatch((kx, ky), 0.42, 0.088, boxstyle="round,pad=0.008", facecolor=bg_kutu, edgecolor=border_renk, linewidth=0.9)
+            ax_card.add_patch(box)
+            ax_card.text(kx + 0.03, ky + 0.062, k_baslik, color="#cbd5e1", fontsize=8.0, ha="left", va="center")
+            ax_card.text(kx + 0.03, ky + 0.025, k_deger, color="#ffffff", fontsize=10.8, fontweight="bold", ha="left", va="center")
+        ax_card.text(0.06, 0.04, f"MSNGR • {tr_simdi().strftime('%d.%m.%Y %H:%M')}\nYatırım tavsiyesi değildir.", color="#ffffff", fontsize=7.8, ha="left", va="center")
+        fig_mpf.savefig(dosya, dpi=150, bbox_inches="tight", facecolor=bg_ana)
+        plt.close(fig_mpf)
+        return dosya if os.path.exists(dosya) else None
+    except Exception as e:
+        print(f"[GRAFIK-HATA] {sembol} {periyot}: {e}", flush=True)
+        return None
+
 
 # ==================== 1. SABAH 07:35 MAKRO, TAKVİM & KAP BÜLTENİ ====================
 def sabah_makro_bulteni_gonder(aktifler, ozet):
