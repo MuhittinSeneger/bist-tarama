@@ -35,17 +35,6 @@
     "tarih": "2026-12-28 04:56",
     "maliyete_cekildi": true
   },
-  "SAHARAUSDT_4h_SHORT": {
-    "sembol": "SAHARAUSDT",
-    "periyot": "4h",
-    "yon": "SHORT",
-    "formasyon": "Fib Tepe Reddi SHORT",
-    "giris": 0.00447,
-    "hedef": 0.0037709199999999997,
-    "stop": 0.00459516,
-    "msg_id": 222,
-    "tarih": "2026-12-28 04:56"
-  },
   "PROMUSDT_1h_SHORT": {
     "sembol": "PROMUSDT",
     "periyot": "1h",
