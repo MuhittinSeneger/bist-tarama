@@ -135,5 +135,16 @@
     "stop": 0.04576656,
     "msg_id": 246,
     "tarih": "2026-12-28 13:43"
+  },
+  "CATIUSDT_1h_LONG": {
+    "sembol": "CATIUSDT",
+    "periyot": "1h",
+    "yon": "LONG",
+    "formasyon": "Fib Dip Bölgesi LONG",
+    "giris": 0.04763,
+    "hedef": 0.05698074,
+    "stop": 0.04677266,
+    "msg_id": 247,
+    "tarih": "2026-12-28 14:38"
   }
 }
