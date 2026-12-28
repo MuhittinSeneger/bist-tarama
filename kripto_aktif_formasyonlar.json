@@ -42,5 +42,49 @@
     "stop": 0.003378742,
     "msg_id": 220,
     "tarih": "2026-12-28 03:34"
+  },
+  "VTHOUSDT_1h_SHORT": {
+    "sembol": "VTHOUSDT",
+    "periyot": "1h",
+    "yon": "SHORT",
+    "formasyon": "Fib Tepe Reddi SHORT",
+    "giris": 0.000437,
+    "hedef": 0.000394326,
+    "stop": 0.000444866,
+    "msg_id": 221,
+    "tarih": "2026-12-28 04:56"
+  },
+  "SAHARAUSDT_4h_SHORT": {
+    "sembol": "SAHARAUSDT",
+    "periyot": "4h",
+    "yon": "SHORT",
+    "formasyon": "Fib Tepe Reddi SHORT",
+    "giris": 0.00447,
+    "hedef": 0.0037709199999999997,
+    "stop": 0.00459516,
+    "msg_id": 222,
+    "tarih": "2026-12-28 04:56"
+  },
+  "PROMUSDT_1h_SHORT": {
+    "sembol": "PROMUSDT",
+    "periyot": "1h",
+    "yon": "SHORT",
+    "formasyon": "Yükselen Kama",
+    "giris": 4.303,
+    "hedef": 3.8526499999999997,
+    "stop": 4.380454,
+    "msg_id": 223,
+    "tarih": "2026-12-28 04:56"
+  },
+  "MIRAUSDT_1h_SHORT": {
+    "sembol": "MIRAUSDT",
+    "periyot": "1h",
+    "yon": "SHORT",
+    "formasyon": "Alçalan Üçgen",
+    "giris": 0.02472,
+    "hedef": 0.020823,
+    "stop": 0.02516496,
+    "msg_id": 224,
+    "tarih": "2026-12-28 04:57"
   }
 }
