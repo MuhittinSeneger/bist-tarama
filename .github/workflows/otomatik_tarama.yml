@@ -2,9 +2,13 @@ name: BIST Formasyon Tarama
 
 on:
   schedule:
-    - cron: '5 4 * * 1-5'    # Sabah 07:05 TSİ
-    - cron: '45 4 * * 1-5'   # Sabah 07:45 TSİ (Gecikme yedeği)
-    # Diğer mevcut gün içi ve akşam cron satırlarınız burada kalacak...
+    # Sabah Seans Öncesi Bülteni (07:05 ve 07:45 TSİ yedekli)
+    - cron: '5 4 * * 1-5'
+    - cron: '45 4 * * 1-5'
+    # Gün İçi Otomatik Taramalar: 10:15, 11:15, 12:15, 13:15 (Öğle Raporlu), 14:15, 15:15, 16:15, 17:15 TSİ
+    - cron: '15 7-14 * * 1-5'
+    # Gün Sonu + Haftalık/Aylık Performans Karnesi (18:20 TSİ)
+    - cron: '20 15 * * 1-5'
   workflow_dispatch:
 
 concurrency:
@@ -46,7 +50,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           for f in aktif_formasyonlar.json gunluk_ozet.json islem_arsivi.json; do
-
             [ -f "$f" ] && git add "$f"
           done
           if git diff --staged --quiet; then
