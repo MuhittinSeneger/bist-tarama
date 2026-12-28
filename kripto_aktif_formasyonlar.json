@@ -177,17 +177,6 @@
     "msg_id": 264,
     "tarih": "2026-12-28 17:44"
   },
-  "INITUSDT_1h_SHORT": {
-    "sembol": "INITUSDT",
-    "periyot": "1h",
-    "yon": "SHORT",
-    "formasyon": "Fib Tepe Reddi SHORT",
-    "giris": 0.27526,
-    "hedef": 0.24878964,
-    "stop": 0.28021468,
-    "msg_id": 266,
-    "tarih": "2026-12-28 18:38"
-  },
   "XPLUSDT_1h_LONG": {
     "sembol": "XPLUSDT",
     "periyot": "1h",
@@ -198,5 +187,38 @@
     "stop": 0.022792220000000002,
     "msg_id": 267,
     "tarih": "2026-12-28 18:38"
+  },
+  "BELUSDT_1h_LONG": {
+    "sembol": "BELUSDT",
+    "periyot": "1h",
+    "yon": "LONG",
+    "formasyon": "Fib Golden Zone LONG",
+    "giris": 0.0851,
+    "hedef": 0.0978,
+    "stop": 0.0835682,
+    "msg_id": 272,
+    "tarih": "2026-12-28 19:40"
+  },
+  "BCHUSDT_1h_SHORT": {
+    "sembol": "BCHUSDT",
+    "periyot": "1h",
+    "yon": "SHORT",
+    "formasyon": "İkili Tepe",
+    "giris": 179.9,
+    "hedef": 167.20000000000002,
+    "stop": 183.1382,
+    "msg_id": 273,
+    "tarih": "2026-12-28 19:40"
+  },
+  "MONUSDT_1h_LONG": {
+    "sembol": "MONUSDT",
+    "periyot": "1h",
+    "yon": "LONG",
+    "formasyon": "Alçalan Kama",
+    "giris": 0.009104,
+    "hedef": 0.0099537,
+    "stop": 0.008940127999999999,
+    "msg_id": 274,
+    "tarih": "2026-12-28 19:40"
   }
 }
