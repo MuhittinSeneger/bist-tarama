@@ -1602,7 +1602,7 @@ def gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet, rapor_etiket="GÜN SONU
     fig2.savefig(dosya_adi, dpi=200, bbox_inches="tight", facecolor="#060b19")
     plt.close(fig2)
     if os.path.exists(dosya_adi):
-        "https://telegram.org" + str(TOKEN) + "/sendMessage"
+        tg_doc_url = "https://telegram.org" + str(TOKEN) + "/sendDocument"
         with open(dosya_adi, "rb") as doc_f:
             requests.post(
                 tg_doc_url,
@@ -1621,7 +1621,7 @@ def telegram_mesaj_gonder(metin):
     if not TOKEN or not CHAT_ID:
         return
     try:
-        "https://telegram.org" + str(TOKEN) + "/sendMessage"
+        url = "https://telegram.org" + str(TOKEN) + "/sendMessage"
         requests.post(
             url,
             data={"chat_id": CHAT_ID, "message_thread_id": BIST_KONU_ID, "text": metin, "parse_mode": "Markdown"},
@@ -1634,7 +1634,7 @@ def telegram_foto_gonder(dosya, aciklama):
     if not TOKEN or not CHAT_ID or not os.path.exists(dosya):
         return
     try:
-        "https://telegram.org" + str(TOKEN) + "/sendMessage"
+        url = "https://telegram.org" + str(TOKEN) + "/sendPhoto"
         with open(dosya, "rb") as f:
             requests.post(
                 url,
@@ -1649,7 +1649,7 @@ def taramalar_sekmesine_gonder(metin):
     if not TOKEN or not CHAT_ID:
         return
     try:
-        "https://telegram.org" + str(TOKEN) + "/sendMessage"
+        url = "https://telegram.org" + str(TOKEN) + "/sendMessage"
         requests.post(
             url,
             data={"chat_id": CHAT_ID, "message_thread_id": TARAMALAR_KONU_ID, "text": metin, "parse_mode": "Markdown"},
