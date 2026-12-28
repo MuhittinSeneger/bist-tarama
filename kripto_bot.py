@@ -1088,14 +1088,18 @@ def ana_calistir():
         hedef_pct = abs((item["hedef"] - item["fiyat"]) / item["fiyat"]) * 100.0
         stop_pct = abs((item["fiyat"] - item["stop"]) / item["fiyat"]) * 100.0
 
+        yon_etiket = "LONG (YUKARI)" if item["yon"] == "LONG" else "SHORT (AŞAĞI)"
+        hedef_isaret = "+" if item["yon"] == "LONG" else "-"
+        stop_isaret = "-" if item["yon"] == "LONG" else "+"
         metin = (
-            f"{yon_ikon} *{item['sembol']}* [{etiket}] • *{item['yon']} SİNYALİ* | ★ *{item['skor']}/10*\n"
-            f"• Durum: *{item['durum']}*\n"
-            f"• Strateji: *{item['formasyon']}*\n"
-            f"• Fiyat: *{fiyat_fmt(item['fiyat'])} $* | Tetik: *{fiyat_fmt(item['boyun'])} $*\n"
-            f"• 1. Hedef: *{fiyat_fmt(item['hedef'])} $* (%{hedef_pct:.2f}) | Stop: *{fiyat_fmt(item['stop'])} $* (%{stop_pct:.2f})\n"
-            f"• R/R: *1:{item['rr']}* | RSI: *{item['rsi']}* | Hacim: *{item['hacim_orani']}x*"
+            f"🚨 *MSNGR KRİPTO YENİ SİNYAL ({item['durum']})*\n"
+            f"📌 *{item['sembol']}* [{etiket}] — *{item['formasyon']}* ({yon_etiket})\n"
+            f"💰 Fiyat: *{fiyat_fmt(item['fiyat'])} $*  |  Eşik: *{fiyat_fmt(item['boyun'])} $*\n"
+            f"🎯 1. Hedef: *{fiyat_fmt(item['hedef'])} $* (*%{hedef_isaret}{hedef_pct:.2f}*)\n"
+            f"🛑 Stop: *{fiyat_fmt(item['stop'])} $* (*%{stop_isaret}{stop_pct:.2f}*)  |  ⚖️ R/R: *1:{item['rr']}*\n"
+            f"📊 RSI: *{item['rsi']}*  |  Hacim: *{item['hacim_orani']}x*  |  Skor: *★ {item['skor']}/10*"
         )
+
         msg_id = telegram_gonder(metin, resim_yolu=gorsel)
         if os.path.exists(gorsel):
             os.remove(gorsel)
