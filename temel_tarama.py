@@ -652,7 +652,7 @@ def main():
     tum_sirali = sorted(sonuclar, key=lambda x: (x["oncelik_grup"], -x["genel_skor"]))
 
 
-    top_aciklanan = aciklananlar[:18]
+    top_aciklanan = [x for x in aciklananlar if x.get("potansiyel_pct", 0) > 0][:18]
     kolonlar_1 = ["HİSSE • AÇIKLANMA", "TESPİT -> GÜNCEL", "BİLANÇO", "F/K | PD/DD", "FAALİYET KÂR DURUMU", "HEDEF EDER (POT.)", "TEKNİK KONUM", "SKOR | RSI"]
     rows_1 = []
     for x in top_aciklanan:
