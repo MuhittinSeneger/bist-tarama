@@ -220,17 +220,6 @@
     "msg_id": 285,
     "tarih": "2026-12-28 21:34"
   },
-  "SOXLBUSDT_4h_SHORT": {
-    "sembol": "SOXLBUSDT",
-    "periyot": "4h",
-    "yon": "SHORT",
-    "formasyon": "İkili Tepe",
-    "giris": 38.0,
-    "hedef": 34.660000000000004,
-    "stop": 39.064,
-    "msg_id": 286,
-    "tarih": "2026-12-28 21:34"
-  },
   "SOXLBUSDT_4h_LONG": {
     "sembol": "SOXLBUSDT",
     "periyot": "4h",
