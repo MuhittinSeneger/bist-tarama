@@ -124,5 +124,16 @@
     "stop": 0.10804280000000001,
     "msg_id": 244,
     "tarih": "2026-12-28 12:49"
+  },
+  "HBARUSDT_4h_SHORT": {
+    "sembol": "HBARUSDT",
+    "periyot": "4h",
+    "yon": "SHORT",
+    "formasyon": "Alçalan Üçgen",
+    "giris": 0.04452,
+    "hedef": 0.040306,
+    "stop": 0.04576656,
+    "msg_id": 246,
+    "tarih": "2026-12-28 13:43"
   }
 }
