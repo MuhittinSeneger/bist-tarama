@@ -5,14 +5,16 @@
     "kategori": "FORMASYON",
     "formasyon": "Yükselen Üçgen • XU100 Kompozit Güçlü",
     "yon": "YUKARI",
-    "durum": "AKTIF",
+    "durum": "STOP",
     "giris_fiyat": 8.14,
     "son_fiyat": 8.14,
     "boyun": 8.14,
     "hedef": 9.31,
     "stop": 7.9,
     "hedef_gecildi": false,
-    "tarih": "29.12.2026 02:28"
+    "tarih": "29.12.2026 02:28",
+    "kapanis_tarihi": "29.12.2026 02:34",
+    "kapanis_fiyat": 7.9
   },
   "RGYAS_1d_FORMASYON_Simetrik Üçgen_YUKARI": {
     "sembol": "RGYAS",

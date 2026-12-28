@@ -218,5 +218,16 @@
     "kz_pct": -4.01,
     "durum": "ZARAR-KES STOP",
     "tarih": "2026-12-28"
+  },
+  {
+    "sembol": "DZGYO",
+    "periyot": "4h",
+    "periyot_kisa": "4 SAAT",
+    "formasyon": "Yükselen Üçgen • XU100 Kompozit Güçlü",
+    "giris_fiyat": 8.14,
+    "kapanis_fiyat": 7.9,
+    "kz_pct": -2.95,
+    "durum": "ZARAR-KES STOP",
+    "tarih": "2026-12-29"
   }
 ]

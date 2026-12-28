@@ -20,7 +20,15 @@
     }
   ],
   "basarili": [],
-  "stop": [],
+  "stop": [
+    {
+      "sembol": "DZGYO",
+      "periyot_kisa": "4 SAAT",
+      "formasyon": "Yükselen Üçgen • XU100 Kompozit Güçlü",
+      "kz_pct": -2.95,
+      "durum_detay": "ZARAR-KES STOP"
+    }
+  ],
   "iptal": [],
   "uyarilar": [
     "CGCAM_4h_FORMASYON_Simetrik Üçgen_ASAGI",
