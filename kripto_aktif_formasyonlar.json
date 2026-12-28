@@ -18,9 +18,10 @@
     "formasyon": "Fib Tepe Reddi SHORT",
     "giris": 0.003319,
     "hedef": 0.003093066,
-    "stop": 0.003378742,
+    "stop": 0.003319,
     "msg_id": 220,
-    "tarih": "2026-12-28 03:34"
+    "tarih": "2026-12-28 03:34",
+    "maliyete_cekildi": true
   },
   "VTHOUSDT_1h_SHORT": {
     "sembol": "VTHOUSDT",
@@ -66,5 +67,16 @@
     "stop": 0.02516496,
     "msg_id": 224,
     "tarih": "2026-12-28 04:57"
+  },
+  "MONUSDT_1h_SHORT": {
+    "sembol": "MONUSDT",
+    "periyot": "1h",
+    "yon": "SHORT",
+    "formasyon": "İkili Tepe",
+    "giris": 0.008786,
+    "hedef": 0.00799,
+    "stop": 0.008944148,
+    "msg_id": 230,
+    "tarih": "2026-12-28 07:56"
   }
 }
