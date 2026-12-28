@@ -1,13 +1,46 @@
 {
-  "BIGTIMEUSDT_1d_LONG": {
-    "sembol": "BIGTIMEUSDT",
+  "BELUSDT_1h_SHORT": {
+    "sembol": "BELUSDT",
+    "periyot": "1h",
+    "yon": "SHORT",
+    "formasyon": "Fib Tepe Reddi SHORT",
+    "giris": 0.0875,
+    "hedef": 0.07822860000000001,
+    "stop": 0.089075,
+    "msg_id": 217,
+    "tarih": "2026-12-28 03:34"
+  },
+  "BELUSDT_4h_SHORT": {
+    "sembol": "BELUSDT",
+    "periyot": "4h",
+    "yon": "SHORT",
+    "formasyon": "Fib Tepe Reddi SHORT",
+    "giris": 0.0875,
+    "hedef": 0.07587060000000001,
+    "stop": 0.08995,
+    "msg_id": 218,
+    "tarih": "2026-12-28 03:34"
+  },
+  "BELUSDT_1d_LONG": {
+    "sembol": "BELUSDT",
     "periyot": "1d",
     "yon": "LONG",
-    "formasyon": "İkili Dip",
-    "giris": 0.00497,
-    "hedef": 0.006299999999999999,
-    "stop": 0.0047712,
-    "msg_id": 215,
-    "tarih": "2026-12-28 02:22"
+    "formasyon": "TOBO",
+    "giris": 0.0871,
+    "hedef": 0.11460000000000001,
+    "stop": 0.083616,
+    "msg_id": 219,
+    "tarih": "2026-12-28 03:34"
+  },
+  "PUMPUSDT_1h_SHORT": {
+    "sembol": "PUMPUSDT",
+    "periyot": "1h",
+    "yon": "SHORT",
+    "formasyon": "Fib Tepe Reddi SHORT",
+    "giris": 0.003319,
+    "hedef": 0.003093066,
+    "stop": 0.003378742,
+    "msg_id": 220,
+    "tarih": "2026-12-28 03:34"
   }
 }
