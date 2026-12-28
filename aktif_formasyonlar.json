@@ -39,20 +39,6 @@
     "kapanis_tarihi": "28.12.2026 22:35",
     "kapanis_fiyat": 34.96
   },
-  "KORDS_1d_FORMASYON_İkili Tepe_ASAGI": {
-    "sembol": "KORDS",
-    "periyot": "1d",
-    "kategori": "FORMASYON",
-    "formasyon": "İkili Tepe",
-    "yon": "ASAGI",
-    "durum": "AKTIF",
-    "giris_fiyat": 2.08,
-    "son_fiyat": 2.08,
-    "boyun": 2.1,
-    "hedef": 1.85,
-    "stop": 2.16,
-    "hedef_gecildi": false,
-    "tarih": "28.12.2026 22:54"
   },
   "RGYAS_1d_FORMASYON_Simetrik Üçgen_YUKARI": {
     "sembol": "RGYAS",
@@ -69,19 +55,4 @@
     "hedef_gecildi": false,
     "tarih": "28.12.2026 22:55"
   },
-  "USHOL_1d_FORMASYON_Simetrik Üçgen_ASAGI": {
-    "sembol": "USHOL",
-    "periyot": "1d",
-    "kategori": "FORMASYON",
-    "formasyon": "Simetrik Üçgen",
-    "yon": "ASAGI",
-    "durum": "AKTIF",
-    "giris_fiyat": 49.06,
-    "son_fiyat": 49.06,
-    "boyun": 49.06,
-    "hedef": 24.72,
-    "stop": 51.02,
-    "hedef_gecildi": false,
-    "tarih": "28.12.2026 22:56"
   }
-}
