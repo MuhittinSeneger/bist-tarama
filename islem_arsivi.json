@@ -196,5 +196,16 @@
     "kz_pct": -4.0,
     "durum": "ZARAR-KES STOP",
     "tarih": "2026-12-28"
+  },
+  {
+    "sembol": "ECILC",
+    "periyot": "1d",
+    "periyot_kisa": "GÜNLÜK",
+    "formasyon": "Fib Dip Bölgesi AL",
+    "giris_fiyat": 47.5,
+    "kapanis_fiyat": 45.6,
+    "kz_pct": -4.0,
+    "durum": "ZARAR-KES STOP",
+    "tarih": "2026-12-28"
   }
 ]

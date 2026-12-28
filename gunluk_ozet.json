@@ -16,6 +16,15 @@
       "durum_detay": "ZARAR-KES STOP",
       "kz_pct": -4.0,
       "fiyat": 52.32
+    },
+    {
+      "sembol": "ECILC",
+      "periyot": "GÜNLÜK",
+      "periyot_kisa": "GÜNLÜK",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "durum_detay": "ZARAR-KES STOP",
+      "kz_pct": -4.0,
+      "fiyat": 45.6
     }
   ],
   "iptal": [],
