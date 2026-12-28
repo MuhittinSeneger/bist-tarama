@@ -5,7 +5,14 @@
   "rapor_gonderildi": false,
   "haftalik_gonderildi": false,
   "aylik_gonderildi": false,
-  "yeni": [],
+  "yeni": [
+    {
+      "sembol": "RGYAS",
+      "periyot_kisa": "GÜNLÜK",
+      "formasyon": "Simetrik Üçgen",
+      "giris_fiyat": 151.8
+    }
+  ],
   "basarili": [],
   "stop": [
     {
@@ -35,6 +42,10 @@
     }
   ],
   "iptal": [],
-  "uyarilar": [],
+  "uyarilar": [
+    "KORDS_1d_FORMASYON_İkili Tepe_ASAGI",
+    "RGYAS_1d_FORMASYON_Simetrik Üçgen_YUKARI",
+    "USHOL_1d_FORMASYON_Simetrik Üçgen_ASAGI"
+  ],
   "acilis_gonderildi": false
 }
