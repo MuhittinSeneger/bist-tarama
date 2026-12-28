@@ -1,16 +1,4 @@
 {
-  "PROMUSDT_1h_SHORT": {
-    "sembol": "PROMUSDT",
-    "periyot": "1h",
-    "yon": "SHORT",
-    "formasyon": "Yükselen Kama",
-    "giris": 4.303,
-    "hedef": 3.8526499999999997,
-    "stop": 4.303,
-    "msg_id": 223,
-    "tarih": "2026-12-28 04:56",
-    "maliyete_cekildi": true
-  },
   "MIRAUSDT_1h_SHORT": {
     "sembol": "MIRAUSDT",
     "periyot": "1h",
@@ -199,17 +187,6 @@
     "msg_id": 273,
     "tarih": "2026-12-28 19:40"
   },
-  "BANKUSDT_1h_SHORT": {
-    "sembol": "BANKUSDT",
-    "periyot": "1h",
-    "yon": "SHORT",
-    "formasyon": "Fib Tepe Reddi SHORT",
-    "giris": 0.0168,
-    "hedef": 0.0140552,
-    "stop": 0.0171024,
-    "msg_id": 282,
-    "tarih": "2026-12-28 21:34"
-  },
   "PROMUSDT_1h_LONG": {
     "sembol": "PROMUSDT",
     "periyot": "1h",
@@ -253,5 +230,16 @@
     "stop": 39.064,
     "msg_id": 286,
     "tarih": "2026-12-28 21:34"
+  },
+  "SOXLBUSDT_4h_LONG": {
+    "sembol": "SOXLBUSDT",
+    "periyot": "4h",
+    "yon": "LONG",
+    "formasyon": "Düşen Trend Kırılımı",
+    "giris": 38.78,
+    "hedef": 42.726833333333325,
+    "stop": 37.694160000000004,
+    "msg_id": 290,
+    "tarih": "2026-12-28 22:38"
   }
 }
