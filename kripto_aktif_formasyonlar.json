@@ -188,18 +188,6 @@
     "msg_id": 267,
     "tarih": "2026-12-28 18:38"
   },
-  "BELUSDT_1h_LONG": {
-    "sembol": "BELUSDT",
-    "periyot": "1h",
-    "yon": "LONG",
-    "formasyon": "Fib Golden Zone LONG",
-    "giris": 0.0851,
-    "hedef": 0.0978,
-    "stop": 0.0851,
-    "msg_id": 272,
-    "tarih": "2026-12-28 19:40",
-    "maliyete_cekildi": true
-  },
   "BCHUSDT_1h_SHORT": {
     "sembol": "BCHUSDT",
     "periyot": "1h",
@@ -211,15 +199,59 @@
     "msg_id": 273,
     "tarih": "2026-12-28 19:40"
   },
-  "MONUSDT_1h_LONG": {
-    "sembol": "MONUSDT",
+  "BANKUSDT_1h_SHORT": {
+    "sembol": "BANKUSDT",
+    "periyot": "1h",
+    "yon": "SHORT",
+    "formasyon": "Fib Tepe Reddi SHORT",
+    "giris": 0.0168,
+    "hedef": 0.0140552,
+    "stop": 0.0171024,
+    "msg_id": 282,
+    "tarih": "2026-12-28 21:34"
+  },
+  "PROMUSDT_1h_LONG": {
+    "sembol": "PROMUSDT",
     "periyot": "1h",
     "yon": "LONG",
-    "formasyon": "Alçalan Kama",
-    "giris": 0.009104,
-    "hedef": 0.0099537,
-    "stop": 0.008940127999999999,
-    "msg_id": 274,
-    "tarih": "2026-12-28 19:40"
+    "formasyon": "İkili Dip",
+    "giris": 4.297,
+    "hedef": 4.5760000000000005,
+    "stop": 4.219653999999999,
+    "msg_id": 283,
+    "tarih": "2026-12-28 21:34"
+  },
+  "XPLUSDT_4h_LONG": {
+    "sembol": "XPLUSDT",
+    "periyot": "4h",
+    "yon": "LONG",
+    "formasyon": "Simetrik Üçgen",
+    "giris": 0.02323,
+    "hedef": 0.027264357142857142,
+    "stop": 0.02257956,
+    "msg_id": 284,
+    "tarih": "2026-12-28 21:34"
+  },
+  "ICPUSDT_1h_LONG": {
+    "sembol": "ICPUSDT",
+    "periyot": "1h",
+    "yon": "LONG",
+    "formasyon": "Simetrik Üçgen",
+    "giris": 1.371,
+    "hedef": 1.454307894736842,
+    "stop": 1.346322,
+    "msg_id": 285,
+    "tarih": "2026-12-28 21:34"
+  },
+  "SOXLBUSDT_4h_SHORT": {
+    "sembol": "SOXLBUSDT",
+    "periyot": "4h",
+    "yon": "SHORT",
+    "formasyon": "İkili Tepe",
+    "giris": 38.0,
+    "hedef": 34.660000000000004,
+    "stop": 39.064,
+    "msg_id": 286,
+    "tarih": "2026-12-28 21:34"
   }
 }
