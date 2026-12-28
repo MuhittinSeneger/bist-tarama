@@ -133,23 +133,14 @@ def _kodlari_topla(obj, hedef_set: set):
 def tedbirli_hisseleri_al() -> set:
     tedbirliler = set()
     try:
-        url = "https://borsaistanbul.com"
-        resp = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=10)
-        if resp.ok and resp.text:
-            tablolar = pd.read_html(resp.text)
-            for df in tablolar:
-                if len(df) > 120:
-                    continue
-                for col in df.columns:
-                    if any(k in str(col).lower() for k in ("kod", "pay", "sembol")):
-                        for val in df[col].dropna().tolist():
-                            kod = str(val).strip().upper()
-                            if _kod_gecerli_mi(kod):
-                                tedbirliler.add(kod)
-    except Exception as e:
-        print(f"[WARN] Tedbir listesi çekilemedi: {e}", flush=True)
+        fn = getattr(bp, "vbts", None) or getattr(bp, "tedbirli_hisseler", None)
+        if callable(fn):
+            _kodlari_topla(fn(), tedbirliler)
+    except Exception:
+        pass
     print(f"[INFO] Taramadan hariç tutulan tedbirli hisse sayısı: {len(tedbirliler)}", flush=True)
     return tedbirliler
+
 
 def sembol_listesi_al():
     kodlar = set()
@@ -1854,10 +1845,13 @@ def tara():
     # 5. Hızlandırılmış Çoklu Zaman Dilimi (1S / 4S / Günlük) Formasyon + Fib + Kompozit Tarama
     def _hisse_tara(sembol):
         sonuclar = []
-        df_1d = veri_onbellek.get((sembol, "1d")) or veri_cek(sembol, "1d", tail_limit=BAR_SAYISI)
+        df_1d = veri_onbellek.get((sembol, "1d"))
+        if df_1d is None:
+            df_1d = veri_cek(sembol, "1d", tail_limit=BAR_SAYISI)
         if df_1d is None or len(df_1d) < 45:
             return sembol, {}, []
         veri_onbellek[(sembol, "1d")] = df_1d
+
 
         if sembol not in ENDEKSLER:
             if spek_veya_sig_mi(df_1d, None):
