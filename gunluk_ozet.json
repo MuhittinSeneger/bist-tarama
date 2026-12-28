@@ -7,7 +7,17 @@
   "aylik_gonderildi": false,
   "yeni": [],
   "basarili": [],
-  "stop": [],
+  "stop": [
+    {
+      "sembol": "USHOL",
+      "periyot": "GÜNLÜK",
+      "periyot_kisa": "GÜNLÜK",
+      "formasyon": "Alçalan Kama",
+      "durum_detay": "ZARAR-KES STOP",
+      "kz_pct": -4.0,
+      "fiyat": 52.32
+    }
+  ],
   "iptal": [],
   "uyarilar": []
 }

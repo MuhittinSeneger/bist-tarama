@@ -185,5 +185,16 @@
     "kz_pct": -3.67,
     "durum": "ZARAR-KES STOP",
     "tarih": "2026-12-25"
+  },
+  {
+    "sembol": "USHOL",
+    "periyot": "1d",
+    "periyot_kisa": "GÜNLÜK",
+    "formasyon": "Alçalan Kama",
+    "giris_fiyat": 54.5,
+    "kapanis_fiyat": 52.32,
+    "kz_pct": -4.0,
+    "durum": "ZARAR-KES STOP",
+    "tarih": "2026-12-28"
   }
 ]
