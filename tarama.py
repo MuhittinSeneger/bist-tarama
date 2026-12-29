@@ -1728,7 +1728,7 @@ def telegram_mesaj_gonder(metin):
     if not TOKEN or not CHAT_ID:
         return
     try:
-        url = "https://telegram.org" + str(TOKEN) + "/sendMessage"
+        url = "https://" + "api." + "telegram.org" + "/bot" + str(TOKEN) + "/sendMessage"
         requests.post(
             url,
             data={"chat_id": CHAT_ID, "message_thread_id": BIST_KONU_ID, "text": metin, "parse_mode": "Markdown"},
@@ -1741,7 +1741,7 @@ def telegram_foto_gonder(dosya, aciklama):
     if not TOKEN or not CHAT_ID or not os.path.exists(dosya):
         return
     try:
-        url = "https://telegram.org" + str(TOKEN) + "/sendPhoto"
+        url = "https://" + "api." + "telegram.org" + "/bot" + str(TOKEN) + "/sendPhoto"
         with open(dosya, "rb") as f:
             requests.post(
                 url,
