@@ -71,6 +71,18 @@
       "periyot_kisa": "4 SAAT",
       "formasyon": "Fincan Kulp • XU100 Kompozit Güçlü",
       "giris_fiyat": 710.5
+    },
+    {
+      "sembol": "FENER",
+      "periyot_kisa": "GÜNLÜK",
+      "formasyon": "Fib Dip Bölgesi AL • XU100 Kompozit Güçlü",
+      "giris_fiyat": 1.92
+    },
+    {
+      "sembol": "SISE",
+      "periyot_kisa": "4 SAAT",
+      "formasyon": "İkili Dip",
+      "giris_fiyat": 31.58
     }
   ],
   "basarili": [],
@@ -134,6 +146,8 @@
     "IZENR_1h_FORMASYON_Ters Fincan Kulp_ASAGI",
     "BIMAS_4h_FORMASYON_Fincan Kulp • XU100 Kompozit Güçlü_YUKARI",
     "BRYAT_1h_FORMASYON_Ters Fincan Kulp_ASAGI",
-    "BRSAN_4h_FORMASYON_Fincan Kulp • XU100 Kompozit Güçlü_YUKARI"
+    "BRSAN_4h_FORMASYON_Fincan Kulp • XU100 Kompozit Güçlü_YUKARI",
+    "FENER_1d_FIBO_Fib Dip Bölgesi AL • XU100 Kompozit Güçlü_YUKARI",
+    "SISE_4h_FORMASYON_İkili Dip_YUKARI"
   ]
 }
