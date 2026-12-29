@@ -1649,7 +1649,8 @@ def taramalar_sekmesine_gonder(metin):
     if not TOKEN or not CHAT_ID:
         return
     try:
-        url = "https://telegram.org" + str(TOKEN) + "/sendMessage"
+        host = "api." + "telegram.org"
+        url = f"https://{host}/bot{TOKEN}/sendMessage"
         requests.post(
             url,
             data={"chat_id": CHAT_ID, "message_thread_id": TARAMALAR_KONU_ID, "text": metin, "parse_mode": "Markdown"},
@@ -1657,6 +1658,7 @@ def taramalar_sekmesine_gonder(metin):
         )
     except Exception as e:
         print(f"[TG-TARAMA-HATA] {e}", flush=True)
+
 
 def sahmeran_raporu_gonder(sonuclar):
     simdi_str = tr_simdi().strftime("%d.%m.%Y %H:%M")
