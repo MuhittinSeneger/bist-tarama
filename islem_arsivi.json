@@ -306,5 +306,38 @@
     "kz_pct": -4.05,
     "durum": "ZARAR-KES STOP",
     "tarih": "2026-12-29"
+  },
+  {
+    "sembol": "ATATR",
+    "periyot": "1d",
+    "periyot_kisa": "GÜNLÜK",
+    "formasyon": "Alçalan Kama",
+    "giris_fiyat": 3.66,
+    "kapanis_fiyat": 3.51,
+    "kz_pct": -4.1,
+    "durum": "ZARAR-KES STOP",
+    "tarih": "2026-12-29"
+  },
+  {
+    "sembol": "PGSUS",
+    "periyot": "4h",
+    "periyot_kisa": "4 SAAT",
+    "formasyon": "Fincan Kulp",
+    "giris_fiyat": 168.1,
+    "kapanis_fiyat": 163.06,
+    "kz_pct": -3.0,
+    "durum": "ZARAR-KES STOP",
+    "tarih": "2026-12-29"
+  },
+  {
+    "sembol": "TCKRC",
+    "periyot": "1d",
+    "periyot_kisa": "GÜNLÜK",
+    "formasyon": "Simetrik Üçgen",
+    "giris_fiyat": 113.3,
+    "kapanis_fiyat": 108.77,
+    "kz_pct": -4.0,
+    "durum": "ZARAR-KES STOP",
+    "tarih": "2026-12-29"
   }
 ]
