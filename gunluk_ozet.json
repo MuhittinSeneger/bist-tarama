@@ -155,6 +155,30 @@
       "periyot_kisa": "4 SAAT",
       "formasyon": "Fincan Kulp",
       "giris_fiyat": 358.25
+    },
+    {
+      "sembol": "ATATR",
+      "periyot_kisa": "GÜNLÜK",
+      "formasyon": "Alçalan Kama",
+      "giris_fiyat": 3.66
+    },
+    {
+      "sembol": "PGSUS",
+      "periyot_kisa": "4 SAAT",
+      "formasyon": "Fincan Kulp",
+      "giris_fiyat": 168.1
+    },
+    {
+      "sembol": "TAVHL",
+      "periyot_kisa": "GÜNLÜK",
+      "formasyon": "Fib Golden Zone AL",
+      "giris_fiyat": 280.0
+    },
+    {
+      "sembol": "TCKRC",
+      "periyot_kisa": "GÜNLÜK",
+      "formasyon": "Simetrik Üçgen",
+      "giris_fiyat": 113.3
     }
   ],
   "basarili": [],
@@ -207,6 +231,13 @@
       "formasyon": "Alçalan Kama • Pozitif Uyumsuzluk",
       "kz_pct": -4.13,
       "durum_detay": "ZARAR-KES STOP"
+    },
+    {
+      "sembol": "SNGYO",
+      "periyot_kisa": "GÜNLÜK",
+      "formasyon": "Alçalan Kama • XU100 Kompozit Güçlü + Pozitif Uyumsuzluk",
+      "kz_pct": -4.05,
+      "durum_detay": "ZARAR-KES STOP"
     }
   ],
   "iptal": [],
@@ -254,6 +285,11 @@
     "SNGYO_1d_FORMASYON_Alçalan Kama • XU100 Kompozit Güçlü + Pozitif Uyumsuzluk_YUKARI",
     "THYAO_4h_FORMASYON_Fincan Kulp_YUKARI",
     "TRGYO_4h_FORMASYON_İkili Dip • XU100 Kompozit Güçlü_YUKARI",
-    "TUPRS_4h_FORMASYON_Fincan Kulp_YUKARI"
+    "TUPRS_4h_FORMASYON_Fincan Kulp_YUKARI",
+    "AKSA_4h_FORMASYON_Ters Fincan Kulp_ASAGI",
+    "ATATR_1d_FORMASYON_Alçalan Kama_YUKARI",
+    "PGSUS_4h_FORMASYON_Fincan Kulp_YUKARI",
+    "TAVHL_1d_FIBO_Fib Golden Zone AL_YUKARI",
+    "TCKRC_1d_FORMASYON_Simetrik Üçgen_YUKARI"
   ]
 }
