@@ -53,6 +53,12 @@
       "periyot_kisa": "GÜNLÜK",
       "formasyon": "Fib Dip Bölgesi AL • XU100 Kompozit Güçlü",
       "giris_fiyat": 14181.78
+    },
+    {
+      "sembol": "ALTNY",
+      "periyot_kisa": "1 SAAT",
+      "formasyon": "Yükselen Üçgen • XU100 Kompozit Güçlü",
+      "giris_fiyat": 12.48
     }
   ],
   "basarili": [],
@@ -111,6 +117,8 @@
     "ARDYZ_1h_FORMASYON_İkili Dip • XU100 Kompozit Güçlü_YUKARI",
     "CRFSA_1h_FIBO_Fib Tepe Reddi SAT_ASAGI",
     "XU030_1d_FIBO_Fib Dip Bölgesi AL • XU100 Kompozit Güçlü_YUKARI",
-    "DZGYO_1h_FORMASYON_Yükselen Kama_ASAGI"
+    "DZGYO_1h_FORMASYON_Yükselen Kama_ASAGI",
+    "ALTNY_1h_FORMASYON_Yükselen Üçgen • XU100 Kompozit Güçlü_YUKARI",
+    "IZENR_1h_FORMASYON_Ters Fincan Kulp_ASAGI"
   ]
 }
