@@ -1990,7 +1990,7 @@ def tara():
         xu100_guclu = xu_son >= xu_ema20 * 0.992
 
     veri_onbellek = {}
-    sahmeran_sonuclar = {"1h": [], "4h": [], "1d": []}
+    trend_radar_sonuclar = {"1h": [], "4h": [], "1d": []}
 
     if df_xu100_1d is not None:
         veri_onbellek[("XU100", "1d")] = df_xu100_1d
@@ -2044,9 +2044,9 @@ def tara():
                     if df_v is not None:
                         veri_onbellek[(sembol, per)] = df_v
                         if sembol not in ENDEKSLER:
-                            sah_ok, sah_detay = sahmeran_kontrol(df_v)
+                            sah_ok, sah_detay = trend_radar_kontrol(df_v)
                             if sah_ok:
-                                sahmeran_sonuclar[per].append((sembol, sah_detay))
+                                trend_radar_sonuclar[per].append((sembol, sah_detay))
                 for per, kat, res_obj, g_ema20 in bulunanlar:
                     df_hedef = per_veriler.get(per)
                     if df_hedef is not None:
@@ -2062,7 +2062,7 @@ def tara():
     json_kaydet(TAKIP_DOSYASI, aktifler)
     json_kaydet(OZET_DOSYASI, ozet)
 
-    sahmeran_raporu_gonder(sahmeran_sonuclar)
+    trend_radar_raporu_gonder(trend_radar_sonuclar)
 
     if not manuel_mi:
         gun_sonu_raporu_gonder(aktifler, ozet)
