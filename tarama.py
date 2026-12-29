@@ -177,24 +177,16 @@ def tedbirli_hisseleri_al() -> set:
 
 def sembol_listesi_al():
     kodlar = set()
-    for fn_name in (
-        "ana_pazar", "yildiz_pazar", "bist_ana_pazar",
-        "bist_yildiz_pazar",
-    ):
-        fn = getattr(bp, fn_name, None)
-        if callable(fn):
-            try:
-                _kodlari_topla(fn(), kodlar)
-            except Exception as e:
-                print(f"[WARN] bp.{fn_name}(): {e}", flush=True)
+    # 1. Yildiz Pazar (XYILDIZ) ve Ana Pazar (XANA) resmi endeks bilesenleri
+    pazar_endeksleri = ("XYILDIZ", "XANA", "XU030", "XU100")
     if hasattr(bp, "index_components"):
-        for endeks in ("XU030", "XU100"):
+        for endeks in pazar_endeksleri:
             try:
                 _kodlari_topla(bp.index_components(endeks), kodlar)
             except Exception:
                 pass
     if hasattr(bp, "Index"):
-        for endeks in ("XU030", "XU100"):
+        for endeks in pazar_endeksleri:
             try:
                 idx_obj = bp.Index(endeks)
                 for attr in ("components", "constituents", "symbols", "tickers"):
@@ -204,11 +196,34 @@ def sembol_listesi_al():
                         break
             except Exception:
                 pass
+
+    # 2. Yedek kontrol: Tablo icinde pazar sutunu varsa sadece YILDIZ ve ANA PAZAR sec
+    if len(kodlar) < 150:
+        for fn_name in ("all_stocks", "bist_tickers", "tickers", "symbols"):
+            fn = getattr(bp, fn_name, None)
+            if callable(fn):
+                try:
+                    raw = fn()
+                    if isinstance(raw, pd.DataFrame):
+                        pazar_col = next((c for c in raw.columns if "pazar" in str(c).lower() or "market" in str(c).lower()), None)
+                        if pazar_col:
+                            filtreli = raw[raw[pazar_col].astype(str).str.upper().str.contains("YILDIZ|ANA", na=False)]
+                            _kodlari_topla(filtreli, kodlar)
+                        else:
+                            _kodlari_topla(raw, kodlar)
+                    else:
+                        _kodlari_topla(raw, kodlar)
+                    if len(kodlar) >= 150:
+                        break
+                except Exception:
+                    pass
+
     tedbirli_set = tedbirli_hisseleri_al()
     hisseler = sorted(k for k in kodlar if k not in ENDEKSLER and k not in tedbirli_set)
     semboller = list(ENDEKSLER) + hisseler
     print(f"[INFO] Taranacak sembol sayısı (Yıldız+Ana Pazar): {len(semboller)} (Tedbirli elenen: {len(tedbirli_set)})", flush=True)
     return semboller, len(tedbirli_set)
+
 
 def df_normalize(df):
     if df is None or df.empty:
