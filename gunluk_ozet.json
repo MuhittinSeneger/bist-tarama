@@ -59,6 +59,18 @@
       "periyot_kisa": "1 SAAT",
       "formasyon": "Yükselen Üçgen • XU100 Kompozit Güçlü",
       "giris_fiyat": 12.48
+    },
+    {
+      "sembol": "BIMAS",
+      "periyot_kisa": "4 SAAT",
+      "formasyon": "Fincan Kulp • XU100 Kompozit Güçlü",
+      "giris_fiyat": 401.0
+    },
+    {
+      "sembol": "BRSAN",
+      "periyot_kisa": "4 SAAT",
+      "formasyon": "Fincan Kulp • XU100 Kompozit Güçlü",
+      "giris_fiyat": 710.5
     }
   ],
   "basarili": [],
@@ -119,6 +131,9 @@
     "XU030_1d_FIBO_Fib Dip Bölgesi AL • XU100 Kompozit Güçlü_YUKARI",
     "DZGYO_1h_FORMASYON_Yükselen Kama_ASAGI",
     "ALTNY_1h_FORMASYON_Yükselen Üçgen • XU100 Kompozit Güçlü_YUKARI",
-    "IZENR_1h_FORMASYON_Ters Fincan Kulp_ASAGI"
+    "IZENR_1h_FORMASYON_Ters Fincan Kulp_ASAGI",
+    "BIMAS_4h_FORMASYON_Fincan Kulp • XU100 Kompozit Güçlü_YUKARI",
+    "BRYAT_1h_FORMASYON_Ters Fincan Kulp_ASAGI",
+    "BRSAN_4h_FORMASYON_Fincan Kulp • XU100 Kompozit Güçlü_YUKARI"
   ]
 }
