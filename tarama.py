@@ -23,6 +23,7 @@ TARAMALAR_KONU_ID = 298  # Telegram grubundaki yeni "Taramalar" sekmesinin Topic
 
 TAKIP_DOSYASI = "aktif_formasyonlar.json"
 OZET_DOSYASI = "gunluk_ozet.json"
+TARAMA_TAKIP_DOSYASI = "tarama_takip.json"
 SABAH_GORSEL_1 = "sabah_bulteni_1.png"
 SABAH_GORSEL_2 = "sabah_bulteni_2_kap.png"
 ACILIS_GORSEL = "acilis_yol_haritasi.png"
@@ -459,9 +460,49 @@ def hacim_orani_hesapla(df, periyot=20):
     son = df["Volume"].iloc[-1]
     return round(float(son / ort), 2) if (ort and ort > 0) else 0.0
 
-def trend_radar_kontrol(df):
-    if df is None or len(df) < 40:
-        return False, {}
+# ==================== 11 STRATEJİ TARAMA MOTORU (%6 PRİM SINIRLI) ====================
+def _ema(ser, span):
+    return ser.ewm(span=span, adjust=False).mean()
+
+def _hma(ser, length):
+    half = max(1, int(length // 2))
+    sqrt_l = max(1, int(round(np.sqrt(length))))
+    wma_half = ser.rolling(half).apply(lambda x: np.dot(x, np.arange(1, len(x)+1)) / np.arange(1, len(x)+1).sum(), raw=True)
+    wma_full = ser.rolling(length).apply(lambda x: np.dot(x, np.arange(1, len(x)+1)) / np.arange(1, len(x)+1).sum(), raw=True)
+    diff = 2.0 * wma_half - wma_full
+    return diff.rolling(sqrt_l).apply(lambda x: np.dot(x, np.arange(1, len(x)+1)) / np.arange(1, len(x)+1).sum(), raw=True)
+
+def _toma(close, period=2, pct=2.0):
+    ema_v = _ema(close, period).to_numpy()
+    n = len(ema_v)
+    toma = np.copy(ema_v)
+    dir_arr = np.ones(n, dtype=int)
+    for i in range(1, n):
+        fark = ema_v[i] * (pct / 100.0)
+        alt = ema_v[i] - fark
+        ust = ema_v[i] + fark
+        if dir_arr[i-1] == 1:
+            if ema_v[i] < toma[i-1]:
+                dir_arr[i] = -1
+                toma[i] = ust
+            else:
+                toma[i] = max(alt, toma[i-1])
+        else:
+            if ema_v[i] > toma[i-1]:
+                dir_arr[i] = 1
+                toma[i] = alt
+            else:
+                toma[i] = min(ust, toma[i-1])
+    return pd.Series(toma, index=close.index)
+
+def strateji_taramalarini_calistir(df, periyot):
+    """
+    Tum 11 stratejiyi tek geciste hesaplar.
+    Ortak Kural: Yesil mum, Volume > 0 ve %0.5 <= Degisim <= %6.0 (tavan/sismis hisse korumasi).
+    """
+    bulunanlar = []
+    if df is None or len(df) < 55:
+        return bulunanlar
     try:
         high = df["High"].astype(float)
         low = df["Low"].astype(float)
@@ -470,102 +511,140 @@ def trend_radar_kontrol(df):
         vol = df["Volume"].astype(float)
 
         if float(vol.iloc[-1]) <= 0.0:
-            return False, {}
+            return bulunanlar
 
         fiyat = float(close.iloc[-1])
         onceki = float(close.iloc[-2])
         degisim = ((fiyat - onceki) / onceki * 100.0) if onceki > 0 else 0.0
 
-        # Sadece gercek hareket baslatan hisseler (+%1.0 ustu ve yesil mum)
-        if fiyat <= float(open_p.iloc[-1]) or degisim < 1.0:
-            return False, {}
+        # %6 prim tavani ve pozitif kapanis korumasi
+        if fiyat <= float(open_p.iloc[-1]) or not (0.5 <= degisim <= 6.0):
+            return bulunanlar
 
-        ort_hacim = float(vol.iloc[-21:-1].mean()) if len(vol) >= 21 else 0.0
-        hacim_kat = (float(vol.iloc[-1]) / ort_hacim) if ort_hacim > 0 else 1.0
-        if ort_hacim > 0 and hacim_kat < 1.20:
-            return False, {}
+        ort20_v = float(vol.iloc[-21:-1].mean()) if len(vol) >= 21 else 0.0
+        ort100_v = float(vol.iloc[-101:-1].mean()) if len(vol) >= 101 else ort20_v
+        hacim_kat = (float(vol.iloc[-1]) / ort20_v) if ort20_v > 0 else 1.0
 
-        # 1. RSI (14) > 55 (ve <= 78 sismemis)
+        # Ortak Indikatorler
+        ema9 = _ema(close, 9)
+        ema20 = _ema(close, 20)
+        ema21 = _ema(close, 21)
+        ema50 = _ema(close, 50)
+        ema100 = _ema(close, 100)
+        ema200 = _ema(close, 200)
+
         delta = close.diff()
         gain = delta.clip(lower=0).ewm(alpha=1/14, min_periods=14, adjust=False).mean()
         loss = (-delta.clip(upper=0)).ewm(alpha=1/14, min_periods=14, adjust=False).mean()
-        rs = gain / loss.replace(0, np.nan)
-        rsi_ser = (100.0 - (100.0 / (1.0 + rs))).fillna(50.0)
+        rsi_ser = (100.0 - (100.0 / (1.0 + (gain / loss.replace(0, np.nan))))).fillna(50.0)
         rsi_0, rsi_1 = float(rsi_ser.iloc[-1]), float(rsi_ser.iloc[-2])
-        if not (55.0 < rsi_0 <= 78.0):
-            return False, {}
 
-        # 2. Ichimoku Tenkan (9) > Kijun (26)
-        tenkan = (high.rolling(9).max() + low.rolling(9).min()) / 2.0
-        kijun = (high.rolling(26).max() + low.rolling(26).min()) / 2.0
-        ich_0 = float(tenkan.iloc[-1]) > float(kijun.iloc[-1])
-        ich_1 = float(tenkan.iloc[-2]) > float(kijun.iloc[-2])
-        if not ich_0:
-            return False, {}
-
-        # 3. MFI (14) > 55
         tp = (high + low + close) / 3.0
         rmf = tp * vol
         pos_mf = rmf.where(tp > tp.shift(1), 0.0).rolling(14).sum()
         neg_mf = rmf.where(tp < tp.shift(1), 0.0).rolling(14).sum()
         mfi_ser = (100.0 - (100.0 / (1.0 + (pos_mf / neg_mf.replace(0, np.nan))))).fillna(50.0)
         mfi_0, mfi_1 = float(mfi_ser.iloc[-1]), float(mfi_ser.iloc[-2])
-        if mfi_0 <= 55.0:
-            return False, {}
 
-        # 4. DI+ > DI- (14)
+        macd_line = _ema(close, 12) - _ema(close, 26)
+        macd_sig = _ema(macd_line, 9)
+        macd_ok = float(macd_line.iloc[-1]) > float(macd_sig.iloc[-1])
+
+        mf_mult = ((close - low) - (high - close)) / (high - low).replace(0, np.nan)
+        cmf_val = float((mf_mult.fillna(0.0) * vol).rolling(20).sum().iloc[-1] / vol.rolling(20).sum().replace(0, np.nan).iloc[-1])
+
         tr = pd.concat([high - low, (high - close.shift(1)).abs(), (low - close.shift(1)).abs()], axis=1).max(axis=1)
         atr14 = tr.ewm(alpha=1/14, adjust=False).mean()
-        up_move = high.diff()
-        down_move = -low.diff()
-        plus_dm = up_move.where((up_move > down_move) & (up_move > 0), 0.0)
-        minus_dm = down_move.where((down_move > up_move) & (down_move > 0), 0.0)
-        plus_di = 100.0 * (plus_dm.ewm(alpha=1/14, adjust=False).mean() / atr14.replace(0, np.nan))
-        minus_di = 100.0 * (minus_dm.ewm(alpha=1/14, adjust=False).mean() / atr14.replace(0, np.nan))
-        di_0 = float(plus_di.iloc[-1]) > float(minus_di.iloc[-1])
-        di_1 = float(plus_di.iloc[-2]) > float(minus_di.iloc[-2])
-        if not di_0:
-            return False, {}
+        up_m, dn_m = high.diff(), -low.diff()
+        p_dm = up_m.where((up_m > dn_m) & (up_m > 0), 0.0)
+        m_dm = dn_m.where((dn_m > up_m) & (dn_m > 0), 0.0)
+        p_di = 100.0 * (p_dm.ewm(alpha=1/14, adjust=False).mean() / atr14.replace(0, np.nan))
+        m_di = 100.0 * (m_dm.ewm(alpha=1/14, adjust=False).mean() / atr14.replace(0, np.nan))
+        dx = 100.0 * ((p_di - m_di).abs() / (p_di + m_di).replace(0, np.nan))
+        adx_val = float(dx.ewm(alpha=1/14, adjust=False).mean().iloc[-1])
+        di_0 = float(p_di.iloc[-1]) > float(m_di.iloc[-1])
+        di_1 = float(p_di.iloc[-2]) > float(m_di.iloc[-2])
 
-        # 5. Supertrend (10, 3) AL
+        # Supertrend (10,3)
         atr10 = tr.ewm(alpha=1/10, adjust=False).mean()
         hl2 = (high + low) / 2.0
         upper = (hl2 + 3.0 * atr10).to_numpy()
         lower = (hl2 - 3.0 * atr10).to_numpy()
         c_arr = close.to_numpy()
         n = len(c_arr)
-        f_upper = np.copy(upper)
-        f_lower = np.copy(lower)
-        st_dir = np.ones(n, dtype=int)
-
+        f_up, f_lo, st_dir = np.copy(upper), np.copy(lower), np.ones(n, dtype=int)
         for i in range(1, n):
-            f_upper[i] = upper[i] if (upper[i] < f_upper[i-1] or c_arr[i-1] > f_upper[i-1]) else f_upper[i-1]
-            f_lower[i] = lower[i] if (lower[i] > f_lower[i-1] or c_arr[i-1] < f_lower[i-1]) else f_lower[i-1]
-            if st_dir[i-1] == 1:
-                st_dir[i] = -1 if c_arr[i] < f_lower[i] else 1
-            else:
-                st_dir[i] = 1 if c_arr[i] > f_upper[i] else -1
+            f_up[i] = upper[i] if (upper[i] < f_up[i-1] or c_arr[i-1] > f_up[i-1]) else f_up[i-1]
+            f_lo[i] = lower[i] if (lower[i] > f_lo[i-1] or c_arr[i-1] < f_lo[i-1]) else f_lo[i-1]
+            st_dir[i] = (-1 if c_arr[i] < f_lo[i] else 1) if st_dir[i-1] == 1 else (1 if c_arr[i] > f_up[i] else -1)
+        st_0, st_1 = (st_dir[-1] == 1), (st_dir[-2] == 1)
 
-        st_0 = (st_dir[-1] == 1)
-        st_1 = (st_dir[-2] == 1)
-        if not st_0:
-            return False, {}
+        tenkan = (high.rolling(9).max() + low.rolling(9).min()) / 2.0
+        kijun = (high.rolling(26).max() + low.rolling(26).min()) / 2.0
+        senkou_a = ((tenkan + kijun) / 2.0).shift(26)
+        senkou_b = ((high.rolling(52).max() + low.rolling(52).min()) / 2.0).shift(26)
+        ich_0 = float(tenkan.iloc[-1]) > float(kijun.iloc[-1])
+        ich_1 = float(tenkan.iloc[-2]) > float(kijun.iloc[-2])
+        bulut_ustu = fiyat > max(float(senkou_a.iloc[-1] or 0), float(senkou_b.iloc[-1] or 0))
 
-        onceki_mum_tamam = (rsi_1 > 55.0) and ich_1 and (mfi_1 > 55.0) and di_1 and st_1
-        if onceki_mum_tamam:
-            return False, {}
+        hma20 = _hma(close, 20)
+        toma2 = _toma(close, 2, 2.0)
+        hull_toma_ok = (fiyat > float(hma20.iloc[-1])) and (fiyat > float(toma2.iloc[-1]))
 
-        skor = round((hacim_kat * 20.0) + (degisim * 3.0) + (rsi_0 * 0.4), 1)
-        return True, {
-            "fiyat": round(fiyat, 2),
-            "degisim": round(degisim, 2),
-            "hacim": round(hacim_kat, 2),
-            "rsi": round(rsi_0, 1),
-            "mfi": round(mfi_0, 1),
-            "skor": skor,
-        }
+        detay = {"fiyat": round(fiyat, 2), "degisim": round(degisim, 2), "hacim": round(hacim_kat, 2), "rsi": round(rsi_0, 1)}
+
+        # 1. TREND RADAR (Sahmeran)
+        if st_0 and di_0 and mfi_0 > 55 and ich_0 and rsi_0 > 55 and not (st_1 and di_1 and mfi_1 > 55 and ich_1 and rsi_1 > 55):
+            bulunanlar.append(("TREND RADAR", detay))
+
+        # 2. HACİMLİ TREND BAŞLANGICI (Vira Bismillah)
+        if fiyat > float(ema20.iloc[-1]) and st_0 and (ort100_v > 0 and float(vol.iloc[-1]) > ort100_v) and cmf_val > 0 and float(close.iloc[-2]) <= float(ema20.iloc[-2]):
+            bulunanlar.append(("HACİMLİ TREND BAŞLANGICI", detay))
+
+        # 3. DÜŞEN TREND KIRILIMI (Duseni Kiran)
+        cci = (tp - tp.rolling(20).mean()) / (0.015 * tp.rolling(20).apply(lambda x: np.mean(np.abs(x - np.mean(x))), raw=True))
+        son20_max = float(high.iloc[-21:-1].max())
+        if fiyat > son20_max and float(close.iloc[-2]) <= son20_max and float(cci.iloc[-1]) > 50 and rsi_0 > 50:
+            bulunanlar.append(("DÜŞEN TREND KIRILIMI", detay))
+
+        # 4. DİNAMİK TREND TAKİP (41 Burada)
+        st_k = ((rsi_ser - rsi_ser.rolling(14).min()) / (rsi_ser.rolling(14).max() - rsi_ser.rolling(14).min()).replace(0, np.nan)) * 100.0
+        if float(ema20.iloc[-1]) > float(ema50.iloc[-1]) and (45 <= rsi_0 <= 65) and float(st_k.iloc[-1]) > float(st_k.iloc[-2]) and hull_toma_ok:
+            bulunanlar.append(("DİNAMİK TREND TAKİP", detay))
+
+        # 5. SEANS İÇİ MOMENTUM (Day Trade - 1h)
+        if periyot == "1h" and hacim_kat > 1.4 and float(ema9.iloc[-1]) > float(ema21.iloc[-1]) and (50 <= rsi_0 <= 68) and mfi_0 > 50 and macd_ok:
+            bulunanlar.append(("SEANS İÇİ MOMENTUM", detay))
+
+        # 6. YÜKSEK HACİMLİ RALLİ (Frida Kahlo - 1h/4h)
+        if periyot in ("1h", "4h") and hacim_kat > 1.8 and float(ema50.iloc[-1]) > float(ema100.iloc[-1]) and macd_ok and mfi_0 > 50 and (55 <= rsi_0 <= 68):
+            bulunanlar.append(("YÜKSEK HACİMLİ RALLİ", detay))
+
+        # 7. AŞIRI SATIM DİP TEPKİSİ (RSI Dip - 1d)
+        if periyot == "1d" and (30 <= rsi_0 <= 42) and rsi_0 > rsi_1 and hacim_kat >= 0.9 and adx_val > 14:
+            bulunanlar.append(("AŞIRI SATIM DİP TEPKİSİ", detay))
+
+        # 8. RSI POZİTİF UYUMSUZLUK (4h/1d)
+        if periyot in ("4h", "1d") and float(low.iloc[-1]) <= float(low.iloc[-15:-2].min()) * 1.01 and rsi_0 > float(rsi_ser.iloc[-15:-2].min()) + 3.0:
+            bulunanlar.append(("RSI POZİTİF UYUMSUZLUK", detay))
+
+        # 9. ZİRVE KIRILIM ADAYI 52H (1d)
+        if periyot == "1d" and len(high) >= 200:
+            zirve_52h = float(high.iloc[-252:].max())
+            if zirve_52h * 0.95 <= fiyat <= zirve_52h:
+                bulunanlar.append(("ZİRVE KIRILIM ADAYI (52H)", detay))
+
+        # 10. ALTIN KESİŞİM & EMA21 (Komando)
+        if float(ema50.iloc[-1]) > float(ema200.iloc[-1]) and fiyat > float(ema21.iloc[-1]) and float(close.iloc[-2]) <= float(ema21.iloc[-2]) and macd_ok and rsi_0 > 50:
+            bulunanlar.append(("ALTIN KESİŞİM & EMA21", detay))
+
+        # 11. ULTRA KOMPOZİT SKOR (MasterXX)
+        if hacim_kat > 1.8 and float(ema9.iloc[-1]) > float(ema21.iloc[-1]) > float(ema50.iloc[-1]) and hull_toma_ok and adx_val > 20 and cmf_val > 0.1 and rsi_0 > 55 and mfi_0 > 55 and macd_ok and bulut_ustu:
+            bulunanlar.append(("ULTRA KOMPOZİT SKOR", detay))
+
     except Exception:
-        return False, {}
+        pass
+    return bulunanlar
 
 def xu100_kompozit_kontrol(df, periyot="1d", df_xu100=None):
     try:
@@ -1706,21 +1785,91 @@ def taramalar_sekmesine_gonder(metin):
         except Exception as e:
             print(f"[TG-TARAMA-HATA] {e}", flush=True)
 
-def trend_radar_raporu_gonder(sonuclar):
+def tarama_raporu_ve_zirve_takip(tum_sonuclar, veri_onbellek):
+    bugun = tr_simdi().strftime("%Y-%m-%d")
     simdi_str = tr_simdi().strftime("%d.%m.%Y %H:%M")
-    satirlar = [f"🔍 *TREND RADAR* — {simdi_str}\n"]
-    for per_kod, per_baslik in [("1h", "60 DK (1 SAAT)"), ("4h", "4 SAAT"), ("1d", "GÜNLÜK")]:
-        liste = sorted(sonuclar.get(per_kod, []), key=lambda x: x[1].get("skor", 0), reverse=True)[:4]
-        satirlar.append(f"📌 *{per_baslik}* ({len(liste)} Hisse):")
-        if not liste:
-            satirlar.append("• _Kriterlere uyan hisse yok_")
-        else:
+    takip = json_yukle(TARAMA_TAKIP_DOSYASI, {"tarih": bugun, "kayitlar": {}})
+    if takip.get("tarih") != bugun:
+        takip = {"tarih": bugun, "kayitlar": {}}
+
+    # Ortak onay sayaci ve yeni sinyalleri zirve takibine ekleme
+    onay_sayaci = {}
+    for per_kod, strateji_map in tum_sonuclar.items():
+        for st_ad, liste in strateji_map.items():
             for sem, d in liste:
-                satirlar.append(
-                    f"• *{sem}* — {d['fiyat']:.2f} TL (*%{d['degisim']:+.2f}*) | Hacim: {d['hacim']}x | RSI: {d['rsi']}"
-                )
+                onay_sayaci.setdefault(sem, {"sayi": 0, "detay": d, "etiketler": set()})
+                onay_sayaci[sem]["sayi"] += 1
+                onay_sayaci[sem]["etiketler"].add(f"{st_ad} [{per_kod}]")
+
+                k_id = f"{sem}_{per_kod}_{st_ad}"
+                if k_id not in takip["kayitlar"]:
+                    takip["kayitlar"][k_id] = {
+                        "sembol": sem,
+                        "periyot": per_kod,
+                        "strateji": st_ad,
+                        "giris_fiyat": d["fiyat"],
+                        "zirve_fiyat": d["fiyat"],
+                        "son_fiyat": d["fiyat"],
+                        "saat": tr_simdi().strftime("%H:%M"),
+                    }
+
+    # Gun ici zirve fiyatlarini guncelle
+    for k_id, kayit in takip["kayitlar"].items():
+        df_g = veri_onbellek.get((kayit["sembol"], "1d"))
+        if df_g is not None and not df_g.empty:
+            gun_yuksek = float(df_g["High"].iloc[-1])
+            gun_son = float(df_g["Close"].iloc[-1])
+            if gun_yuksek > float(kayit["zirve_fiyat"]):
+                kayit["zirve_fiyat"] = round(gun_yuksek, 2)
+            kayit["son_fiyat"] = round(gun_son, 2)
+
+    json_kaydet(TARAMA_TAKIP_DOSYASI, takip)
+
+    # Mesaj olusturma (Kompakt & Tek Mesaj)
+    satirlar = [f"📊 *STRATEJİ TARAMA ÖZETİ* — {simdi_str}\n"]
+
+    coklu = sorted([v for v in onay_sayaci.values() if v["sayi"] >= 2], key=lambda x: x["sayi"], reverse=True)[:6]
+    if coklu:
+        satirlar.append("🔥 *ÇOKLU ONAY ALANLAR (2+ Strateji):*")
+        for item in coklu:
+            d = item["detay"]
+            sem_ad = [k for k, v in onay_sayaci.items() if v is item][0]
+            satirlar.append(f"• *{sem_ad}* ({item['sayi']} Onay) — {d['fiyat']:.2f} TL (*%{d['degisim']:+.2f}*) | Hacim: {d['hacim']}x")
         satirlar.append("")
-    taramalar_sekmesine_gonder("\n".join(satirlar))
+
+    for per_kod, per_ad in [("1h", "60 DK"), ("4h", "4 SAAT"), ("1d", "GÜNLÜK")]:
+        st_map = tum_sonuclar.get(per_kod, {})
+        aktif_st = {k: v for k, v in st_map.items() if v}
+        if not aktif_st:
+            continue
+        satirlar.append(f"📌 *{per_ad} TARAMALARI:*")
+        for st_ad, liste in aktif_st.items():
+            sirali = sorted(liste, key=lambda x: x[1]["hacim"], reverse=True)[:4]
+            hisse_ozet = ", ".join([f"*{s}* ({d['fiyat']:.2f} | %{d['degisim']:+.1f})" for s, d in sirali])
+            satirlar.append(f"• *{st_ad}:* {hisse_ozet}")
+        satirlar.append("")
+
+    # Gun sonu (18:10 sonrasi) Giris -> Zirve Performans Karnesi ekle
+    simdi = tr_simdi()
+    if (simdi.hour * 60 + simdi.minute) >= 1090 and takip["kayitlar"]:
+        satirlar.append("🏆 *GÜN SONU TARAMA ZİRVE PERFORMANSI:*")
+        perf_list = []
+        for k in takip["kayitlar"].values():
+            g = float(k["giris_fiyat"])
+            z = float(k["zirve_fiyat"])
+            s = float(k["son_fiyat"])
+            z_pct = ((z - g) / g * 100.0) if g > 0 else 0.0
+            s_pct = ((s - g) / g * 100.0) if g > 0 else 0.0
+            perf_list.append((z_pct, s_pct, k))
+        perf_list.sort(key=lambda x: x[0], reverse=True)
+        for z_pct, s_pct, k in perf_list[:10]:
+            satirlar.append(
+                f"• *{k['sembol']}* [{k['strateji']}] — Giriş: {k['giris_fiyat']:.2f} ➔ Zirve: *{k['zirve_fiyat']:.2f}* (*%{z_pct:+.2f}*) | Kapanış: *%{s_pct:+.2f}*"
+            )
+
+    if len(satirlar) > 1:
+        taramalar_sekmesine_gonder("\n".join(satirlar))
+
 
 # ==================== İZ SÜREN STOP & KAPANIŞ RAPORU ====================
 def acik_pozisyonlari_kontrol_et(aktifler, ozet, veri_onbellek):
@@ -1997,7 +2146,8 @@ def tara():
         xu100_guclu = xu_son >= xu_ema20 * 0.992
 
     veri_onbellek = {}
-    trend_radar_sonuclar = {"1h": [], "4h": [], "1d": []}
+    tum_tarama_sonuclar = {"1h": {}, "4h": {}, "1d": {}}
+
 
     if df_xu100_1d is not None:
         veri_onbellek[("XU100", "1d")] = df_xu100_1d
@@ -2051,9 +2201,9 @@ def tara():
                     if df_v is not None:
                         veri_onbellek[(sembol, per)] = df_v
                         if sembol not in ENDEKSLER:
-                            tr_ok, tr_detay = trend_radar_kontrol(df_v)
-                            if tr_ok:
-                                trend_radar_sonuclar[per].append((sembol, tr_detay))
+                        for st_ad, st_detay in strateji_taramalarini_calistir(df_v, per):
+                            tum_tarama_sonuclar[per].setdefault(st_ad, []).append((sembol, st_detay))
+
                 for per, kat, res_obj, g_ema20 in bulunanlar:
                     df_hedef = per_veriler.get(per)
                     if df_hedef is not None:
@@ -2069,7 +2219,8 @@ def tara():
     json_kaydet(TAKIP_DOSYASI, aktifler)
     json_kaydet(OZET_DOSYASI, ozet)
 
-    trend_radar_raporu_gonder(trend_radar_sonuclar)
+    tarama_raporu_ve_zirve_takip(tum_tarama_sonuclar, veri_onbellek)
+
 
     if not manuel_mi:
         gun_sonu_raporu_gonder(aktifler, ozet)
