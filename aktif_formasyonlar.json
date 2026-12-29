@@ -155,23 +155,6 @@
     "hedef_gecildi": false,
     "tarih": "29.12.2026 12:09"
   },
-  "FENER_1d_FIBO_Fib Dip Bölgesi AL • XU100 Kompozit Güçlü_YUKARI": {
-    "sembol": "FENER",
-    "periyot": "1d",
-    "kategori": "FIBO",
-    "formasyon": "Fib Dip Bölgesi AL • XU100 Kompozit Güçlü",
-    "yon": "YUKARI",
-    "durum": "STOP",
-    "giris_fiyat": 1.92,
-    "son_fiyat": 1.89,
-    "boyun": 1.93,
-    "hedef": 2.16,
-    "stop": 1.84,
-    "hedef_gecildi": false,
-    "tarih": "29.12.2026 12:58",
-    "kapanis_tarihi": "29.12.2026 13:56",
-    "kapanis_fiyat": 1.84
-  },
   "SISE_4h_FORMASYON_İkili Dip_YUKARI": {
     "sembol": "SISE",
     "periyot": "4h",
@@ -581,6 +564,16 @@
     "giris_fiyat": 279.0,
     "hedef": 311.0,
     "stop": 267.84,
+    "yon": "YUKARI",
+    "tarih": "2026-12-30"
+  },
+  "SNGYO_1d": {
+    "sembol": "SNGYO",
+    "periyot": "1d",
+    "formasyon": "Alçalan Kama",
+    "giris_fiyat": 2.22,
+    "hedef": 2.53,
+    "stop": 2.13,
     "yon": "YUKARI",
     "tarih": "2026-12-30"
   }

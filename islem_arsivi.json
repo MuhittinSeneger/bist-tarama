@@ -370,5 +370,15 @@
     "cikis": 2.13,
     "getiri_pct": -4.05,
     "durum": "STOP"
+  },
+  {
+    "tarih": "2026-12-30",
+    "sembol": "FENER",
+    "periyot": "1d",
+    "formasyon": "Fib Dip Bölgesi AL • XU100 Kompozit Güçlü",
+    "giris": 1.92,
+    "cikis": 1.84,
+    "getiri_pct": -4.17,
+    "durum": "STOP"
   }
 ]

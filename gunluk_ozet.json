@@ -18,12 +18,14 @@
     "#TKFEN [4 SAAT] Simetrik Üçgen (171.90)",
     "#TTKOM [4 SAAT] Fib Dip Bölgesi AL (41.84)",
     "#TUPRS [4 SAAT] Fincan Kulp (361.00)",
-    "#TAVHL [GÜNLÜK] Fib Golden Zone AL (279.00)"
+    "#TAVHL [GÜNLÜK] Fib Golden Zone AL (279.00)",
+    "#SNGYO [GÜNLÜK] Alçalan Kama (2.22)"
   ],
   "basarili": [],
   "stop": [
     "#ECILC [GÜNLÜK] Fib Dip Bölgesi AL • XU100 Kompozit Güçlü (47.5 -> 45.6)",
-    "#SNGYO [GÜNLÜK] Alçalan Kama • XU100 Kompozit Güçlü + Pozitif Uyumsuzluk (2.22 -> 2.13)"
+    "#SNGYO [GÜNLÜK] Alçalan Kama • XU100 Kompozit Güçlü + Pozitif Uyumsuzluk (2.22 -> 2.13)",
+    "#FENER [GÜNLÜK] Fib Dip Bölgesi AL • XU100 Kompozit Güçlü (1.92 -> 1.84)"
   ],
   "iptal": [],
   "uyarilar": []
