@@ -48,6 +48,120 @@ PERIYOT_GECMIS = {"1h": "3mo", "4h": "3mo", "1d": "1y"}
 PERIYOT_ETIKET = {"1h": "1 SAAT", "4h": "4 SAAT", "1d": "GÜNLÜK"}
 PERIYOT_KISA = {"1h": "1 SAAT", "4h": "4 SAAT", "1d": "GÜNLÜK"}
 
+# ==================== KAZANAN KOMBİNASYON & OTOMATİK EXCEL MODÜLÜ ====================
+def _atr_seviyeleri_hesapla(df: pd.DataFrame, giris_fiyati: float, periyot: int = 14) -> dict:
+    if df is None or len(df) < periyot + 1:
+        atr = giris_fiyati * 0.012
+    else:
+        high = df["High"].astype(float)
+        low = df["Low"].astype(float)
+        close = df["Close"].astype(float)
+        tr = pd.concat([
+            high - low,
+            (high - close.shift(1)).abs(),
+            (low - close.shift(1)).abs()
+        ], axis=1).max(axis=1)
+        atr_val = tr.rolling(window=periyot).mean().iloc[-1]
+        atr = float(atr_val) if (pd.notna(atr_val) and atr_val > 0) else giris_fiyati * 0.012
+
+    stop = round(giris_fiyati - (1.5 * atr), 2)
+    tp1 = round(giris_fiyati + (2.0 * atr), 2)
+    tp2 = round(giris_fiyati + (3.5 * atr), 2)
+    return {
+        "atr": round(atr, 2),
+        "stop": stop,
+        "stop_pct": round(((stop - giris_fiyati) / giris_fiyati) * 100.0, 2),
+        "tp1": tp1,
+        "tp1_pct": round(((tp1 - giris_fiyati) / giris_fiyati) * 100.0, 2),
+        "tp2": tp2,
+        "tp2_pct": round(((tp2 - giris_fiyati) / giris_fiyati) * 100.0, 2),
+    }
+
+def _kazanan_kombinasyon_gecer_mi(detay: dict, etiket_listesi: list, kapanis_sonrasi: bool = False) -> bool:
+    hacim = float(detay.get("hacim", 0))
+    degisim = float(detay.get("degisim", 0))
+    if not (1.8 <= hacim <= 6.5):
+        return False
+    if not kapanis_sonrasi and not (0.5 <= degisim <= 4.0):
+        return False
+    if len(etiket_listesi) < 3:
+        return False
+    ust_periyot_var = any(("[4h]" in e or "[1d]" in e) for e in etiket_listesi)
+    return ust_periyot_var
+
+def _tarama_excel_olustur_ve_gonder(takip: dict, yarin_izleme_listesi: list):
+    if not TOKEN or not CHAT_ID:
+        return
+    tarih_etiket = tr_simdi().strftime("%d_%m_%Y")
+    dosya_adi = f"MSNGR_Tarama_Raporu_{tarih_etiket}.xlsx"
+    try:
+        rows_gun = []
+        for k in takip.get("kayitlar", {}).values():
+            if not k.get("kart_gonderildi"):
+                continue
+            g = float(k["giris_fiyat"])
+            z = float(k["zirve_fiyat"])
+            s = float(k["son_fiyat"])
+            z_pct = ((z - g) / g) if g > 0 else 0.0
+            s_pct = ((s - g) / g) if g > 0 else 0.0
+            rows_gun.append({
+                "Tarama Saati": k.get("saat", ""),
+                "Hisse Kodu": k.get("sembol", ""),
+                "Onaylar": k.get("strateji", ""),
+                "Giris Fiyati": round(g, 2),
+                "Gun Ici Zirve": round(z, 2),
+                "Giris -> Zirve (% Kar)": round(z_pct, 4),
+                "Kapanis Fiyati": round(s, 2),
+                "Giris -> Kapanis (% Kar/Zarar)": round(s_pct, 4),
+                "Zirve - Kapanis Farki": round(s_pct - z_pct, 4),
+                "Hacim Carpani": k.get("hacim", 0),
+            })
+
+        df_gun = pd.DataFrame(rows_gun)
+        if not df_gun.empty:
+            ort_satir = {
+                "Tarama Saati": "GENEL ORTALAMA",
+                "Hisse Kodu": f"{len(df_gun)} Sinyal",
+                "Onaylar": "",
+                "Giris Fiyati": "",
+                "Gun Ici Zirve": "",
+                "Giris -> Zirve (% Kar)": round(df_gun["Giris -> Zirve (% Kar)"].mean(), 4),
+                "Kapanis Fiyati": "",
+                "Giris -> Kapanis (% Kar/Zarar)": round(df_gun["Giris -> Kapanis (% Kar/Zarar)"].mean(), 4),
+                "Zirve - Kapanis Farki": round(df_gun["Zirve - Kapanis Farki"].mean(), 4),
+                "Hacim Carpani": "",
+            }
+            df_gun = pd.concat([df_gun, pd.DataFrame([ort_satir])], ignore_index=True)
+
+        df_yarin = pd.DataFrame(yarin_izleme_listesi)
+
+        with pd.ExcelWriter(dosya_adi, engine="openpyxl") as writer:
+            (df_gun if not df_gun.empty else pd.DataFrame([{"Bilgi": "Bugun filtreye uyan gun ici sinyal yok"}])).to_excel(
+                writer, sheet_name="Gun Ici Tekil Sinyaller", index=False
+            )
+            (df_yarin if not df_yarin.empty else pd.DataFrame([{"Bilgi": "Kapanis taramasinda aday yok"}])).to_excel(
+                writer, sheet_name="Yarin Izleme Listesi", index=False
+            )
+
+        if os.path.exists(dosya_adi):
+            url = f"https://telegram.org{TOKEN}/sendDocument"
+            with open(dosya_adi, "rb") as f:
+                requests.post(
+                    url,
+                    data={
+                        "chat_id": CHAT_ID,
+                        "message_thread_id": TARAMALAR_KONU_ID,
+                        "caption": f"📊 *MSNGR GÜNLÜK TARAMA & KÂR/ZARAR EXCEL RAPORU* — {tr_simdi().strftime('%d.%m.%Y')}",
+                        "parse_mode": "Markdown",
+                    },
+                    files={"document": f},
+                    timeout=35,
+                )
+            os.remove(dosya_adi)
+    except Exception as e:
+        print(f"[EXCEL-RAPOR-HATA] {e}", flush=True)
+
+
 # ==================== YARDIMCI FONKSİYONLAR ====================
 def tr_simdi():
     return datetime.now(timezone(timedelta(hours=3)))
@@ -1787,34 +1901,27 @@ def taramalar_sekmesine_gonder(metin):
 
 def tarama_raporu_ve_zirve_takip(tum_sonuclar, veri_onbellek):
     bugun = tr_simdi().strftime("%Y-%m-%d")
-    simdi_str = tr_simdi().strftime("%d.%m.%Y %H:%M")
-    takip = json_yukle(TARAMA_TAKIP_DOSYASI, {"tarih": bugun, "kayitlar": {}})
-    if takip.get("tarih") != bugun:
-        takip = {"tarih": bugun, "kayitlar": {}}
+    saat_str = tr_simdi().strftime("%H:%M")
+    simdi = tr_simdi()
+    dk_toplam = simdi.hour * 60 + simdi.minute
+    kapanis_sonrasi = dk_toplam >= 1090  # 18:10 sonrasi kesinlesmis kapanis
 
-    # Ortak onay sayaci ve yeni sinyalleri zirve takibine ekleme
+    takip = json_yukle(TARAMA_TAKIP_DOSYASI, {"tarih": bugun, "kayitlar": {}, "excel_gonderildi": False})
+    if takip.get("tarih") != bugun:
+        takip = {"tarih": bugun, "kayitlar": {}, "excel_gonderildi": False}
+
     onay_sayaci = {}
     for per_kod, strateji_map in tum_sonuclar.items():
         for st_ad, liste in strateji_map.items():
             for sem, d in liste:
-                onay_sayaci.setdefault(sem, {"sayi": 0, "detay": d, "etiketler": set()})
-                onay_sayaci[sem]["sayi"] += 1
-                onay_sayaci[sem]["etiketler"].add(f"{st_ad} [{per_kod}]")
+                onay_sayaci.setdefault(sem, {"sayi": 0, "detay": d, "etiketler": []})
+                etiket = f"{st_ad} [{per_kod}]"
+                if etiket not in onay_sayaci[sem]["etiketler"]:
+                    onay_sayaci[sem]["etiketler"].append(etiket)
+                    onay_sayaci[sem]["sayi"] += 1
 
-                k_id = f"{sem}_{per_kod}_{st_ad}"
-                if k_id not in takip["kayitlar"]:
-                    takip["kayitlar"][k_id] = {
-                        "sembol": sem,
-                        "periyot": per_kod,
-                        "strateji": st_ad,
-                        "giris_fiyat": d["fiyat"],
-                        "zirve_fiyat": d["fiyat"],
-                        "son_fiyat": d["fiyat"],
-                        "saat": tr_simdi().strftime("%H:%M"),
-                    }
-
-    # Gun ici zirve fiyatlarini guncelle
-    for k_id, kayit in takip["kayitlar"].items():
+    # Gun ici zirve ve son fiyatlarini guncelle
+    for sem_k, kayit in takip["kayitlar"].items():
         df_g = veri_onbellek.get((kayit["sembol"], "1d"))
         if df_g is not None and not df_g.empty:
             gun_yuksek = float(df_g["High"].iloc[-1])
@@ -1823,52 +1930,98 @@ def tarama_raporu_ve_zirve_takip(tum_sonuclar, veri_onbellek):
                 kayit["zirve_fiyat"] = round(gun_yuksek, 2)
             kayit["son_fiyat"] = round(gun_son, 2)
 
+    # Kazanan Kombinasyon Suzgeci -> Her Hisseye Ozel Tekil Sinyal Karti
+    sirali_adaylar = sorted(onay_sayaci.items(), key=lambda x: (x[1]["sayi"], x[1]["detay"]["hacim"]), reverse=True)
+    yarin_izleme_listesi = []
+
+    for sem, info in sirali_adaylar:
+        d = info["detay"]
+        etiketler = info["etiketler"]
+        onay_sayisi = info["sayi"]
+
+        if not _kazanan_kombinasyon_gecer_mi(d, etiketler, kapanis_sonrasi=kapanis_sonrasi):
+            continue
+
+        df_1d = veri_onbellek.get((sem, "1d"))
+        seviyeler = _atr_seviyeleri_hesapla(df_1d, float(d["fiyat"]))
+
+        if kapanis_sonrasi:
+            yarin_izleme_listesi.append({
+                "Hisse": sem,
+                "Kapanis Fiyat": d["fiyat"],
+                "Gunluk Prim (%)": d["degisim"],
+                "Hacim": d["hacim"],
+                "Onay Sayisi": onay_sayisi,
+                "Stop-Loss": seviyeler["stop"],
+                "TP1 (%50 Kar Al)": seviyeler["tp1"],
+                "TP2 (Iz Suren)": seviyeler["tp2"],
+                "Stratejiler": " | ".join(etiketler),
+            })
+
+        mevcut = takip["kayitlar"].get(sem)
+        if mevcut and mevcut.get("kart_gonderildi"):
+            if onay_sayisi < int(mevcut.get("onay_sayisi", 0)) + 2:
+                continue
+            kart_baslik = "🔄 *GÜNCELLEME (GÜÇLENEN TREND)*"
+        else:
+            kart_baslik = "🌙 *YARIN SABAH İZLEME KARTI*" if kapanis_sonrasi else "🎯 *MSNgR SİNYAL KARTI*"
+
+        onay_metni = " • ".join(etiketler)
+        kart_mesaj = (
+            f"{kart_baslik} | *#{sem}*\n"
+            f"🕒 *Saat:* `{saat_str}` | 📊 *Prim:* `%{d['degisim']:+.2f}` | 🔥 *Hacim:* `{d['hacim']:.2f}x`\n"
+            f"✅ *Onaylar ({onay_sayisi} Strateji):* `{onay_metni}`\n\n"
+            f"💰 *Giriş Referansı:* `{d['fiyat']:.2f} TL` _(Canlı ekranda maks. +%1,0)_\n"
+            f"🛑 *Stop-Loss:* `{seviyeler['stop']:.2f} TL` _(%{seviyeler['stop_pct']:.2f})_\n"
+            f"🎯 *Hedef 1 (TP1 - %50 Sat):* `{seviyeler['tp1']:.2f} TL` _(+%{seviyeler['tp1_pct']:.2f})_\n"
+            f"🚀 *Hedef 2 (TP2 - İz Süren):* `{seviyeler['tp2']:.2f} TL` _(+%{seviyeler['tp2_pct']:.2f})_"
+        )
+        taramalar_sekmesine_gonder(kart_mesaj)
+
+        if not mevcut:
+            takip["kayitlar"][sem] = {
+                "sembol": sem,
+                "periyot": "Çoklu",
+                "strateji": onay_metni,
+                "onay_sayisi": onay_sayisi,
+                "hacim": d["hacim"],
+                "giris_fiyat": d["fiyat"],
+                "zirve_fiyat": d["fiyat"],
+                "son_fiyat": d["fiyat"],
+                "saat": saat_str,
+                "kart_gonderildi": True,
+            }
+        else:
+            mevcut["onay_sayisi"] = onay_sayisi
+            mevcut["strateji"] = onay_metni
+            mevcut["kart_gonderildi"] = True
+
+    # Gun sonu (18:10 sonrasi) Zirve Performans Ozeti + Otomatik Excel Gonderimi
+    if kapanis_sonrasi:
+        kartli_kayitlar = [k for k in takip["kayitlar"].values() if k.get("kart_gonderildi")]
+        if kartli_kayitlar:
+            ozet_satirlar = [f"🏆 *GÜN SONU SEÇİLMİŞ SİNYALLER PERFORMANSI ({tr_simdi().strftime('%d.%m.%Y')}):*\n"]
+            perf_list = []
+            for k in kartli_kayitlar:
+                g = float(k["giris_fiyat"])
+                z = float(k["zirve_fiyat"])
+                s = float(k["son_fiyat"])
+                z_pct = ((z - g) / g * 100.0) if g > 0 else 0.0
+                s_pct = ((s - g) / g * 100.0) if g > 0 else 0.0
+                perf_list.append((z_pct, s_pct, k))
+            perf_list.sort(key=lambda x: x[0], reverse=True)
+            for z_pct, s_pct, k in perf_list:
+                ozet_satirlar.append(
+                    f"• *#{k['sembol']}* ({k['saat']}) — Giriş: `{k['giris_fiyat']:.2f}` ➔ Zirve: `{k['zirve_fiyat']:.2f}` (*%{z_pct:+.2f}*) | Kapanış: *%{s_pct:+.2f}*"
+                )
+            taramalar_sekmesine_gonder("\n".join(ozet_satirlar))
+
+        if not takip.get("excel_gonderildi"):
+            _tarama_excel_olustur_ve_gonder(takip, yarin_izleme_listesi)
+            takip["excel_gonderildi"] = True
+
     json_kaydet(TARAMA_TAKIP_DOSYASI, takip)
 
-    # Mesaj olusturma (Kompakt & Tek Mesaj)
-    satirlar = [f"📊 *STRATEJİ TARAMA ÖZETİ* — {simdi_str}\n"]
-
-    coklu = sorted([v for v in onay_sayaci.values() if v["sayi"] >= 2], key=lambda x: x["sayi"], reverse=True)[:6]
-    if coklu:
-        satirlar.append("🔥 *ÇOKLU ONAY ALANLAR (2+ Strateji):*")
-        for item in coklu:
-            d = item["detay"]
-            sem_ad = [k for k, v in onay_sayaci.items() if v is item][0]
-            satirlar.append(f"• *{sem_ad}* ({item['sayi']} Onay) — {d['fiyat']:.2f} TL (*%{d['degisim']:+.2f}*) | Hacim: {d['hacim']}x")
-        satirlar.append("")
-
-    for per_kod, per_ad in [("1h", "60 DK"), ("4h", "4 SAAT"), ("1d", "GÜNLÜK")]:
-        st_map = tum_sonuclar.get(per_kod, {})
-        aktif_st = {k: v for k, v in st_map.items() if v}
-        if not aktif_st:
-            continue
-        satirlar.append(f"📌 *{per_ad} TARAMALARI:*")
-        for st_ad, liste in aktif_st.items():
-            sirali = sorted(liste, key=lambda x: x[1]["hacim"], reverse=True)[:4]
-            hisse_ozet = ", ".join([f"*{s}* ({d['fiyat']:.2f} | %{d['degisim']:+.1f})" for s, d in sirali])
-            satirlar.append(f"• *{st_ad}:* {hisse_ozet}")
-        satirlar.append("")
-
-    # Gun sonu (18:10 sonrasi) Giris -> Zirve Performans Karnesi ekle
-    simdi = tr_simdi()
-    if (simdi.hour * 60 + simdi.minute) >= 1090 and takip["kayitlar"]:
-        satirlar.append("🏆 *GÜN SONU TARAMA ZİRVE PERFORMANSI:*")
-        perf_list = []
-        for k in takip["kayitlar"].values():
-            g = float(k["giris_fiyat"])
-            z = float(k["zirve_fiyat"])
-            s = float(k["son_fiyat"])
-            z_pct = ((z - g) / g * 100.0) if g > 0 else 0.0
-            s_pct = ((s - g) / g * 100.0) if g > 0 else 0.0
-            perf_list.append((z_pct, s_pct, k))
-        perf_list.sort(key=lambda x: x[0], reverse=True)
-        for z_pct, s_pct, k in perf_list[:10]:
-            satirlar.append(
-                f"• *{k['sembol']}* [{k['strateji']}] — Giriş: {k['giris_fiyat']:.2f} ➔ Zirve: *{k['zirve_fiyat']:.2f}* (*%{z_pct:+.2f}*) | Kapanış: *%{s_pct:+.2f}*"
-            )
-
-    if len(satirlar) > 1:
-        taramalar_sekmesine_gonder("\n".join(satirlar))
 
 
 # ==================== İZ SÜREN STOP & KAPANIŞ RAPORU ====================
