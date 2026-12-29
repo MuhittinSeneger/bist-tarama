@@ -119,6 +119,18 @@
       "periyot_kisa": "4 SAAT",
       "formasyon": "İkili Dip • XU100 Kompozit Güçlü",
       "giris_fiyat": 24.64
+    },
+    {
+      "sembol": "SASA",
+      "periyot_kisa": "GÜNLÜK",
+      "formasyon": "Düşen Trend Kırılımı • Pozitif Uyumsuzluk",
+      "giris_fiyat": 1.26
+    },
+    {
+      "sembol": "SNGYO",
+      "periyot_kisa": "GÜNLÜK",
+      "formasyon": "Alçalan Kama • Pozitif Uyumsuzluk",
+      "giris_fiyat": 2.18
     }
   ],
   "basarili": [],
@@ -197,6 +209,8 @@
     "CRFSA_4h_FORMASYON_Yükselen Üçgen • XU100 Kompozit Güçlü_YUKARI",
     "OZYSR_1h_FIBO_Fib Golden Zone AL_YUKARI",
     "SNGYO_4h_FORMASYON_Alçalan Kama • XU100 Kompozit Güçlü_YUKARI",
-    "YEOTK_4h_FORMASYON_İkili Dip • XU100 Kompozit Güçlü_YUKARI"
+    "YEOTK_4h_FORMASYON_İkili Dip • XU100 Kompozit Güçlü_YUKARI",
+    "SASA_1d_FORMASYON_Düşen Trend Kırılımı • Pozitif Uyumsuzluk_YUKARI",
+    "SNGYO_1d_FORMASYON_Alçalan Kama • Pozitif Uyumsuzluk_YUKARI"
   ]
 }
