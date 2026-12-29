@@ -460,6 +460,17 @@ def hacim_orani_hesapla(df, periyot=20):
     return round(float(son / ort), 2) if (ort and ort > 0) else 0.0
 
 def trend_radar_kontrol(df):
+    if df is None or len(df) < 40:
+        return False, {}
+    try:
+        high = df["High"].astype(float)
+        low = df["Low"].astype(float)
+        close = df["Close"].astype(float)
+        vol = df["Volume"].astype(float)
+
+        if float(vol.iloc[-1]) <= 0.0:
+            return False, {}
+
     """
     TREND RADAR (Platform Orijinal Kurali - Birebir Eslesme):
     1. Supertrend(10,3) AL
