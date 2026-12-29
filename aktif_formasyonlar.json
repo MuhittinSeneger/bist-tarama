@@ -30,5 +30,50 @@
     "stop": 146.37,
     "hedef_gecildi": false,
     "tarih": "29.12.2026 02:29"
+  },
+  "ECILC_1d_FIBO_Fib Dip Bölgesi AL • XU100 Kompozit Güçlü_YUKARI": {
+    "sembol": "ECILC",
+    "periyot": "1d",
+    "kategori": "FIBO",
+    "formasyon": "Fib Dip Bölgesi AL • XU100 Kompozit Güçlü",
+    "yon": "YUKARI",
+    "durum": "AKTIF",
+    "giris_fiyat": 47.5,
+    "son_fiyat": 47.5,
+    "boyun": 47.4,
+    "hedef": 53.35,
+    "stop": 45.6,
+    "hedef_gecildi": false,
+    "tarih": "29.12.2026 03:51"
+  },
+  "INTET_1d_FORMASYON_Simetrik Üçgen • XU100 Kompozit Güçlü + Pozitif Uyumsuzluk_YUKARI": {
+    "sembol": "INTET",
+    "periyot": "1d",
+    "kategori": "FORMASYON",
+    "formasyon": "Simetrik Üçgen • XU100 Kompozit Güçlü + Pozitif Uyumsuzluk",
+    "yon": "YUKARI",
+    "durum": "AKTIF",
+    "giris_fiyat": 36.42,
+    "son_fiyat": 36.42,
+    "boyun": 36.42,
+    "hedef": 50.89,
+    "stop": 34.96,
+    "hedef_gecildi": false,
+    "tarih": "29.12.2026 03:51"
+  },
+  "USHOL_1d_FORMASYON_Alçalan Kama • XU100 Kompozit Güçlü_YUKARI": {
+    "sembol": "USHOL",
+    "periyot": "1d",
+    "kategori": "FORMASYON",
+    "formasyon": "Alçalan Kama • XU100 Kompozit Güçlü",
+    "yon": "YUKARI",
+    "durum": "AKTIF",
+    "giris_fiyat": 54.5,
+    "son_fiyat": 54.5,
+    "boyun": 54.8,
+    "hedef": 79.14,
+    "stop": 52.32,
+    "hedef_gecildi": false,
+    "tarih": "29.12.2026 03:52"
   }
 }
