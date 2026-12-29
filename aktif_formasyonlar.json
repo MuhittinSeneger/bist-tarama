@@ -573,5 +573,15 @@
     "stop": 350.17,
     "yon": "YUKARI",
     "tarih": "2026-12-30"
+  },
+  "TAVHL_1d": {
+    "sembol": "TAVHL",
+    "periyot": "1d",
+    "formasyon": "Fib Golden Zone AL",
+    "giris_fiyat": 279.0,
+    "hedef": 311.0,
+    "stop": 267.84,
+    "yon": "YUKARI",
+    "tarih": "2026-12-30"
   }
 }
