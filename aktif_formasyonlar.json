@@ -24,7 +24,7 @@
     "yon": "YUKARI",
     "durum": "AKTIF",
     "giris_fiyat": 151.8,
-    "son_fiyat": 151.8,
+    "son_fiyat": 151.0,
     "boyun": 151.83,
     "hedef": 180.22,
     "stop": 146.37,
@@ -52,14 +52,16 @@
     "kategori": "FORMASYON",
     "formasyon": "Simetrik Üçgen • XU100 Kompozit Güçlü + Pozitif Uyumsuzluk",
     "yon": "YUKARI",
-    "durum": "AKTIF",
+    "durum": "STOP",
     "giris_fiyat": 36.42,
     "son_fiyat": 36.42,
     "boyun": 36.42,
     "hedef": 50.89,
     "stop": 34.96,
     "hedef_gecildi": false,
-    "tarih": "29.12.2026 03:51"
+    "tarih": "29.12.2026 03:51",
+    "kapanis_tarihi": "29.12.2026 04:04",
+    "kapanis_fiyat": 34.96
   },
   "USHOL_1d_FORMASYON_Alçalan Kama • XU100 Kompozit Güçlü_YUKARI": {
     "sembol": "USHOL",
@@ -67,13 +69,15 @@
     "kategori": "FORMASYON",
     "formasyon": "Alçalan Kama • XU100 Kompozit Güçlü",
     "yon": "YUKARI",
-    "durum": "AKTIF",
+    "durum": "STOP",
     "giris_fiyat": 54.5,
     "son_fiyat": 54.5,
     "boyun": 54.8,
     "hedef": 79.14,
     "stop": 52.32,
     "hedef_gecildi": false,
-    "tarih": "29.12.2026 03:52"
+    "tarih": "29.12.2026 03:52",
+    "kapanis_tarihi": "29.12.2026 04:04",
+    "kapanis_fiyat": 52.32
   }
 }

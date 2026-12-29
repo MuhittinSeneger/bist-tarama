@@ -45,6 +45,20 @@
       "formasyon": "Yükselen Üçgen • XU100 Kompozit Güçlü",
       "kz_pct": -2.95,
       "durum_detay": "ZARAR-KES STOP"
+    },
+    {
+      "sembol": "INTET",
+      "periyot_kisa": "GÜNLÜK",
+      "formasyon": "Simetrik Üçgen • XU100 Kompozit Güçlü + Pozitif Uyumsuzluk",
+      "kz_pct": -4.01,
+      "durum_detay": "ZARAR-KES STOP"
+    },
+    {
+      "sembol": "USHOL",
+      "periyot_kisa": "GÜNLÜK",
+      "formasyon": "Alçalan Kama • XU100 Kompozit Güçlü",
+      "kz_pct": -4.0,
+      "durum_detay": "ZARAR-KES STOP"
     }
   ],
   "iptal": [],

@@ -229,5 +229,27 @@
     "kz_pct": -2.95,
     "durum": "ZARAR-KES STOP",
     "tarih": "2026-12-29"
+  },
+  {
+    "sembol": "INTET",
+    "periyot": "1d",
+    "periyot_kisa": "GÜNLÜK",
+    "formasyon": "Simetrik Üçgen • XU100 Kompozit Güçlü + Pozitif Uyumsuzluk",
+    "giris_fiyat": 36.42,
+    "kapanis_fiyat": 34.96,
+    "kz_pct": -4.01,
+    "durum": "ZARAR-KES STOP",
+    "tarih": "2026-12-29"
+  },
+  {
+    "sembol": "USHOL",
+    "periyot": "1d",
+    "periyot_kisa": "GÜNLÜK",
+    "formasyon": "Alçalan Kama • XU100 Kompozit Güçlü",
+    "giris_fiyat": 54.5,
+    "kapanis_fiyat": 52.32,
+    "kz_pct": -4.0,
+    "durum": "ZARAR-KES STOP",
+    "tarih": "2026-12-29"
   }
 ]
