@@ -177,16 +177,33 @@ def tedbirli_hisseleri_al() -> set:
 
 def sembol_listesi_al():
     kodlar = set()
-    # 1. Yildiz Pazar (XYILDIZ) ve Ana Pazar (XANA) resmi endeks bilesenleri
-    pazar_endeksleri = ("XYILDIZ", "XANA", "XU030", "XU100")
-    if hasattr(bp, "index_components"):
-        for endeks in pazar_endeksleri:
+    # 1. borsapy sirketler/hisseler tablosundan sadece YILDIZ ve ANA PAZAR sec
+    for fn_name in ("companies", "all_stocks", "bist_tickers", "tickers", "symbols"):
+        fn = getattr(bp, fn_name, None)
+        if callable(fn):
             try:
-                _kodlari_topla(bp.index_components(endeks), kodlar)
+                raw = fn()
+                if isinstance(raw, pd.DataFrame) and not raw.empty:
+                    # Tum metin kolonlarinda YILDIZ veya ANA gecen satirlari bul
+                    maske = pd.Series(False, index=raw.index)
+                    for col in raw.columns:
+                        s_col = raw[col].astype(str).str.upper()
+                        if s_col.str.contains("YILDIZ|ANA", na=False).any():
+                            maske = maske | s_col.str.contains("YILDIZ|ANA", na=False)
+                    if maske.any():
+                        _kodlari_topla(raw[maske], kodlar)
+                    else:
+                        _kodlari_topla(raw, kodlar)
+                elif raw is not None:
+                    _kodlari_topla(raw, kodlar)
+                if len(kodlar) >= 200:
+                    break
             except Exception:
                 pass
-    if hasattr(bp, "Index"):
-        for endeks in pazar_endeksleri:
+
+    # 2. Yedek: Eger liste 150 altinda kalirsa XU100 + XU030 + XUTUM uzerinden likit hisseleri al
+    if len(kodlar) < 150 and hasattr(bp, "Index"):
+        for endeks in ("XUTUM", "XU100", "XU030"):
             try:
                 idx_obj = bp.Index(endeks)
                 for attr in ("components", "constituents", "symbols", "tickers"):
@@ -194,35 +211,17 @@ def sembol_listesi_al():
                         val = getattr(idx_obj, attr)
                         _kodlari_topla(val() if callable(val) else val, kodlar)
                         break
+                if len(kodlar) >= 200:
+                    break
             except Exception:
                 pass
-
-    # 2. Yedek kontrol: Tablo icinde pazar sutunu varsa sadece YILDIZ ve ANA PAZAR sec
-    if len(kodlar) < 150:
-        for fn_name in ("all_stocks", "bist_tickers", "tickers", "symbols"):
-            fn = getattr(bp, fn_name, None)
-            if callable(fn):
-                try:
-                    raw = fn()
-                    if isinstance(raw, pd.DataFrame):
-                        pazar_col = next((c for c in raw.columns if "pazar" in str(c).lower() or "market" in str(c).lower()), None)
-                        if pazar_col:
-                            filtreli = raw[raw[pazar_col].astype(str).str.upper().str.contains("YILDIZ|ANA", na=False)]
-                            _kodlari_topla(filtreli, kodlar)
-                        else:
-                            _kodlari_topla(raw, kodlar)
-                    else:
-                        _kodlari_topla(raw, kodlar)
-                    if len(kodlar) >= 150:
-                        break
-                except Exception:
-                    pass
 
     tedbirli_set = tedbirli_hisseleri_al()
     hisseler = sorted(k for k in kodlar if k not in ENDEKSLER and k not in tedbirli_set)
     semboller = list(ENDEKSLER) + hisseler
     print(f"[INFO] Taranacak sembol sayısı (Yıldız+Ana Pazar): {len(semboller)} (Tedbirli elenen: {len(tedbirli_set)})", flush=True)
     return semboller, len(tedbirli_set)
+
 
 
 def df_normalize(df):
