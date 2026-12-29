@@ -2044,9 +2044,9 @@ def tara():
                     if df_v is not None:
                         veri_onbellek[(sembol, per)] = df_v
                         if sembol not in ENDEKSLER:
-                            sah_ok, sah_detay = trend_radar_kontrol(df_v)
-                            if sah_ok:
-                                trend_radar_sonuclar[per].append((sembol, sah_detay))
+                            tr_ok, tr_detay = trend_radar_kontrol(df_v)
+                            if tr_ok:
+                                trend_radar_sonuclar[per].append((sembol, tr_detay))
                 for per, kat, res_obj, g_ema20 in bulunanlar:
                     df_hedef = per_veriler.get(per)
                     if df_hedef is not None:
