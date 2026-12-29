@@ -380,5 +380,15 @@
     "cikis": 1.84,
     "getiri_pct": -4.17,
     "durum": "STOP"
+  },
+  {
+    "tarih": "2026-12-30",
+    "sembol": "CELHA",
+    "periyot": "4h",
+    "formasyon": "Yükselen Üçgen",
+    "giris": 32.36,
+    "cikis": 31.39,
+    "getiri_pct": -3.0,
+    "durum": "STOP"
   }
 ]

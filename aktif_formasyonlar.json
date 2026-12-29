@@ -185,23 +185,6 @@
     "hedef_gecildi": false,
     "tarih": "29.12.2026 13:56"
   },
-  "CELHA_4h_FORMASYON_Yükselen Üçgen_YUKARI": {
-    "sembol": "CELHA",
-    "periyot": "4h",
-    "kategori": "FORMASYON",
-    "formasyon": "Yükselen Üçgen",
-    "yon": "YUKARI",
-    "durum": "STOP",
-    "giris_fiyat": 32.36,
-    "son_fiyat": 32.2,
-    "boyun": 32.5,
-    "hedef": 35.12,
-    "stop": 31.39,
-    "hedef_gecildi": false,
-    "tarih": "29.12.2026 13:57",
-    "kapanis_tarihi": "29.12.2026 16:00",
-    "kapanis_fiyat": 31.39
-  },
   "CRFSA_4h_FORMASYON_Yükselen Üçgen • XU100 Kompozit Güçlü_YUKARI": {
     "sembol": "CRFSA",
     "periyot": "4h",
@@ -574,6 +557,36 @@
     "giris_fiyat": 2.22,
     "hedef": 2.53,
     "stop": 2.13,
+    "yon": "YUKARI",
+    "tarih": "2026-12-30"
+  },
+  "ATATR_1d": {
+    "sembol": "ATATR",
+    "periyot": "1d",
+    "formasyon": "Alçalan Kama",
+    "giris_fiyat": 3.67,
+    "hedef": 5.46,
+    "stop": 3.52,
+    "yon": "YUKARI",
+    "tarih": "2026-12-30"
+  },
+  "EMPAE_4h": {
+    "sembol": "EMPAE",
+    "periyot": "4h",
+    "formasyon": "Fib Dip Bölgesi AL",
+    "giris_fiyat": 29.86,
+    "hedef": 32.45,
+    "stop": 28.96,
+    "yon": "YUKARI",
+    "tarih": "2026-12-30"
+  },
+  "OZYSR_1h": {
+    "sembol": "OZYSR",
+    "periyot": "1h",
+    "formasyon": "Fib Golden Zone AL",
+    "giris_fiyat": 16.4,
+    "hedef": 17.5,
+    "stop": 16.07,
     "yon": "YUKARI",
     "tarih": "2026-12-30"
   }
