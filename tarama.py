@@ -2198,12 +2198,13 @@ def tara():
             try:
                 sembol, per_veriler, bulunanlar = fut.result()
                 
-                for per, df_v in per_veriler.items():
+                 for per, df_v in per_veriler.items():
                     if df_v is not None:
                         veri_onbellek[(sembol, per)] = df_v
                         if sembol not in ENDEKSLER:
-                        for st_ad, st_detay in strateji_taramalarini_calistir(df_v, per):
-                            tum_tarama_sonuclar[per].setdefault(st_ad, []).append((sembol, st_detay))
+                            for st_ad, st_detay in strateji_taramalarini_calistir(df_v, per):
+                                tum_tarama_sonuclar[per].setdefault(st_ad, []).append((sembol, st_detay))
+               
 
                 for per, kat, res_obj, g_ema20 in bulunanlar:
                     df_hedef = per_veriler.get(per)
