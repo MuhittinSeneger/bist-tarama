@@ -476,6 +476,8 @@ def trend_radar_kontrol(df):
         low = df["Low"].astype(float)
         close = df["Close"].astype(float)
         vol = df["Volume"].astype(float)
+    if float(vol.iloc[-1]) <= 0.0:
+        return False, {}
 
         # 1. RSI (14) > 55
         delta = close.diff()
