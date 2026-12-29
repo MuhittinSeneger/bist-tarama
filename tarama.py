@@ -466,19 +466,33 @@ def trend_radar_kontrol(df):
         high = df["High"].astype(float)
         low = df["Low"].astype(float)
         close = df["Close"].astype(float)
+        open_p = df["Open"].astype(float)
         vol = df["Volume"].astype(float)
 
         if float(vol.iloc[-1]) <= 0.0:
             return False, {}
 
-        # 1. RSI (14) > 55
+        fiyat = float(close.iloc[-1])
+        onceki = float(close.iloc[-2])
+        degisim = ((fiyat - onceki) / onceki * 100.0) if onceki > 0 else 0.0
+
+        # Sadece gercek hareket baslatan hisseler (+%1.0 ustu ve yesil mum)
+        if fiyat <= float(open_p.iloc[-1]) or degisim < 1.0:
+            return False, {}
+
+        ort_hacim = float(vol.iloc[-21:-1].mean()) if len(vol) >= 21 else 0.0
+        hacim_kat = (float(vol.iloc[-1]) / ort_hacim) if ort_hacim > 0 else 1.0
+        if ort_hacim > 0 and hacim_kat < 1.20:
+            return False, {}
+
+        # 1. RSI (14) > 55 (ve <= 78 sismemis)
         delta = close.diff()
         gain = delta.clip(lower=0).ewm(alpha=1/14, min_periods=14, adjust=False).mean()
         loss = (-delta.clip(upper=0)).ewm(alpha=1/14, min_periods=14, adjust=False).mean()
         rs = gain / loss.replace(0, np.nan)
         rsi_ser = (100.0 - (100.0 / (1.0 + rs))).fillna(50.0)
         rsi_0, rsi_1 = float(rsi_ser.iloc[-1]), float(rsi_ser.iloc[-2])
-        if rsi_0 <= 55.0:
+        if not (55.0 < rsi_0 <= 78.0):
             return False, {}
 
         # 2. Ichimoku Tenkan (9) > Kijun (26)
@@ -541,18 +555,17 @@ def trend_radar_kontrol(df):
         if onceki_mum_tamam:
             return False, {}
 
-        fiyat = float(c_arr[-1])
-        onceki = float(c_arr[-2]) if n >= 2 else fiyat
-        degisim = ((fiyat - onceki) / onceki * 100.0) if onceki > 0 else 0.0
+        skor = round((hacim_kat * 20.0) + (degisim * 3.0) + (rsi_0 * 0.4), 1)
         return True, {
             "fiyat": round(fiyat, 2),
             "degisim": round(degisim, 2),
+            "hacim": round(hacim_kat, 2),
             "rsi": round(rsi_0, 1),
             "mfi": round(mfi_0, 1),
+            "skor": skor,
         }
     except Exception:
         return False, {}
-
 
 def xu100_kompozit_kontrol(df, periyot="1d", df_xu100=None):
     try:
