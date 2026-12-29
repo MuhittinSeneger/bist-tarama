@@ -460,27 +460,49 @@ def hacim_orani_hesapla(df, periyot=20):
     return round(float(son / ort), 2) if (ort and ort > 0) else 0.0
 
 def sahmeran_kontrol(df):
+    """
+    MSNGR TREND RADAR (Nokta Atisi Kalibreli):
+    1. Supertrend(10,3) AL
+    2. DI+ > DI- (14)
+    3. MFI(14) > 55
+    4. Ichimoku Tenkan(9) > Kijun(26)
+    5. RSI(14) > 55 (ve <= 78 asiri sismemis)
+    6. Taze Giris (Son 2 mum icinde yeni onay) + Yesil Mum + Hacim >= 1.2x
+    """
     if df is None or len(df) < 40:
         return False, {}
     try:
         high = df["High"].astype(float)
         low = df["Low"].astype(float)
         close = df["Close"].astype(float)
+        open_p = df["Open"].astype(float)
         vol = df["Volume"].astype(float)
 
-        # 1. RSI (14) > 55
+        # Yesil mum ve hacim teyidi (>= 1.2x)
+        if float(close.iloc[-1]) <= float(open_p.iloc[-1]):
+            return False, {}
+        ort_hacim = float(vol.iloc[-21:-1].mean()) if len(vol) >= 21 else 0.0
+        hacim_kat = (float(vol.iloc[-1]) / ort_hacim) if ort_hacim > 0 else 1.0
+        if ort_hacim > 0 and hacim_kat < 1.20:
+            return False, {}
+
+        # 1. RSI (14)
         delta = close.diff()
         gain = delta.clip(lower=0).ewm(alpha=1/14, min_periods=14, adjust=False).mean()
         loss = (-delta.clip(upper=0)).ewm(alpha=1/14, min_periods=14, adjust=False).mean()
         rs = gain / loss.replace(0, np.nan)
-        rsi_val = float((100.0 - (100.0 / (1.0 + rs))).fillna(50.0).iloc[-1])
-        if rsi_val <= 55.0:
+        rsi_ser = (100.0 - (100.0 / (1.0 + rs))).fillna(50.0)
+        rsi_0, rsi_1, rsi_2 = float(rsi_ser.iloc[-1]), float(rsi_ser.iloc[-2]), float(rsi_ser.iloc[-3])
+        if not (55.0 < rsi_0 <= 78.0):
             return False, {}
 
         # 2. Ichimoku Tenkan (9) > Kijun (26)
         tenkan = (high.rolling(9).max() + low.rolling(9).min()) / 2.0
         kijun = (high.rolling(26).max() + low.rolling(26).min()) / 2.0
-        if not (float(tenkan.iloc[-1]) > float(kijun.iloc[-1])):
+        ich_0 = float(tenkan.iloc[-1]) > float(kijun.iloc[-1])
+        ich_1 = float(tenkan.iloc[-2]) > float(kijun.iloc[-2])
+        ich_2 = float(tenkan.iloc[-3]) > float(kijun.iloc[-3])
+        if not ich_0:
             return False, {}
 
         # 3. MFI (14) > 55
@@ -488,9 +510,9 @@ def sahmeran_kontrol(df):
         rmf = tp * vol
         pos_mf = rmf.where(tp > tp.shift(1), 0.0).rolling(14).sum()
         neg_mf = rmf.where(tp < tp.shift(1), 0.0).rolling(14).sum()
-        mfi = 100.0 - (100.0 / (1.0 + (pos_mf / neg_mf.replace(0, np.nan))))
-        mfi_val = float(mfi.iloc[-1]) if pd.notna(mfi.iloc[-1]) else 0.0
-        if mfi_val <= 55.0:
+        mfi_ser = (100.0 - (100.0 / (1.0 + (pos_mf / neg_mf.replace(0, np.nan))))).fillna(50.0)
+        mfi_0, mfi_1, mfi_2 = float(mfi_ser.iloc[-1]), float(mfi_ser.iloc[-2]), float(mfi_ser.iloc[-3])
+        if mfi_0 <= 55.0:
             return False, {}
 
         # 4. DI+ > DI- (14)
@@ -502,10 +524,13 @@ def sahmeran_kontrol(df):
         minus_dm = down_move.where((down_move > up_move) & (down_move > 0), 0.0)
         plus_di = 100.0 * (plus_dm.ewm(alpha=1/14, adjust=False).mean() / atr14.replace(0, np.nan))
         minus_di = 100.0 * (minus_dm.ewm(alpha=1/14, adjust=False).mean() / atr14.replace(0, np.nan))
-        if not (float(plus_di.iloc[-1]) > float(minus_di.iloc[-1])):
+        di_0 = float(plus_di.iloc[-1]) > float(minus_di.iloc[-1])
+        di_1 = float(plus_di.iloc[-2]) > float(minus_di.iloc[-2])
+        di_2 = float(plus_di.iloc[-3]) > float(minus_di.iloc[-3])
+        if not di_0:
             return False, {}
 
-        # 5. Supertrend (10, 3) AL
+        # 5. Supertrend (10, 3)
         atr10 = tr.ewm(alpha=1/10, adjust=False).mean()
         hl2 = (high + low) / 2.0
         upper = (hl2 + 3.0 * atr10).to_numpy()
@@ -524,20 +549,32 @@ def sahmeran_kontrol(df):
             else:
                 st_dir[i] = 1 if c_arr[i] > f_upper[i] else -1
 
-        if st_dir[-1] != 1:
+        st_0, st_1, st_2 = (st_dir[-1] == 1), (st_dir[-2] == 1), (st_dir[-3] == 1)
+        if not st_0:
+            return False, {}
+
+        # Taze Tetikleme: 2 mum once (veya 1 mum once) kosullar henuz tamamlanmamis olmali
+        mum1_tamam = (rsi_1 > 55.0) and ich_1 and (mfi_1 > 55.0) and di_1 and st_1
+        mum2_tamam = (rsi_2 > 55.0) and ich_2 and (mfi_2 > 55.0) and di_2 and st_2
+        if mum1_tamam and mum2_tamam:
             return False, {}
 
         fiyat = float(c_arr[-1])
         onceki = float(c_arr[-2]) if n >= 2 else fiyat
         degisim = ((fiyat - onceki) / onceki * 100.0) if onceki > 0 else 0.0
+        kalite_puani = round((hacim_kat * 25.0) + (rsi_0 * 0.5) + (mfi_0 * 0.5), 1)
+
         return True, {
             "fiyat": round(fiyat, 2),
             "degisim": round(degisim, 2),
-            "rsi": round(rsi_val, 1),
-            "mfi": round(mfi_val, 1),
+            "rsi": round(rsi_0, 1),
+            "mfi": round(mfi_0, 1),
+            "hacim": round(hacim_kat, 2),
+            "puan": kalite_puani,
         }
     except Exception:
         return False, {}
+
 
 def xu100_kompozit_kontrol(df, periyot="1d", df_xu100=None):
     try:
@@ -1680,16 +1717,17 @@ def taramalar_sekmesine_gonder(metin):
 
 def sahmeran_raporu_gonder(sonuclar):
     simdi_str = tr_simdi().strftime("%d.%m.%Y %H:%M")
-    satirlar = [f"🔍 *ŞAHMERAN TARAMA TESTİ* ({simdi_str})\n"]
+    satirlar = [f"🎯 *MSNGR TREND RADAR (Nokta Atışı)* — {simdi_str}\n"]
     for per_kod, per_baslik in [("1h", "60 DK (1 SAAT)"), ("4h", "4 SAAT"), ("1d", "GÜNLÜK")]:
-        liste = sorted(sonuclar.get(per_kod, []), key=lambda x: x[1]["degisim"], reverse=True)
-        satirlar.append(f"📌 *{per_baslik}* ({len(liste)} Hisse):")
+        ham_liste = sonuclar.get(per_kod, [])
+        liste = sorted(ham_liste, key=lambda x: x[1].get("puan", 0), reverse=True)[:6]
+        satirlar.append(f"📌 *{per_baslik}* ({len(liste)}/{len(ham_liste)} Lider Hisse):")
         if not liste:
-            satirlar.append("• _Kriterlere uyan hisse yok_")
+            satirlar.append("• _Kriterlere uyan taze sinyal yok_")
         else:
             for sem, d in liste:
                 satirlar.append(
-                    f"• *{sem}* — {d['fiyat']:.2f} TL (*%{d['degisim']:+.2f}*) | RSI: {d['rsi']} | MFI: {d['mfi']}"
+                    f"• *{sem}* — {d['fiyat']:.2f} TL (*%{d['degisim']:+.2f}*) | Hacim: *{d['hacim']}x* | RSI: {d['rsi']} | MFI: {d['mfi']}"
                 )
         satirlar.append("")
     taramalar_sekmesine_gonder("\n".join(satirlar))
