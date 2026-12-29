@@ -1647,17 +1647,24 @@ def telegram_foto_gonder(dosya, aciklama):
 
 def taramalar_sekmesine_gonder(metin):
     if not TOKEN or not CHAT_ID:
+        print("[TG-TARAMA-UYARI] TOKEN veya CHAT_ID bos!", flush=True)
         return
     try:
         host = "api." + "telegram.org"
         url = f"https://{host}/bot{TOKEN}/sendMessage"
-        requests.post(
+        resp = requests.post(
             url,
-            data={"chat_id": CHAT_ID, "message_thread_id": TARAMALAR_KONU_ID, "text": metin, "parse_mode": "Markdown"},
+            data={
+                "chat_id": CHAT_ID,
+                "message_thread_id": TARAMALAR_KONU_ID,
+                "text": metin,
+            },
             timeout=20,
         )
+        print(f"[TG-TARAMA-SONUC] Kod: {resp.status_code} | Yanit: {resp.text}", flush=True)
     except Exception as e:
         print(f"[TG-TARAMA-HATA] {e}", flush=True)
+
 
 
 def sahmeran_raporu_gonder(sonuclar):
