@@ -1254,87 +1254,47 @@ def grafik_ciz(
             axes[4].text(0.01, 0.82, f"RSI(14): {rsi_deger}", transform=axes[4].transAxes, color="#cbd5e1", fontsize=8.5, fontweight="bold")
 
         # Ust Baslik Cubugu
+                # Mum grafiginin sag bitis cizgisine ust uste binmeyen Fiyat / Hedef / Stop etiketleri
+        sag_x = len(cizim_df) - 0.5
+        ham_etiketler = [
+            (hedef_f, f" HEDEF: {hedef_f:.2f} ", "#00e676", "#06210f"),
+            (stop_f, f" STOP: {stop_f:.2f} ", "#ff5252", "#2b0909"),
+            (fiyat_son, f" FİYAT: {fiyat_son:.2f} ", "#ffffff", "#1e293b"),
+        ]
+        if boyun is not None and float(boyun) > 0 and abs(boyun_f - fiyat_son) / max(fiyat_son, 1e-9) > 0.008:
+            ham_etiketler.append((boyun_f, f" EŞİK: {boyun_f:.2f} ", "#facc15", "#292105"))
+
+        # Etiketlerin birbirinin uzerine binmesini engelleyen otomatik dikey mesafe ayari
+        ham_etiketler.sort(key=lambda x: x[0])
+        y_min, y_max = ax_fiyat.get_ylim()
+        min_aralik = (y_max - y_min) * 0.048
+        yerlesmis_y = []
+        for y_val, metin, renk, arka in ham_etiketler:
+            cizim_y = y_val
+            for prev_y in yerlesmis_y:
+                if abs(cizim_y - prev_y) < min_aralik:
+                    cizim_y = prev_y + min_aralik
+            yerlesmis_y.append(cizim_y)
+            ax_fiyat.text(
+                sag_x, cizim_y, metin,
+                color=renk, fontsize=7.8, fontweight="bold",
+                va="center", ha="left", clip_on=False,
+                bbox=dict(boxstyle="round,pad=0.18", facecolor=arka, edgecolor=renk, lw=0.9, alpha=0.95),
+            )
+
+        # Ust Baslik Cubugu (Tasma onlendi)
         yon_metin = "YUKARI" if hedef_f > fiyat_son else "ASAGI"
         fig.text(
             0.055, 0.955,
-            f"{sembol}  |  {PERIYOT_ETIKET.get(periyot, periyot)}  |  {baslik} ({yon_metin}) • {durum_etiket or 'SİNYAL AKTİF'}",
-            color="#ffffff", fontsize=11.5, fontweight="bold", va="center"
+            f"{sembol}  |  {PERIYOT_ETIKET.get(periyot, periyot)}  |  {baslik} ({yon_metin}) • {durum_etiket or 'AKTİF'}",
+            color="#ffffff", fontsize=9.8, fontweight="bold", va="center"
         )
         fig.text(
             0.69, 0.955,
             "[1 SAAT / 4 SAAT / GÜNLÜK] MSNgR BOT",
-            color="#38bdf8", fontsize=9.5, fontweight="bold", ha="right", va="center",
-            bbox=dict(boxstyle="round,pad=0.25", facecolor="#131c2e", edgecolor="#38bdf8", lw=1.0)
+            color="#38bdf8", fontsize=8.8, fontweight="bold", ha="right", va="center",
+            bbox=dict(boxstyle="round,pad=0.22", facecolor="#131c2e", edgecolor="#38bdf8", lw=1.0)
         )
-
-        # SAG PANEL: ORIJINAL MSNgR SINYAL KARTI
-        ax_card = fig.add_axes([0.715, 0.09, 0.265, 0.82])
-        ax_card.set_facecolor("#0f172a")
-        ax_card.set_xlim(0, 100)
-        ax_card.set_ylim(0, 100)
-        ax_card.set_xticks([])
-        ax_card.set_yticks([])
-        for sp in ax_card.spines.values():
-            sp.set_edgecolor("#1e293b")
-            sp.set_linewidth(1.5)
-
-        ax_card.text(5, 95.5, "[ ~ ] MSNgR SİNYAL KARTI", color="#e2e8f0", fontsize=10.5, fontweight="bold", va="center")
-        ax_card.text(
-            95, 95.5, f"★ {skor}/10", color="#00e676", fontsize=9.8, fontweight="bold", ha="right", va="center",
-            bbox=dict(boxstyle="round,pad=0.25", facecolor="#06281e", edgecolor="#00e676", lw=1.0)
-        )
-
-        # Fiyat Kutusu
-        ax_card.add_patch(patches.FancyBboxPatch((4, 82), 92, 9.5, boxstyle="round,pad=0.4", facecolor="#1e293b", edgecolor="#334155", lw=1.0))
-        ax_card.text(8, 86.8, f"{fiyat_son:.2f} TL", color="#ffffff", fontsize=15.5, fontweight="bold", va="center")
-        deg_renk = "#00e676" if gun_degisim >= 0 else "#ff5252"
-        deg_arka = "#06281e" if gun_degisim >= 0 else "#3b0d11"
-        ax_card.text(
-            92, 86.8, f"%{gun_degisim:+.2f}", color=deg_renk, fontsize=9.5, fontweight="bold", ha="right", va="center",
-            bbox=dict(boxstyle="round,pad=0.25", facecolor=deg_arka, edgecolor=deg_renk, lw=0.9)
-        )
-
-        # Durum & Formasyon Satirlari
-        ax_card.text(5, 76.5, "Durum:", color="#94a3b8", fontsize=9.2, va="center")
-        ax_card.text(
-            95, 76.5, f"⚡ {durum_etiket or 'AKTİF'}", color="#00e676", fontsize=8.8, fontweight="bold", ha="right", va="center",
-            bbox=dict(boxstyle="round,pad=0.2", facecolor="#06281e", edgecolor="#00e676", lw=0.8)
-        )
-        ax_card.text(5, 70.5, "Formasyon:", color="#94a3b8", fontsize=9.2, va="center")
-        ax_card.text(95, 70.5, f"{baslik} ({yon_metin})", color="#38bdf8", fontsize=9.5, fontweight="bold", ha="right", va="center")
-
-        # Stop - Giris - Hedef Progress Bari
-        ax_card.text(50, 61.5, f"Giriş: {fiyat_son:.2f}", color="#e2e8f0", fontsize=8.8, fontweight="bold", ha="center", va="center")
-        ax_card.plot([6, 94], [58.0, 58.0], color="#334155", lw=4.5, solid_capstyle="round")
-        ax_card.plot([6, 50], [58.0, 58.0], color="#ff5252", lw=4.5, solid_capstyle="round")
-        ax_card.plot([50, 94], [58.0, 58.0], color="#00e676", lw=4.5, solid_capstyle="round")
-        ax_card.scatter([50], [58.0], color="#ffffff", s=45, zorder=5)
-        ax_card.text(6, 53.5, f"Stop: {stop_f:.2f}", color="#ff5252", fontsize=8.5, fontweight="bold", ha="left", va="center")
-        ax_card.text(94, 53.5, f"Hedef: {hedef_f:.2f}", color="#00e676", fontsize=8.5, fontweight="bold", ha="right", va="center")
-
-        # Seviye Detaylari
-        ax_card.text(5, 44.5, "Kırılım Eşiği:", color="#94a3b8", fontsize=9.2, va="center")
-        ax_card.text(95, 44.5, f"{boyun_f:.2f} TL", color="#ffffff", fontsize=9.8, fontweight="bold", ha="right", va="center")
-
-        ax_card.text(5, 38.0, f"1. Hedef (R/R {rr_oran}):", color="#94a3b8", fontsize=9.2, va="center")
-        ax_card.text(95, 38.0, f"{hedef_f:.2f} TL (%{hedef_pct:+.2f})", color="#00e676", fontsize=9.6, fontweight="bold", ha="right", va="center")
-
-        ax_card.text(5, 31.5, "Stop-Loss:", color="#94a3b8", fontsize=9.2, va="center")
-        ax_card.text(95, 31.5, f"{stop_f:.2f} TL (%{stop_pct:+.2f})", color="#ff5252", fontsize=9.6, fontweight="bold", ha="right", va="center")
-
-        # Alt 4 Mini Kutu (Risk/Odul, Hacim, RSI, F/K-PD/DD)
-        mini_kutular = [
-            (4, 17, "RİSK / ÖDÜL (R/R)", f"{rr_oran}", "#facc15"),
-            (51, 17, "HACİM ARTIŞI", f"{hacim_orani if hacim_orani else '-'}x", "#38bdf8"),
-            (4, 5, "RSI (14)", f"{rsi_deger if rsi_deger else '-'}", "#e2e8f0"),
-            (51, 5, "F/K  |  PD/DD", f"{fk_str} | {pddd_str}", "#cbd5e1"),
-        ]
-        for mx, my, m_baslik, m_val, m_renk in mini_kutular:
-            ax_card.add_patch(patches.FancyBboxPatch((mx, my), 45, 10.0, boxstyle="round,pad=0.3", facecolor="#131c2e", edgecolor="#263349", lw=0.9))
-            ax_card.text(mx + 3, my + 7.2, m_baslik, color="#94a3b8", fontsize=7.6, fontweight="bold", va="center")
-            ax_card.text(mx + 3, my + 2.8, m_val, color=m_renk, fontsize=10.2, fontweight="bold", va="center")
-
-        ax_card.text(50, 1.5, f"MSNgR BOT • {tr_simdi().strftime('%d.%m.%Y %H:%M')}", color="#64748b", fontsize=7.8, ha="center", va="center")
 
         fig.savefig(dosya, dpi=150, facecolor="#0b0f17")
         return os.path.exists(dosya)
