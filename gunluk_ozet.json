@@ -83,6 +83,42 @@
       "periyot_kisa": "4 SAAT",
       "formasyon": "İkili Dip",
       "giris_fiyat": 31.58
+    },
+    {
+      "sembol": "ANHYT",
+      "periyot_kisa": "4 SAAT",
+      "formasyon": "Fib Golden Zone AL",
+      "giris_fiyat": 82.6
+    },
+    {
+      "sembol": "CELHA",
+      "periyot_kisa": "4 SAAT",
+      "formasyon": "Yükselen Üçgen",
+      "giris_fiyat": 32.36
+    },
+    {
+      "sembol": "CRFSA",
+      "periyot_kisa": "4 SAAT",
+      "formasyon": "Yükselen Üçgen • XU100 Kompozit Güçlü",
+      "giris_fiyat": 137.5
+    },
+    {
+      "sembol": "OZYSR",
+      "periyot_kisa": "1 SAAT",
+      "formasyon": "Fib Golden Zone AL",
+      "giris_fiyat": 16.34
+    },
+    {
+      "sembol": "SNGYO",
+      "periyot_kisa": "4 SAAT",
+      "formasyon": "Alçalan Kama • XU100 Kompozit Güçlü",
+      "giris_fiyat": 2.15
+    },
+    {
+      "sembol": "YEOTK",
+      "periyot_kisa": "4 SAAT",
+      "formasyon": "İkili Dip • XU100 Kompozit Güçlü",
+      "giris_fiyat": 24.64
     }
   ],
   "basarili": [],
@@ -113,6 +149,13 @@
       "periyot_kisa": "GÜNLÜK",
       "formasyon": "Fib Dip Bölgesi AL • XU100 Kompozit Güçlü",
       "kz_pct": -4.0,
+      "durum_detay": "ZARAR-KES STOP"
+    },
+    {
+      "sembol": "FENER",
+      "periyot_kisa": "GÜNLÜK",
+      "formasyon": "Fib Dip Bölgesi AL • XU100 Kompozit Güçlü",
+      "kz_pct": -4.17,
       "durum_detay": "ZARAR-KES STOP"
     }
   ],
@@ -148,6 +191,12 @@
     "BRYAT_1h_FORMASYON_Ters Fincan Kulp_ASAGI",
     "BRSAN_4h_FORMASYON_Fincan Kulp • XU100 Kompozit Güçlü_YUKARI",
     "FENER_1d_FIBO_Fib Dip Bölgesi AL • XU100 Kompozit Güçlü_YUKARI",
-    "SISE_4h_FORMASYON_İkili Dip_YUKARI"
+    "SISE_4h_FORMASYON_İkili Dip_YUKARI",
+    "ANHYT_4h_FIBO_Fib Golden Zone AL_YUKARI",
+    "CELHA_4h_FORMASYON_Yükselen Üçgen_YUKARI",
+    "CRFSA_4h_FORMASYON_Yükselen Üçgen • XU100 Kompozit Güçlü_YUKARI",
+    "OZYSR_1h_FIBO_Fib Golden Zone AL_YUKARI",
+    "SNGYO_4h_FORMASYON_Alçalan Kama • XU100 Kompozit Güçlü_YUKARI",
+    "YEOTK_4h_FORMASYON_İkili Dip • XU100 Kompozit Güçlü_YUKARI"
   ]
 }
