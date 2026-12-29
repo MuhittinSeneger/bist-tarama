@@ -179,7 +179,7 @@ def sembol_listesi_al():
     kodlar = set()
     for fn_name in (
         "ana_pazar", "yildiz_pazar", "bist_ana_pazar",
-        "bist_yildiz_pazar", "bist_tickers", "tickers", "symbols",
+        "bist_yildiz_pazar",
     ):
         fn = getattr(bp, fn_name, None)
         if callable(fn):
@@ -188,13 +188,13 @@ def sembol_listesi_al():
             except Exception as e:
                 print(f"[WARN] bp.{fn_name}(): {e}", flush=True)
     if hasattr(bp, "index_components"):
-        for endeks in ("XU030", "XU100", "XUTUM"):
+        for endeks in ("XU030", "XU100"):
             try:
                 _kodlari_topla(bp.index_components(endeks), kodlar)
             except Exception:
                 pass
     if hasattr(bp, "Index"):
-        for endeks in ("XU030", "XU100", "XUTUM"):
+        for endeks in ("XU030", "XU100"):
             try:
                 idx_obj = bp.Index(endeks)
                 for attr in ("components", "constituents", "symbols", "tickers"):
@@ -207,7 +207,7 @@ def sembol_listesi_al():
     tedbirli_set = tedbirli_hisseleri_al()
     hisseler = sorted(k for k in kodlar if k not in ENDEKSLER and k not in tedbirli_set)
     semboller = list(ENDEKSLER) + hisseler
-    print(f"[INFO] Taranacak sembol sayısı: {len(semboller)} (Tedbirli elenen: {len(tedbirli_set)})", flush=True)
+    print(f"[INFO] Taranacak sembol sayısı (Yıldız+Ana Pazar): {len(semboller)} (Tedbirli elenen: {len(tedbirli_set)})", flush=True)
     return semboller, len(tedbirli_set)
 
 def df_normalize(df):
@@ -271,7 +271,7 @@ def veri_cek(sembol, periyot, deneme=2, tail_limit=BAR_SAYISI):
     gecmis = PERIYOT_GECMIS.get(periyot, "1y")
     for i in range(deneme):
         try:
-            time.sleep(0.04)
+            time.sleep(0.01)
             if sembol.startswith("X") and len(sembol) <= 6:
                 raw = bp.Index(sembol).history(period=gecmis, interval=periyot)
             else:
@@ -1144,7 +1144,7 @@ def fib_sinyal_bul(df, pencere=80, periyot="1d"):
                 return ("Fib Tepe Reddi SAT", round(fib_0382, 2), hedef, stop, cizgiler, yon)
 
     return None
-# ==================== GRAFİK ÇİZİMİ ====================
+# ==================== ORİJİNAL SAĞ PANELLİ MSNgR SİNYAL KARTI GRAFİĞİ ====================
 def grafik_ciz(
     df, sembol, baslik, periyot, hedef, stop,
     cizgiler=None, boyun=None, dosya="sinyal.png",
@@ -1154,6 +1154,35 @@ def grafik_ciz(
     cizim_df = df.tail(100).copy()
     fig = None
     try:
+        close_s = cizim_df["Close"].astype(float)
+        ema20_s = close_s.ewm(span=20, adjust=False).mean()
+        ema50_s = close_s.ewm(span=50, adjust=False).mean()
+        rsi_s = rsi_serisi_hesapla(close_s, 14)
+
+        fiyat_son = float(close_s.iloc[-1])
+        onceki_son = float(close_s.iloc[-2]) if len(close_s) >= 2 else fiyat_son
+        gun_degisim = ((fiyat_son - onceki_son) / onceki_son * 100.0) if onceki_son > 0 else 0.0
+
+        hedef_f = float(hedef)
+        stop_f = float(stop)
+        boyun_f = float(boyun) if (boyun is not None and float(boyun) > 0) else fiyat_son
+
+        hedef_pct = ((hedef_f - fiyat_son) / fiyat_son * 100.0) if fiyat_son > 0 else 0.0
+        stop_pct = ((stop_f - fiyat_son) / fiyat_son * 100.0) if fiyat_son > 0 else 0.0
+        risk = abs(fiyat_son - stop_f)
+        odul = abs(hedef_f - fiyat_son)
+        rr_oran = round(odul / risk, 2) if risk > 0 else 0.0
+
+        # Dinamik Sinyal Skoru (10 uzerinden)
+        skor = 7
+        if hacim_orani is not None and float(hacim_orani) >= 2.0:
+            skor += 1
+        if rr_oran >= 2.8:
+            skor += 1
+        if kompozit_not:
+            skor += 1
+        skor = min(10, skor)
+
         mc = mpf.make_marketcolors(
             up="#00e676", down="#ff5252",
             edge={"up": "#00e676", "down": "#ff5252"},
@@ -1163,13 +1192,13 @@ def grafik_ciz(
         stil = mpf.make_mpf_style(
             base_mpf_style="nightclouds",
             marketcolors=mc,
-            facecolor="#0d1117",
-            edgecolor="#30363d",
-            gridcolor="#21262d",
+            facecolor="#0b0f17",
+            edgecolor="#1e293b",
+            gridcolor="#162032",
             gridstyle="--",
         )
-        alines_list = []
-        alines_colors = []
+
+        alines_list, alines_colors = [], []
         if cizgiler:
             renk_paleti = ["#ffeb3b", "#00e5ff", "#ff4081", "#7c4dff"]
             for idx, seg in enumerate(cizgiler):
@@ -1177,68 +1206,137 @@ def grafik_ciz(
                     alines_list.append(seg)
                     alines_colors.append(renk_paleti[idx % len(renk_paleti)])
 
-        hlines_vals = [float(hedef), float(stop)]
+        hlines_vals = [hedef_f, stop_f]
         hlines_colors = ["#00e676", "#ff5252"]
         if boyun is not None and float(boyun) > 0:
-            hlines_vals.append(float(boyun))
-            hlines_colors.append("#00e5ff")
+            hlines_vals.append(boyun_f)
+            hlines_colors.append("#facc15")
+
+        addplots = [
+            mpf.make_addplot(ema20_s, color="#38bdf8", width=1.3),
+            mpf.make_addplot(ema50_s, color="#f59e0b", width=1.3),
+            mpf.make_addplot(rsi_s, panel=2, color="#818cf8", width=1.3, ylabel="RSI"),
+            mpf.make_addplot([70] * len(cizim_df), panel=2, color="#ef4444", linestyle="--", width=0.8),
+            mpf.make_addplot([50] * len(cizim_df), panel=2, color="#64748b", linestyle=":", width=0.8),
+            mpf.make_addplot([30] * len(cizim_df), panel=2, color="#22c55e", linestyle="--", width=0.8),
+        ]
 
         plot_kwargs = dict(
             type="candle",
             style=stil,
             volume=True,
-            figsize=(12, 7.2),
-            datetime_format="%d.%m %H:%M" if periyot != "1d" else "%d.%m.%Y",
+            addplot=addplots,
+            panel_ratios=(4.5, 1.4, 1.6),
+            figsize=(14.5, 8.2),
+            datetime_format="%b %d" if periyot == "1d" else "%d.%m %H:%M",
             hlines=dict(
                 hlines=hlines_vals,
                 colors=hlines_colors,
                 linestyle=["--", "--", "-."][: len(hlines_vals)],
-                linewidths=[1.8, 1.8, 1.5][: len(hlines_vals)],
+                linewidths=[1.5, 1.5, 1.3][: len(hlines_vals)],
             ),
             returnfig=True,
             tight_layout=False,
         )
         if alines_list:
-            plot_kwargs["alines"] = dict(alines=alines_list, colors=alines_colors, linewidths=2.2)
+            plot_kwargs["alines"] = dict(alines=alines_list, colors=alines_colors, linewidths=2.0)
 
         fig, axes = mpf.plot(cizim_df, **plot_kwargs)
+        fig.subplots_adjust(left=0.055, right=0.69, top=0.91, bottom=0.09, hspace=0.14)
+
         ax_fiyat = axes[0]
-        fiyat_son = float(cizim_df["Close"].iloc[-1])
-
-        fig.suptitle(
-            f"MSNgR Analiz PRO  |  #{sembol} ({PERIYOT_ETIKET.get(periyot, periyot)}) — {baslik}",
-            color="white", fontsize=13.5, fontweight="bold", y=0.965,
+        ax_fiyat.text(
+            0.5, 0.48, "MSNgR", transform=ax_fiyat.transAxes,
+            fontsize=54, color="#ffffff", alpha=0.055, fontweight="bold",
+            ha="center", va="center", rotation=18
         )
-        alt_satir = (
-            f"Fiyat: {fiyat_son:.2f} TL   |   RSI(14): {rsi_deger if rsi_deger is not None else '-'}   |   "
-            f"Hacim: {hacim_orani if hacim_orani is not None else '-'}x   |   "
-            f"F/K: {fk_str}   |   PD/DD: {pddd_str}"
-        )
-        if durum_etiket:
-            alt_satir += f"   |   [{durum_etiket}]"
-        if kompozit_not:
-            alt_satir += f"   |   ★ {kompozit_not}"
-        fig.text(0.5, 0.922, alt_satir, ha="center", color="#9be7ff", fontsize=9.8, fontweight="bold")
+        if rsi_deger is not None:
+            axes[4].text(0.01, 0.82, f"RSI(14): {rsi_deger}", transform=axes[4].transAxes, color="#cbd5e1", fontsize=8.5, fontweight="bold")
 
-        sag_x = len(cizim_df) - 1
-        etiketler = [
-            (float(hedef), f" HEDEF: {float(hedef):.2f} ", "#00e676", "#06210f"),
-            (float(stop), f" STOP: {float(stop):.2f} ", "#ff5252", "#2b0909"),
-            (fiyat_son, f" FİYAT: {fiyat_son:.2f} ", "#ffffff", "#1f2937"),
+        # Ust Baslik Cubugu
+        yon_metin = "YUKARI" if hedef_f > fiyat_son else "ASAGI"
+        fig.text(
+            0.055, 0.955,
+            f"{sembol}  |  {PERIYOT_ETIKET.get(periyot, periyot)}  |  {baslik} ({yon_metin}) • {durum_etiket or 'SİNYAL AKTİF'}",
+            color="#ffffff", fontsize=11.5, fontweight="bold", va="center"
+        )
+        fig.text(
+            0.69, 0.955,
+            "[1 SAAT / 4 SAAT / GÜNLÜK] MSNgR BOT",
+            color="#38bdf8", fontsize=9.5, fontweight="bold", ha="right", va="center",
+            bbox=dict(boxstyle="round,pad=0.25", facecolor="#131c2e", edgecolor="#38bdf8", lw=1.0)
+        )
+
+        # SAG PANEL: ORIJINAL MSNgR SINYAL KARTI
+        ax_card = fig.add_axes([0.715, 0.09, 0.265, 0.82])
+        ax_card.set_facecolor("#0f172a")
+        ax_card.set_xlim(0, 100)
+        ax_card.set_ylim(0, 100)
+        ax_card.set_xticks([])
+        ax_card.set_yticks([])
+        for sp in ax_card.spines.values():
+            sp.set_edgecolor("#1e293b")
+            sp.set_linewidth(1.5)
+
+        ax_card.text(5, 95.5, "[ ~ ] MSNgR SİNYAL KARTI", color="#e2e8f0", fontsize=10.5, fontweight="bold", va="center")
+        ax_card.text(
+            95, 95.5, f"★ {skor}/10", color="#00e676", fontsize=9.8, fontweight="bold", ha="right", va="center",
+            bbox=dict(boxstyle="round,pad=0.25", facecolor="#06281e", edgecolor="#00e676", lw=1.0)
+        )
+
+        # Fiyat Kutusu
+        ax_card.add_patch(patches.FancyBboxPatch((4, 82), 92, 9.5, boxstyle="round,pad=0.4", facecolor="#1e293b", edgecolor="#334155", lw=1.0))
+        ax_card.text(8, 86.8, f"{fiyat_son:.2f} TL", color="#ffffff", fontsize=15.5, fontweight="bold", va="center")
+        deg_renk = "#00e676" if gun_degisim >= 0 else "#ff5252"
+        deg_arka = "#06281e" if gun_degisim >= 0 else "#3b0d11"
+        ax_card.text(
+            92, 86.8, f"%{gun_degisim:+.2f}", color=deg_renk, fontsize=9.5, fontweight="bold", ha="right", va="center",
+            bbox=dict(boxstyle="round,pad=0.25", facecolor=deg_arka, edgecolor=deg_renk, lw=0.9)
+        )
+
+        # Durum & Formasyon Satirlari
+        ax_card.text(5, 76.5, "Durum:", color="#94a3b8", fontsize=9.2, va="center")
+        ax_card.text(
+            95, 76.5, f"⚡ {durum_etiket or 'AKTİF'}", color="#00e676", fontsize=8.8, fontweight="bold", ha="right", va="center",
+            bbox=dict(boxstyle="round,pad=0.2", facecolor="#06281e", edgecolor="#00e676", lw=0.8)
+        )
+        ax_card.text(5, 70.5, "Formasyon:", color="#94a3b8", fontsize=9.2, va="center")
+        ax_card.text(95, 70.5, f"{baslik} ({yon_metin})", color="#38bdf8", fontsize=9.5, fontweight="bold", ha="right", va="center")
+
+        # Stop - Giris - Hedef Progress Bari
+        ax_card.text(50, 61.5, f"Giriş: {fiyat_son:.2f}", color="#e2e8f0", fontsize=8.8, fontweight="bold", ha="center", va="center")
+        ax_card.plot([6, 94], [58.0, 58.0], color="#334155", lw=4.5, solid_capstyle="round")
+        ax_card.plot([6, 50], [58.0, 58.0], color="#ff5252", lw=4.5, solid_capstyle="round")
+        ax_card.plot([50, 94], [58.0, 58.0], color="#00e676", lw=4.5, solid_capstyle="round")
+        ax_card.scatter([50], [58.0], color="#ffffff", s=45, zorder=5)
+        ax_card.text(6, 53.5, f"Stop: {stop_f:.2f}", color="#ff5252", fontsize=8.5, fontweight="bold", ha="left", va="center")
+        ax_card.text(94, 53.5, f"Hedef: {hedef_f:.2f}", color="#00e676", fontsize=8.5, fontweight="bold", ha="right", va="center")
+
+        # Seviye Detaylari
+        ax_card.text(5, 44.5, "Kırılım Eşiği:", color="#94a3b8", fontsize=9.2, va="center")
+        ax_card.text(95, 44.5, f"{boyun_f:.2f} TL", color="#ffffff", fontsize=9.8, fontweight="bold", ha="right", va="center")
+
+        ax_card.text(5, 38.0, f"1. Hedef (R/R {rr_oran}):", color="#94a3b8", fontsize=9.2, va="center")
+        ax_card.text(95, 38.0, f"{hedef_f:.2f} TL (%{hedef_pct:+.2f})", color="#00e676", fontsize=9.6, fontweight="bold", ha="right", va="center")
+
+        ax_card.text(5, 31.5, "Stop-Loss:", color="#94a3b8", fontsize=9.2, va="center")
+        ax_card.text(95, 31.5, f"{stop_f:.2f} TL (%{stop_pct:+.2f})", color="#ff5252", fontsize=9.6, fontweight="bold", ha="right", va="center")
+
+        # Alt 4 Mini Kutu (Risk/Odul, Hacim, RSI, F/K-PD/DD)
+        mini_kutular = [
+            (4, 17, "RİSK / ÖDÜL (R/R)", f"{rr_oran}", "#facc15"),
+            (51, 17, "HACİM ARTIŞI", f"{hacim_orani if hacim_orani else '-'}x", "#38bdf8"),
+            (4, 5, "RSI (14)", f"{rsi_deger if rsi_deger else '-'}", "#e2e8f0"),
+            (51, 5, "F/K  |  PD/DD", f"{fk_str} | {pddd_str}", "#cbd5e1"),
         ]
-        if boyun is not None and float(boyun) > 0:
-            etiketler.append((float(boyun), f" KIRILIM: {float(boyun):.2f} ", "#00e5ff", "#07262b"))
+        for mx, my, m_baslik, m_val, m_renk in mini_kutular:
+            ax_card.add_patch(patches.FancyBboxPatch((mx, my), 45, 10.0, boxstyle="round,pad=0.3", facecolor="#131c2e", edgecolor="#263349", lw=0.9))
+            ax_card.text(mx + 3, my + 7.2, m_baslik, color="#94a3b8", fontsize=7.6, fontweight="bold", va="center")
+            ax_card.text(mx + 3, my + 2.8, m_val, color=m_renk, fontsize=10.2, fontweight="bold", va="center")
 
-        for y_val, metin, renk, arka in etiketler:
-            ax_fiyat.text(
-                sag_x, y_val, metin,
-                color=renk, fontsize=8.8, fontweight="bold",
-                va="center", ha="left",
-                bbox=dict(boxstyle="round,pad=0.22", facecolor=arka, edgecolor=renk, lw=1.0, alpha=0.92),
-            )
+        ax_card.text(50, 1.5, f"MSNgR BOT • {tr_simdi().strftime('%d.%m.%Y %H:%M')}", color="#64748b", fontsize=7.8, ha="center", va="center")
 
-        fig.subplots_adjust(left=0.06, right=0.86, top=0.88, bottom=0.11)
-        fig.savefig(dosya, dpi=150, facecolor="#0d1117")
+        fig.savefig(dosya, dpi=150, facecolor="#0b0f17")
         return os.path.exists(dosya)
     except Exception as e:
         print(f"[GRAFIK-HATA] {sembol}: {e}", flush=True)
@@ -1246,6 +1344,7 @@ def grafik_ciz(
     finally:
         if fig is not None:
             plt.close(fig)
+
 
 # ==================== SABAH BÜLTENİ (2 AYRI GÖRSEL) + AÇILIŞ YOL HARİTASI ====================
 def sabah_iki_gorsel_olustur(aktifler, kuresel, kap_listesi, tedbirli_sayisi):
@@ -2090,7 +2189,7 @@ def ana_calistir():
             sonuc_map[(sem, "4h")] = d_4h
         return sonuc_map
 
-    with ThreadPoolExecutor(max_workers=10) as ex:
+    with ThreadPoolExecutor(max_workers=20) as ex:
         futures = [ex.submit(_sembol_veri_topla, s) for s in semboller]
         for fut in as_completed(futures):
             try:
@@ -2132,13 +2231,13 @@ def ana_calistir():
             arsiv_ekle(sem, per, kayit["formasyon"], kayit["giris_fiyat"], stop, "STOP")
             del aktifler[uid]
 
+    
     # 4. Yeni Formasyon, Fibonacci ve 11 Strateji Taramasi
     tum_strateji_sonuclari = {"1h": {}, "4h": {}, "1d": {}}
 
     for sem in semboller:
         df_1d_kont = veri_onbellek.get((sem, "1d"))
-        fk_str, pddd_str, pddd_val, _ = temel_veri_al(sem) if sem not in ENDEKSLER else ("-", "-", None, None)
-        if sem not in ENDEKSLER and spek_veya_sig_mi(df_1d_kont, pddd_val):
+        if sem not in ENDEKSLER and spek_veya_sig_mi(df_1d_kont, None):
             continue
 
         for per in PERIYOTLAR:
@@ -2163,10 +2262,25 @@ def ana_calistir():
                 h_oran = hacim_orani_hesapla(df_p)
                 gecerli, durum_et = sinyal_filtreden_gecer_mi(df_p, fiyat, boyun, yon, h_oran, sem)
                 if gecerli:
+                    fk_str, pddd_str, pddd_val, _ = temel_veri_al(sem) if sem not in ENDEKSLER else ("-", "-", None, None)
+                    if pddd_val is not None and (pddd_val <= 0 or pddd_val > MAX_PDDD):
+                        continue
                     komp_ok, komp_not = xu100_kompozit_kontrol(df_p, per, df_xu100_1d)
                     rsi_v = rsi_hesapla(df_p["Close"])
+                    hedef_yuzde = ((float(hedef) - fiyat) / fiyat * 100.0) if fiyat > 0 else 0.0
+                    stop_yuzde = ((float(stop) - fiyat) / fiyat * 100.0) if fiyat > 0 else 0.0
+                    rr_v = round(abs(float(hedef) - fiyat) / max(abs(fiyat - float(stop)), 1e-9), 2)
+                    skor_v = min(10, 7 + (1 if h_oran >= 2.0 else 0) + (1 if rr_v >= 2.8 else 0) + (1 if komp_not else 0))
+
                     dosya_g = f"sinyal_{sem}_{per}.png"
-                    baslik_g = f"🚨 *YENİ SİNYAL:* #{sem} [{PERIYOT_ETIKET.get(per, per)}] — *{f_ad}*\n💰 Fiyat: `{fiyat:.2f}` | 🎯 Hedef: `{hedef}` | 🛑 Stop: `{stop}` | 📊 Hacim: `{h_oran}x`"
+                    baslik_g = (
+                        f"🚨 *MSNGR YENİ SİNYAL ({durum_et})*\n"
+                        f"📌 *{sem}* {PERIYOT_ETIKET.get(per, per)} — *{f_ad} ({yon})*\n"
+                        f"💰 Fiyat: `{fiyat:.2f} TL` | Eşik: `{boyun} TL`\n"
+                        f"🎯 1. Hedef: `{hedef} TL` (*%{hedef_yuzde:+.2f}*)\n"
+                        f"🛑 Stop: `{stop} TL` (*%{stop_yuzde:+.2f}*) | ⚖️ R/R: `{rr_v}`\n"
+                        f"📊 RSI: `{rsi_v}` | Hacim: `{h_oran}x` | Skor: ★ `{skor_v}/10`"
+                    )
                     if grafik_ciz(df_p, sem, f_ad, per, hedef, stop, cizgiler, boyun, dosya_g, rsi_v, h_oran, fk_str, pddd_str, durum_et, komp_not):
                         telegram_foto(dosya_g, baslik_g)
                         try:
@@ -2185,6 +2299,7 @@ def ana_calistir():
                     }
                     ozet["yeni"].append(f"#{sem} [{PERIYOT_KISA.get(per, per)}] {f_ad} ({fiyat:.2f})")
 
+                    
     # 5. Kazanan Kombinasyon Top 5 Kartlari, Canli Takip ve Otomatik Excel
     tarama_raporu_ve_zirve_takip(tum_strateji_sonuclari, veri_onbellek)
 
