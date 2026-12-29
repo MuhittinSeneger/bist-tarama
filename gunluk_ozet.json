@@ -35,6 +35,18 @@
       "periyot_kisa": "GÜNLÜK",
       "formasyon": "Alçalan Kama • XU100 Kompozit Güçlü",
       "giris_fiyat": 54.5
+    },
+    {
+      "sembol": "XU030",
+      "periyot_kisa": "GÜNLÜK",
+      "formasyon": "Fib Dip Bölgesi AL",
+      "giris_fiyat": 14132.56
+    },
+    {
+      "sembol": "ARDYZ",
+      "periyot_kisa": "1 SAAT",
+      "formasyon": "İkili Dip • XU100 Kompozit Güçlü",
+      "giris_fiyat": 49.76
     }
   ],
   "basarili": [],
@@ -59,6 +71,13 @@
       "formasyon": "Alçalan Kama • XU100 Kompozit Güçlü",
       "kz_pct": -4.0,
       "durum_detay": "ZARAR-KES STOP"
+    },
+    {
+      "sembol": "ECILC",
+      "periyot_kisa": "GÜNLÜK",
+      "formasyon": "Fib Dip Bölgesi AL • XU100 Kompozit Güçlü",
+      "kz_pct": -4.0,
+      "durum_detay": "ZARAR-KES STOP"
     }
   ],
   "iptal": [],
@@ -81,6 +100,8 @@
     "USHOL_1d_FORMASYON_Simetrik Üçgen_ASAGI",
     "ECILC_1d_FIBO_Fib Dip Bölgesi AL • XU100 Kompozit Güçlü_YUKARI",
     "INTET_1d_FORMASYON_Simetrik Üçgen • XU100 Kompozit Güçlü + Pozitif Uyumsuzluk_YUKARI",
-    "USHOL_1d_FORMASYON_Alçalan Kama • XU100 Kompozit Güçlü_YUKARI"
+    "USHOL_1d_FORMASYON_Alçalan Kama • XU100 Kompozit Güçlü_YUKARI",
+    "XU030_1d_FIBO_Fib Dip Bölgesi AL_YUKARI",
+    "ARDYZ_1h_FORMASYON_İkili Dip • XU100 Kompozit Güçlü_YUKARI"
   ]
 }
