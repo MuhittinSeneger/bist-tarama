@@ -32,39 +32,6 @@
     "msg_id": 237,
     "tarih": "2026-12-28 09:58"
   },
-  "VTHOUSDT_4h_LONG": {
-    "sembol": "VTHOUSDT",
-    "periyot": "4h",
-    "yon": "LONG",
-    "formasyon": "Fib Golden Zone LONG",
-    "giris": 0.000393,
-    "hedef": 0.00048,
-    "stop": 0.000381996,
-    "msg_id": 239,
-    "tarih": "2026-12-28 09:58"
-  },
-  "ALGOUSDT_4h_SHORT": {
-    "sembol": "ALGOUSDT",
-    "periyot": "4h",
-    "yon": "SHORT",
-    "formasyon": "İkili Tepe",
-    "giris": 0.1051,
-    "hedef": 0.09590000000000001,
-    "stop": 0.10804280000000001,
-    "msg_id": 244,
-    "tarih": "2026-12-28 12:49"
-  },
-  "HBARUSDT_4h_SHORT": {
-    "sembol": "HBARUSDT",
-    "periyot": "4h",
-    "yon": "SHORT",
-    "formasyon": "Alçalan Üçgen",
-    "giris": 0.04452,
-    "hedef": 0.040306,
-    "stop": 0.04576656,
-    "msg_id": 246,
-    "tarih": "2026-12-28 13:43"
-  },
   "ANTBUSDT_4h_LONG": {
     "sembol": "ANTBUSDT",
     "periyot": "4h",
@@ -83,9 +50,10 @@
     "formasyon": "Alçalan Kama",
     "giris": 4.916,
     "hedef": 5.2555,
-    "stop": 4.8275120000000005,
+    "stop": 4.916,
     "msg_id": 255,
-    "tarih": "2026-12-28 16:54"
+    "tarih": "2026-12-28 16:54",
+    "maliyete_cekildi": true
   },
   "LINKUSDT_1h_LONG": {
     "sembol": "LINKUSDT",
@@ -139,9 +107,10 @@
     "formasyon": "Fib Golden Zone LONG",
     "giris": 0.1039,
     "hedef": 0.1163,
-    "stop": 0.1009908,
+    "stop": 0.1039,
     "msg_id": 263,
-    "tarih": "2026-12-28 17:44"
+    "tarih": "2026-12-28 17:44",
+    "maliyete_cekildi": true
   },
   "XRPUSDT_4h_SHORT": {
     "sembol": "XRPUSDT",
@@ -161,20 +130,10 @@
     "formasyon": "Düşen Trend Kırılımı",
     "giris": 0.02321,
     "hedef": 0.024571400000000004,
-    "stop": 0.022792220000000002,
+    "stop": 0.02321,
     "msg_id": 267,
-    "tarih": "2026-12-28 18:38"
-  },
-  "PROMUSDT_1h_LONG": {
-    "sembol": "PROMUSDT",
-    "periyot": "1h",
-    "yon": "LONG",
-    "formasyon": "İkili Dip",
-    "giris": 4.297,
-    "hedef": 4.5760000000000005,
-    "stop": 4.219653999999999,
-    "msg_id": 283,
-    "tarih": "2026-12-28 21:34"
+    "tarih": "2026-12-28 18:38",
+    "maliyete_cekildi": true
   },
   "XPLUSDT_4h_LONG": {
     "sembol": "XPLUSDT",
