@@ -32,17 +32,6 @@
     "msg_id": 237,
     "tarih": "2026-12-28 09:58"
   },
-  "UNIUSDT_1h_SHORT": {
-    "sembol": "UNIUSDT",
-    "periyot": "1h",
-    "yon": "SHORT",
-    "formasyon": "İkili Tepe",
-    "giris": 4.447,
-    "hedef": 4.197,
-    "stop": 4.527046,
-    "msg_id": 238,
-    "tarih": "2026-12-28 09:58"
-  },
   "VTHOUSDT_4h_LONG": {
     "sembol": "VTHOUSDT",
     "periyot": "4h",
@@ -176,17 +165,6 @@
     "msg_id": 267,
     "tarih": "2026-12-28 18:38"
   },
-  "BCHUSDT_1h_SHORT": {
-    "sembol": "BCHUSDT",
-    "periyot": "1h",
-    "yon": "SHORT",
-    "formasyon": "İkili Tepe",
-    "giris": 179.9,
-    "hedef": 167.20000000000002,
-    "stop": 183.1382,
-    "msg_id": 273,
-    "tarih": "2026-12-28 19:40"
-  },
   "PROMUSDT_1h_LONG": {
     "sembol": "PROMUSDT",
     "periyot": "1h",
@@ -216,9 +194,10 @@
     "formasyon": "Simetrik Üçgen",
     "giris": 1.371,
     "hedef": 1.454307894736842,
-    "stop": 1.346322,
+    "stop": 1.371,
     "msg_id": 285,
-    "tarih": "2026-12-28 21:34"
+    "tarih": "2026-12-28 21:34",
+    "maliyete_cekildi": true
   },
   "SOXLBUSDT_4h_LONG": {
     "sembol": "SOXLBUSDT",
