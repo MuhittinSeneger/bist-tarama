@@ -1710,14 +1710,14 @@ def trend_radar_raporu_gonder(sonuclar):
     simdi_str = tr_simdi().strftime("%d.%m.%Y %H:%M")
     satirlar = [f"🔍 *TREND RADAR* — {simdi_str}\n"]
     for per_kod, per_baslik in [("1h", "60 DK (1 SAAT)"), ("4h", "4 SAAT"), ("1d", "GÜNLÜK")]:
-        liste = sorted(sonuclar.get(per_kod, []), key=lambda x: x[1]["degisim"], reverse=True)
+        liste = sorted(sonuclar.get(per_kod, []), key=lambda x: x[1].get("skor", 0), reverse=True)[:4]
         satirlar.append(f"📌 *{per_baslik}* ({len(liste)} Hisse):")
         if not liste:
             satirlar.append("• _Kriterlere uyan hisse yok_")
         else:
             for sem, d in liste:
                 satirlar.append(
-                    f"• *{sem}* — {d['fiyat']:.2f} TL (*%{d['degisim']:+.2f}*) | RSI: {d['rsi']} | MFI: {d['mfi']}"
+                    f"• *{sem}* — {d['fiyat']:.2f} TL (*%{d['degisim']:+.2f}*) | Hacim: {d['hacim']}x | RSI: {d['rsi']}"
                 )
         satirlar.append("")
     taramalar_sekmesine_gonder("\n".join(satirlar))
