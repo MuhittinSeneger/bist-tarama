@@ -47,6 +47,12 @@
       "periyot_kisa": "1 SAAT",
       "formasyon": "İkili Dip • XU100 Kompozit Güçlü",
       "giris_fiyat": 49.76
+    },
+    {
+      "sembol": "XU030",
+      "periyot_kisa": "GÜNLÜK",
+      "formasyon": "Fib Dip Bölgesi AL • XU100 Kompozit Güçlü",
+      "giris_fiyat": 14181.78
     }
   ],
   "basarili": [],
@@ -103,6 +109,8 @@
     "USHOL_1d_FORMASYON_Alçalan Kama • XU100 Kompozit Güçlü_YUKARI",
     "XU030_1d_FIBO_Fib Dip Bölgesi AL_YUKARI",
     "ARDYZ_1h_FORMASYON_İkili Dip • XU100 Kompozit Güçlü_YUKARI",
-    "CRFSA_1h_FIBO_Fib Tepe Reddi SAT_ASAGI"
+    "CRFSA_1h_FIBO_Fib Tepe Reddi SAT_ASAGI",
+    "XU030_1d_FIBO_Fib Dip Bölgesi AL • XU100 Kompozit Güçlü_YUKARI",
+    "DZGYO_1h_FORMASYON_Yükselen Kama_ASAGI"
   ]
 }
