@@ -131,6 +131,30 @@
       "periyot_kisa": "GÜNLÜK",
       "formasyon": "Alçalan Kama • Pozitif Uyumsuzluk",
       "giris_fiyat": 2.18
+    },
+    {
+      "sembol": "SNGYO",
+      "periyot_kisa": "GÜNLÜK",
+      "formasyon": "Alçalan Kama • XU100 Kompozit Güçlü + Pozitif Uyumsuzluk",
+      "giris_fiyat": 2.22
+    },
+    {
+      "sembol": "THYAO",
+      "periyot_kisa": "4 SAAT",
+      "formasyon": "Fincan Kulp",
+      "giris_fiyat": 337.0
+    },
+    {
+      "sembol": "TRGYO",
+      "periyot_kisa": "4 SAAT",
+      "formasyon": "İkili Dip • XU100 Kompozit Güçlü",
+      "giris_fiyat": 84.05
+    },
+    {
+      "sembol": "TUPRS",
+      "periyot_kisa": "4 SAAT",
+      "formasyon": "Fincan Kulp",
+      "giris_fiyat": 358.25
     }
   ],
   "basarili": [],
@@ -225,6 +249,11 @@
     "SNGYO_4h_FORMASYON_Alçalan Kama • XU100 Kompozit Güçlü_YUKARI",
     "YEOTK_4h_FORMASYON_İkili Dip • XU100 Kompozit Güçlü_YUKARI",
     "SASA_1d_FORMASYON_Düşen Trend Kırılımı • Pozitif Uyumsuzluk_YUKARI",
-    "SNGYO_1d_FORMASYON_Alçalan Kama • Pozitif Uyumsuzluk_YUKARI"
+    "SNGYO_1d_FORMASYON_Alçalan Kama • Pozitif Uyumsuzluk_YUKARI",
+    "METRO_4h_FORMASYON_Yükselen Kama_ASAGI",
+    "SNGYO_1d_FORMASYON_Alçalan Kama • XU100 Kompozit Güçlü + Pozitif Uyumsuzluk_YUKARI",
+    "THYAO_4h_FORMASYON_Fincan Kulp_YUKARI",
+    "TRGYO_4h_FORMASYON_İkili Dip • XU100 Kompozit Güçlü_YUKARI",
+    "TUPRS_4h_FORMASYON_Fincan Kulp_YUKARI"
   ]
 }
