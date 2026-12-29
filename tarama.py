@@ -535,7 +535,7 @@ def _toma(close, period=2, pct=2.0):
                 toma[i] = min(ust, toma[i-1])
     return pd.Series(toma, index=close.index)
 
-def strateji_taramalarini_calistir(df, periyot):
+def strateji_taramalarini_calistir(df, periyot, df_1d=None):
     bulunanlar = []
     if df is None or len(df) < 55:
         return bulunanlar
@@ -549,9 +549,13 @@ def strateji_taramalarini_calistir(df, periyot):
         if float(vol.iloc[-1]) <= 0.0:
             return bulunanlar
 
-        fiyat = float(close.iloc[-1])
-        onceki = float(close.iloc[-2])
-        degisim = ((fiyat - onceki) / onceki * 100.0) if onceki > 0 else 0.0
+        if df_1d is not None and len(df_1d) >= 2:
+            gun_onceki = float(df_1d["Close"].iloc[-2])
+            gun_fiyat = float(df_1d["Close"].iloc[-1])
+            degisim = ((gun_fiyat - gun_onceki) / gun_onceki * 100.0) if gun_onceki > 0 else 0.0
+        else:
+            degisim = ((fiyat - onceki) / onceki * 100.0) if onceki > 0 else 0.0
+
 
         if fiyat <= float(open_p.iloc[-1]) or not (0.5 <= degisim <= 6.0):
             return bulunanlar
@@ -1891,7 +1895,7 @@ def _kazanan_kombinasyon_gecer_mi(detay: dict, etiket_listesi: list, dk_toplam: 
 
     if kapanis_sonrasi:
         return True, "🌙 *YARIN SABAH İZLEME KARTI*"
-    return True, "🎯 *MSNgR SİNYAL KARTI*"
+    return True, "🎯 *SİNYAL KARTI*"
 
 def _tarama_excel_olustur_ve_gonder(takip: dict, yarin_izleme_listesi: list, bugun_str: str):
     if not TOKEN or not CHAT_ID:
@@ -2084,13 +2088,14 @@ def tarama_raporu_ve_zirve_takip(tum_sonuclar, veri_onbellek):
         onay_metni = " • ".join(etiketler)
         kart_mesaj = (
             f"{kart_baslik} (#{secilen_sayisi}/5) | *#{sem}*\n"
-            f"🕒 *Saat:* `{saat_str}` | 📊 *Prim:* `%{d['degisim']:+.2f}` | 🔥 *Hacim:* `{d['hacim']:.2f}x` (`{d.get('tl_hacim', '-')}`)\n"
+            f"🕒 *Saat:* `{saat_str}` | 💰 *Fiyat:* `{d['fiyat']:.2f} TL` (*%{d['degisim']:+.2f}*) | 🔥 *Hacim:* `{d['hacim']:.2f}x` (`{d.get('tl_hacim', '-')}`)\n"
             f"✅ *Onaylar ({onay_sayisi} Strateji):* `{onay_metni}`\n\n"
-            f"💰 *Giriş Referansı:* `{d['fiyat']:.2f} TL` *(Canlı ekranda maks. +%1,0)*\n"
-            f"🛑 *Stop-Loss:* `{seviyeler['stop']:.2f} TL` *(%{seviyeler['stop_pct']:.2f})*\n"
-            f"🎯 *Hedef 1 (TP1 - %50 Sat):* `{seviyeler['tp1']:.2f} TL` *(+%{seviyeler['tp1_pct']:.2f})*\n"
-            f"🚀 *Hedef 2 (TP2 - İz Süren):* `{seviyeler['tp2']:.2f} TL` *(+%{seviyeler['tp2_pct']:.2f})*"
+            f"🛑 *Stop-Loss:* `{seviyeler['stop']:.2f} TL` _(%{seviyeler['stop_pct']:.2f})_\n"
+            f"🎯 *Hedef 1 (TP1 - %50 Sat):* `{seviyeler['tp1']:.2f} TL` _(+%{seviyeler['tp1_pct']:.2f})_\n"
+            f"🚀 *Hedef 2 (TP2 - İz Süren):* `{seviyeler['tp2']:.2f} TL` _(+%{seviyeler['tp2_pct']:.2f})_\n\n"
+            f"⚠️ _Yatırım tavsiyesi değildir._"
         )
+
         taramalar_sekmesine_gonder(kart_mesaj)
 
         takip["kayitlar"][sem] = {
@@ -2287,7 +2292,8 @@ def ana_calistir():
                 continue
 
             # 11 Strateji Tarama Motoru
-            st_bulunanlar = strateji_taramalarini_calistir(df_p, per)
+            st_bulunanlar = strateji_taramalarini_calistir(df_p, per, df_1d_kont)
+
             for st_ad, det in st_bulunanlar:
                 tum_strateji_sonuclari[per].setdefault(st_ad, []).append((sem, det))
 
@@ -2316,7 +2322,7 @@ def ana_calistir():
                     dosya_g = f"sinyal_{sem}_{per}.png"
 
                     asagi_not = (
-                        "\n⚠️ _Not: Düşüş yönlü formasyondur; hisse elinizde mevcutsa pozisyon kapatma / kâr realizasyonu amaçlı değerlendirilmelidir._"
+                        "\n⚠️ _Not: Düşüş yönlü formasyondur; hisse elinizde mevcutsa pozisyon kapat / kâr realizasyonu amaçlı değerlendirilmelidir._"
                         if yon == "ASAGI" else ""
                     )
                     baslik_g = (
@@ -2326,7 +2332,8 @@ def ana_calistir():
                         f"🎯 1. Hedef: `{hedef} TL` (*%{hedef_yuzde:+.2f}*)\n"
                         f"🛑 Stop: `{stop} TL` (*%{stop_yuzde:+.2f}*) | ⚖️ R/R: `{rr_v}`\n"
                         f"📊 RSI: `{rsi_v}` | Hacim: `{h_oran}x` | Skor: ★ `{skor_v}/10`"
-                        f"{asagi_not}"
+                        f"{asagi_not}\n"
+                        f"⚠️ _Yatırım tavsiyesi değildir._"
                     )
                     
                     if grafik_ciz(df_p, sem, f_ad, per, hedef, stop, cizgiler, boyun, dosya_g, rsi_v, h_oran, fk_str, pddd_str, durum_et, komp_not):
