@@ -350,5 +350,25 @@
     "kz_pct": -4.01,
     "durum": "ZARAR-KES STOP",
     "tarih": "2026-12-29"
+  },
+  {
+    "tarih": "2026-12-30",
+    "sembol": "ECILC",
+    "periyot": "1d",
+    "formasyon": "Fib Dip Bölgesi AL • XU100 Kompozit Güçlü",
+    "giris": 47.5,
+    "cikis": 45.6,
+    "getiri_pct": -4.0,
+    "durum": "STOP"
+  },
+  {
+    "tarih": "2026-12-30",
+    "sembol": "SNGYO",
+    "periyot": "1d",
+    "formasyon": "Alçalan Kama • XU100 Kompozit Güçlü + Pozitif Uyumsuzluk",
+    "giris": 2.22,
+    "cikis": 2.13,
+    "getiri_pct": -4.05,
+    "durum": "STOP"
   }
 ]

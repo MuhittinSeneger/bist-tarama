@@ -31,23 +31,6 @@
     "hedef_gecildi": false,
     "tarih": "29.12.2026 02:29"
   },
-  "ECILC_1d_FIBO_Fib Dip Bölgesi AL • XU100 Kompozit Güçlü_YUKARI": {
-    "sembol": "ECILC",
-    "periyot": "1d",
-    "kategori": "FIBO",
-    "formasyon": "Fib Dip Bölgesi AL • XU100 Kompozit Güçlü",
-    "yon": "YUKARI",
-    "durum": "STOP",
-    "giris_fiyat": 47.5,
-    "son_fiyat": 43.94,
-    "boyun": 47.4,
-    "hedef": 53.35,
-    "stop": 45.6,
-    "hedef_gecildi": false,
-    "tarih": "29.12.2026 03:51",
-    "kapanis_tarihi": "29.12.2026 10:30",
-    "kapanis_fiyat": 45.6
-  },
   "INTET_1d_FORMASYON_Simetrik Üçgen • XU100 Kompozit Güçlü + Pozitif Uyumsuzluk_YUKARI": {
     "sembol": "INTET",
     "periyot": "1d",
@@ -328,23 +311,6 @@
     "kapanis_tarihi": "29.12.2026 16:00",
     "kapanis_fiyat": 2.09
   },
-  "SNGYO_1d_FORMASYON_Alçalan Kama • XU100 Kompozit Güçlü + Pozitif Uyumsuzluk_YUKARI": {
-    "sembol": "SNGYO",
-    "periyot": "1d",
-    "kategori": "FORMASYON",
-    "formasyon": "Alçalan Kama • XU100 Kompozit Güçlü + Pozitif Uyumsuzluk",
-    "yon": "YUKARI",
-    "durum": "STOP",
-    "giris_fiyat": 2.22,
-    "son_fiyat": 2.22,
-    "boyun": 2.22,
-    "hedef": 2.53,
-    "stop": 2.13,
-    "hedef_gecildi": false,
-    "tarih": "29.12.2026 17:05",
-    "kapanis_tarihi": "29.12.2026 17:56",
-    "kapanis_fiyat": 2.13
-  },
   "THYAO_4h_FORMASYON_Fincan Kulp_YUKARI": {
     "sembol": "THYAO",
     "periyot": "4h",
@@ -487,5 +453,125 @@
     "tarih": "29.12.2026 18:53",
     "kapanis_tarihi": "29.12.2026 21:06",
     "kapanis_fiyat": 42.18
+  },
+  "AEFES_4h": {
+    "sembol": "AEFES",
+    "periyot": "4h",
+    "formasyon": "Alçalan Kama",
+    "giris_fiyat": 14.38,
+    "hedef": 15.96,
+    "stop": 13.95,
+    "yon": "YUKARI",
+    "tarih": "2026-12-30"
+  },
+  "ANHYT_4h": {
+    "sembol": "ANHYT",
+    "periyot": "4h",
+    "formasyon": "Fib Golden Zone AL",
+    "giris_fiyat": 83.0,
+    "hedef": 89.85,
+    "stop": 80.51,
+    "yon": "YUKARI",
+    "tarih": "2026-12-30"
+  },
+  "ECILC_4h": {
+    "sembol": "ECILC",
+    "periyot": "4h",
+    "formasyon": "Yükselen Kama",
+    "giris_fiyat": 44.12,
+    "hedef": 35.65,
+    "stop": 45.44,
+    "yon": "ASAGI",
+    "tarih": "2026-12-30"
+  },
+  "EGEEN_4h": {
+    "sembol": "EGEEN",
+    "periyot": "4h",
+    "formasyon": "Fib Dip Bölgesi AL",
+    "giris_fiyat": 3947.5,
+    "hedef": 4304.38,
+    "stop": 3829.07,
+    "yon": "YUKARI",
+    "tarih": "2026-12-30"
+  },
+  "KRDMD_4h": {
+    "sembol": "KRDMD",
+    "periyot": "4h",
+    "formasyon": "Alçalan Kama",
+    "giris_fiyat": 32.72,
+    "hedef": 35.94,
+    "stop": 31.74,
+    "yon": "YUKARI",
+    "tarih": "2026-12-30"
+  },
+  "OTKAR_4h": {
+    "sembol": "OTKAR",
+    "periyot": "4h",
+    "formasyon": "Alçalan Kama",
+    "giris_fiyat": 288.5,
+    "hedef": 314.6,
+    "stop": 279.84,
+    "yon": "YUKARI",
+    "tarih": "2026-12-30"
+  },
+  "OYAKC_4h": {
+    "sembol": "OYAKC",
+    "periyot": "4h",
+    "formasyon": "Alçalan Kama",
+    "giris_fiyat": 16.55,
+    "hedef": 18.73,
+    "stop": 16.05,
+    "yon": "YUKARI",
+    "tarih": "2026-12-30"
+  },
+  "TCKRC_1d": {
+    "sembol": "TCKRC",
+    "periyot": "1d",
+    "formasyon": "Simetrik Üçgen",
+    "giris_fiyat": 114.3,
+    "hedef": 144.39,
+    "stop": 109.73,
+    "yon": "YUKARI",
+    "tarih": "2026-12-30"
+  },
+  "THYAO_4h": {
+    "sembol": "THYAO",
+    "periyot": "4h",
+    "formasyon": "Fincan Kulp",
+    "giris_fiyat": 337.0,
+    "hedef": 373.75,
+    "stop": 326.89,
+    "yon": "YUKARI",
+    "tarih": "2026-12-30"
+  },
+  "TKFEN_4h": {
+    "sembol": "TKFEN",
+    "periyot": "4h",
+    "formasyon": "Simetrik Üçgen",
+    "giris_fiyat": 171.9,
+    "hedef": 151.92,
+    "stop": 177.06,
+    "yon": "ASAGI",
+    "tarih": "2026-12-30"
+  },
+  "TTKOM_4h": {
+    "sembol": "TTKOM",
+    "periyot": "4h",
+    "formasyon": "Fib Dip Bölgesi AL",
+    "giris_fiyat": 41.84,
+    "hedef": 45.22,
+    "stop": 40.58,
+    "yon": "YUKARI",
+    "tarih": "2026-12-30"
+  },
+  "TUPRS_4h": {
+    "sembol": "TUPRS",
+    "periyot": "4h",
+    "formasyon": "Fincan Kulp",
+    "giris_fiyat": 361.0,
+    "hedef": 405.5,
+    "stop": 350.17,
+    "yon": "YUKARI",
+    "tarih": "2026-12-30"
   }
 }
