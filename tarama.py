@@ -471,25 +471,6 @@ def trend_radar_kontrol(df):
         if float(vol.iloc[-1]) <= 0.0:
             return False, {}
 
-    """
-    TREND RADAR (Platform Orijinal Kurali - Birebir Eslesme):
-    1. Supertrend(10,3) AL
-    2. DI+ > DI- (14)
-    3. MFI(14) > 55
-    4. Ichimoku Tenkan(9) > Kijun(26)
-    5. RSI(14) > 55
-    Tetikleme: Son mumda 5 kosulun tamami saglanmis, bir onceki mumda en az biri saglanmamis olmali.
-    """
-    if df is None or len(df) < 40:
-        return False, {}
-    try:
-        high = df["High"].astype(float)
-        low = df["Low"].astype(float)
-        close = df["Close"].astype(float)
-        vol = df["Volume"].astype(float)
-    if float(vol.iloc[-1]) <= 0.0:
-        return False, {}
-
         # 1. RSI (14) > 55
         delta = close.diff()
         gain = delta.clip(lower=0).ewm(alpha=1/14, min_periods=14, adjust=False).mean()
@@ -556,7 +537,6 @@ def trend_radar_kontrol(df):
         if not st_0:
             return False, {}
 
-        # Platform Kurali: Bir onceki mumda 5 kosulun tamami saglanmiyor olmali
         onceki_mum_tamam = (rsi_1 > 55.0) and ich_1 and (mfi_1 > 55.0) and di_1 and st_1
         if onceki_mum_tamam:
             return False, {}
@@ -572,6 +552,7 @@ def trend_radar_kontrol(df):
         }
     except Exception:
         return False, {}
+
 
 def xu100_kompozit_kontrol(df, periyot="1d", df_xu100=None):
     try:
