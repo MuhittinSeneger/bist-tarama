@@ -271,6 +271,13 @@
       "formasyon": "Simetrik Üçgen",
       "kz_pct": -4.0,
       "durum_detay": "ZARAR-KES STOP"
+    },
+    {
+      "sembol": "RYGYO",
+      "periyot_kisa": "GÜNLÜK",
+      "formasyon": "İkili Dip • XU100 Kompozit Güçlü + Pozitif Uyumsuzluk",
+      "kz_pct": -4.01,
+      "durum_detay": "ZARAR-KES STOP"
     }
   ],
   "iptal": [],

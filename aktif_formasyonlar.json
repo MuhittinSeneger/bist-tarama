@@ -477,13 +477,15 @@
     "kategori": "FORMASYON",
     "formasyon": "İkili Dip • XU100 Kompozit Güçlü + Pozitif Uyumsuzluk",
     "yon": "YUKARI",
-    "durum": "AKTIF",
+    "durum": "STOP",
     "giris_fiyat": 43.94,
     "son_fiyat": 43.94,
     "boyun": 43.94,
     "hedef": 50.96,
     "stop": 42.18,
     "hedef_gecildi": false,
-    "tarih": "29.12.2026 18:53"
+    "tarih": "29.12.2026 18:53",
+    "kapanis_tarihi": "29.12.2026 21:06",
+    "kapanis_fiyat": 42.18
   }
 }
