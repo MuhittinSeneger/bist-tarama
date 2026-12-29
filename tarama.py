@@ -1228,8 +1228,8 @@ def grafik_ciz(
             volume=True,
             addplot=addplots,
             panel_ratios=(4.5, 1.4, 1.6),
-            figsize=(15.0, 8.2),
-            scale_padding=dict(left=0.05, right=2.15, top=0.35, bottom=0.45),
+            figsize=(15.5, 8.2),
+            scale_padding=dict(left=0.05, right=2.95, top=0.35, bottom=0.45),
             datetime_format="%b %d" if periyot == "1d" else "%d.%m %H:%M",
             ylabel="",
             ylabel_lower="",
@@ -1247,30 +1247,32 @@ def grafik_ciz(
 
         fig, axes = mpf.plot(cizim_df, **plot_kwargs)
 
-        # Tum panellerin Y ekseni rakamlarini grafigin sag kenarina al
+        # Son mumdan saga dogru 4 mum bosluk birak ve Y ekseni fiyatlarini sag kenarda net goster
+        n_bars = len(cizim_df)
         for ax_p in axes:
+            ax_p.set_xlim(-1, n_bars + 4)
             ax_p.yaxis.tick_right()
             ax_p.yaxis.set_label_position("right")
-            ax_p.tick_params(axis="y", left=False, labelleft=False, right=True, labelright=True, colors="#cbd5e1", labelsize=8.5, pad=3)
+            ax_p.tick_params(axis="y", left=False, labelleft=False, right=True, labelright=True, colors="#e2e8f0", labelsize=8.8, pad=4)
 
         ax_fiyat = axes[0]
         ax_fiyat.text(
-            0.5, 0.48, "MSNgR", transform=ax_fiyat.transAxes,
+            0.48, 0.48, "MSNgR", transform=ax_fiyat.transAxes,
             fontsize=54, color="#ffffff", alpha=0.055, fontweight="bold",
             ha="center", va="center", rotation=18
         )
         if rsi_deger is not None:
             axes[4].text(0.01, 0.82, f"RSI(14): {rsi_deger}", transform=axes[4].transAxes, color="#cbd5e1", fontsize=8.5, fontweight="bold")
 
-        # Eksen rakamlarinin hemen sagina ust uste binmeyen renkli etiket kutucuklari
-        sag_x = len(cizim_df) + 6.5
+        # Fiyat ekseni rakamlarinin hemen sagina ust uste binmeyen renkli etiket kutucuklari
+        sag_x = n_bars + 11.5
         ham_etiketler = [
             (hedef_f, f" HEDEF: {hedef_f:.2f} ", "#00e676", "#06210f"),
             (stop_f, f" STOP: {stop_f:.2f} ", "#ff5252", "#2b0909"),
             (fiyat_son, f" FİYAT: {fiyat_son:.2f} ", "#ffffff", "#1e293b"),
         ]
         if boyun is not None and float(boyun) > 0 and abs(boyun_f - fiyat_son) / max(fiyat_son, 1e-9) > 0.008:
-            ham_etiketler.append((boyun_f, f" EŞİK: {boyun_f:.2f} ", "#facc15", "#292105"))
+            ham_etiketler.append((boyun_f, f" KIRILIM: {boyun_f:.2f} ", "#facc15", "#292105"))
 
         ham_etiketler.sort(key=lambda x: x[0])
         y_min, y_max = ax_fiyat.get_ylim()
@@ -1291,19 +1293,19 @@ def grafik_ciz(
 
         # Ust Baslik Cubugu
         fig.text(
-            0.012, 0.955,
+            0.010, 0.955,
             f"{sembol}  |  {PERIYOT_ETIKET.get(periyot, periyot)}  |  {baslik} ({yon_metin}) • {durum_etiket or 'AKTİF'}",
             color="#ffffff", fontsize=10.2, fontweight="bold", va="center"
         )
         fig.text(
-            0.720, 0.955,
+            0.735, 0.955,
             "[1 SAAT / 4 SAAT / GÜNLÜK] BOT",
             color="#38bdf8", fontsize=8.8, fontweight="bold", ha="right", va="center",
             bbox=dict(boxstyle="round,pad=0.22", facecolor="#131c2e", edgecolor="#38bdf8", lw=1.0)
         )
 
         # EN SAG PANEL: SADECE "SİNYAL KARTI" BASLIKLI BILGI KARTI
-        ax_card = fig.add_axes([0.735, 0.08, 0.255, 0.83])
+        ax_card = fig.add_axes([0.750, 0.08, 0.240, 0.83])
         ax_card.set_facecolor("#0f172a")
         ax_card.set_xlim(0, 100)
         ax_card.set_ylim(0, 100)
@@ -1343,33 +1345,12 @@ def grafik_ciz(
         ax_card.scatter([50], [58.0], color="#ffffff", s=45, zorder=5)
         ax_card.text(6, 53.5, f"Stop: {stop_f:.2f}", color="#ff5252", fontsize=8.5, fontweight="bold", ha="left", va="center")
         ax_card.text(94, 53.5, f"Hedef: {hedef_f:.2f}", color="#00e676", fontsize=8.5, fontweight="bold", ha="right", va="center")
-        ax_card.text(5, 31.5, "Stop-Loss:", color="#94a3b8", fontsize=9.2, va="center")
-        ax_card.text(95, 31.5, f"{stop_f:.2f} TL (%{stop_pct:+.2f})", color="#ff5252", fontsize=9.6, fontweight="bold", ha="right", va="center")
 
-        if yon_metin == "ASAGI":
-            ax_card.text(50, 26.8, "⚠️ Elinizde varsa pozisyon kapatma / kâr al amaçlıdır", color="#facc15", fontsize=7.5, fontweight="bold", ha="center", va="center")
+        ax_card.text(5, 44.5, "Kırılım:", color="#94a3b8", fontsize=9.2, va="center")
+        ax_card.text(95, 44.5, f"{boyun_f:.2f} TL", color="#ffffff", fontsize=9.8, fontweight="bold", ha="right", va="center")
 
-        mini_kutular = [
-            (4, 15, "RİSK / ÖDÜL (R/R)", f"{rr_oran}", "#facc15"),
-            (51, 15, "HACİM ARTIŞI", f"{hacim_orani if hacim_orani else '-'}x", "#38bdf8"),
-            (4, 4, "RSI (14)", f"{rsi_deger if rsi_deger else '-'}", "#e2e8f0"),
-            (51, 4, "F/K  |  PD/DD", f"{fk_str} | {pddd_str}", "#cbd5e1"),
-        ]
-        for mx, my, m_baslik, m_val, m_renk in mini_kutular:
-            ax_card.add_patch(patches.FancyBboxPatch((mx, my), 45, 9.5, boxstyle="round,pad=0.3", facecolor="#131c2e", edgecolor="#263349", lw=0.9))
-            ax_card.text(mx + 3, my + 6.8, m_baslik, color="#94a3b8", fontsize=7.6, fontweight="bold", va="center")
-            ax_card.text(mx + 3, my + 2.6, m_val, color=m_renk, fontsize=10.2, fontweight="bold", va="center")
+        ax_card.text(5, 38.0, f"1. Hedef (R/R {rr_oran}):", color="#94a3b8", fontsize=9.2, va="center")
 
-        ax_card.text(50, 1.3, f"{tr_simdi().strftime('%d.%m.%Y %H:%M')}", color="#64748b", fontsize=7.8, ha="center", va="center")
-
-        fig.savefig(dosya, dpi=150, facecolor="#0b0f17")
-        return os.path.exists(dosya)
-    except Exception as e:
-        print(f"[GRAFIK-HATA] {sembol}: {e}", flush=True)
-        return False
-    finally:
-        if fig is not None:
-            plt.close(fig)
 
         ax_card.text(5, 44.5, "Kırılım Eşiği:", color="#94a3b8", fontsize=9.2, va="center")
         ax_card.text(95, 44.5, f"{boyun_f:.2f} TL", color="#ffffff", fontsize=9.8, fontweight="bold", ha="right", va="center")
@@ -2312,7 +2293,7 @@ def ana_calistir():
                     baslik_g = (
                         f"🚨 *YENİ SİNYAL ({durum_et})*\n"
                         f"📌 *{sem}* {PERIYOT_ETIKET.get(per, per)} — *{f_ad} ({yon})*\n"
-                        f"💰 Fiyat: `{fiyat:.2f} TL` | Eşik: `{boyun} TL`\n"
+                        f"💰 Fiyat: `{fiyat:.2f} TL` | Kırılım: `{boyun} TL`\n"
                         f"🎯 1. Hedef: `{hedef} TL` (*%{hedef_yuzde:+.2f}*)\n"
                         f"🛑 Stop: `{stop} TL` (*%{stop_yuzde:+.2f}*) | ⚖️ R/R: `{rr_v}`\n"
                         f"📊 RSI: `{rsi_v}` | Hacim: `{h_oran}x` | Skor: ★ `{skor_v}/10`"
