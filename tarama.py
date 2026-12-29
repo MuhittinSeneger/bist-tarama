@@ -1647,25 +1647,36 @@ def telegram_foto_gonder(dosya, aciklama):
 
 def taramalar_sekmesine_gonder(metin):
     if not TOKEN or not CHAT_ID:
-        print("[TG-TARAMA-UYARI] TOKEN veya CHAT_ID bos!", flush=True)
         return
-    try:
-        host = "api." + "telegram.org"
-        url = f"https://{host}/bot{TOKEN}/sendMessage"
-        resp = requests.post(
-            url,
-            data={
-                "chat_id": CHAT_ID,
-                "message_thread_id": TARAMALAR_KONU_ID,
-                "text": metin,
-            },
-            timeout=20,
-        )
-        print(f"[TG-TARAMA-SONUC] Kod: {resp.status_code} | Yanit: {resp.text}", flush=True)
-    except Exception as e:
-        print(f"[TG-TARAMA-HATA] {e}", flush=True)
+    host = "api." + "telegram.org"
+    url = f"https://{host}/bot{TOKEN}/sendMessage"
+    parcalar = []
+    guncel = ""
+    for satir in metin.split("\n"):
+        if len(guncel) + len(satir) + 1 > 3800:
+            parcalar.append(guncel)
+            guncel = satir
+        else:
+            guncel = f"{guncel}\n{satir}" if guncel else satir
+    if guncel:
+        parcalar.append(guncel)
 
-
+    for p in parcalar:
+        try:
+            resp = requests.post(
+                url,
+                data={
+                    "chat_id": CHAT_ID,
+                    "message_thread_id": TARAMALAR_KONU_ID,
+                    "text": p,
+                    "parse_mode": "Markdown",
+                },
+                timeout=20,
+            )
+            print(f"[TG-TARAMA-SONUC] Kod: {resp.status_code}", flush=True)
+            time.sleep(0.4)
+        except Exception as e:
+            print(f"[TG-TARAMA-HATA] {e}", flush=True)
 
 def sahmeran_raporu_gonder(sonuclar):
     simdi_str = tr_simdi().strftime("%d.%m.%Y %H:%M")
