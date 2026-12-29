@@ -1348,7 +1348,38 @@ def grafik_ciz(
         ax_card.text(95, 44.5, f"{boyun_f:.2f} TL", color="#ffffff", fontsize=9.8, fontweight="bold", ha="right", va="center")
 
         ax_card.text(5, 38.0, f"1. Hedef (R/R {rr_oran}):", color="#94a3b8", fontsize=9.2, va="center")
+        ax_card.text(95, 38.0, f"{hedef_f:.2f} TL (%{hedef_pct:+.2f})", color="#00e676", fontsize=9.6, fontweight="bold", ha="right", va="center")
 
+        ax_card.text(5, 31.5, "Stop-Loss:", color="#94a3b8", fontsize=9.2, va="center")
+        ax_card.text(95, 31.5, f"{stop_f:.2f} TL (%{stop_pct:+.2f})", color="#ff5252", fontsize=9.6, fontweight="bold", ha="right", va="center")
+
+        if yon_metin == "ASAGI":
+            ax_card.text(50, 26.8, "⚠️ Elinizde varsa pozisyon kapatma / kâr al amaçlıdır", color="#facc15", fontsize=7.5, fontweight="bold", ha="center", va="center")
+
+        mini_kutular = [
+            (4, 15, "RİSK / ÖDÜL (R/R)", f"{rr_oran}", "#facc15"),
+            (51, 15, "HACİM ARTIŞI", f"{hacim_orani if hacim_orani else '-'}x", "#38bdf8"),
+            (4, 4, "RSI (14)", f"{rsi_deger if rsi_deger else '-'}", "#e2e8f0"),
+            (51, 4, "F/K  |  PD/DD", f"{fk_str} | {pddd_str}", "#cbd5e1"),
+        ]
+        for mx, my, m_baslik, m_val, m_renk in mini_kutular:
+            ax_card.add_patch(patches.FancyBboxPatch((mx, my), 45, 9.5, boxstyle="round,pad=0.3", facecolor="#131c2e", edgecolor="#263349", lw=0.9))
+            ax_card.text(mx + 3, my + 6.8, m_baslik, color="#94a3b8", fontsize=7.6, fontweight="bold", va="center")
+            ax_card.text(mx + 3, my + 2.6, m_val, color=m_renk, fontsize=10.2, fontweight="bold", va="center")
+
+        ax_card.text(50, 1.3, f"MSNgR BOT • {tr_simdi().strftime('%d.%m.%Y %H:%M')}", color="#64748b", fontsize=7.8, ha="center", va="center")
+
+        fig.savefig(dosya, dpi=150, facecolor="#0b0f17")
+        return os.path.exists(dosya)
+    except Exception as e:
+        print(f"[GRAFIK-HATA] {sembol}: {e}", flush=True)
+        return False
+    finally:
+        if fig is not None:
+            plt.close(fig)
+
+
+        
 # ==================== SABAH BÜLTENİ (2 AYRI GÖRSEL) + AÇILIŞ YOL HARİTASI ====================
 def sabah_iki_gorsel_olustur(aktifler, kuresel, kap_listesi, tedbirli_sayisi):
     tarih_str = tr_simdi().strftime("%d.%m.%Y")
