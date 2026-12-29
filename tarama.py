@@ -2197,6 +2197,7 @@ def tara():
         for fut in as_completed(futures):
             try:
                 sembol, per_veriler, bulunanlar = fut.result()
+                
                 for per, df_v in per_veriler.items():
                     if df_v is not None:
                         veri_onbellek[(sembol, per)] = df_v
