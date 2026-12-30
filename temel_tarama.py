@@ -23,15 +23,35 @@ TOPIC_TEMEL_ID = 190  # BIST Temel Analiz & Bilanço Sekmesi ID'si
 
 TEMEL_JSON_DOSYASI = "temel_onayli_hisseler.json"
 HAFIZA_DOSYASI = "bilanco_tespit_hafiza.json"
+GRUP_DOSYASI = "grup_haritasi.json"
 EXCEL_DOSYASI = "BIST_Temel_Bilanco_Analizi.xlsx"
 GORSEL_1 = "temel_aciklanan_liderler.png"
 GORSEL_2 = "temel_beklenti_radari.png"
 
 HAFIZA_LOCK = threading.Lock()
 
-HARIC_ENDEKS = {
-    "XU030", "XU050", "XU100", "XBANK", "XUSIN", "XUMAL",
-    "XUHIZ", "XHOLD", "XULAS", "XUTEK", "XGMYO", "XELKT", "XGIDA"
+HARIC_FON_VE_KODLAR = {
+    "GLDTR", "GMSTR", "ZGOLD", "USDTR", "DJIST", "XBANK", "XUSIN",
+    "XU030", "XU050", "XU100", "XUTUM", "XUMAL", "XUHIZ", "XHOLD",
+    "XULAS", "XUTEK", "XGMYO", "XELKT", "XGIDA"
+}
+
+VARSAYILAN_GRUP_HARITASI = {
+    "Koç Grubu": {"ana": ["KCHOL"], "istirak": ["TUPRS", "FROTO", "TOASO", "ARCLK", "AYGAZ", "TTRAK", "OTKAR", "YKBNK", "MAALT"]},
+    "Sabancı Grubu": {"ana": ["SAHOL"], "istirak": ["AKBNK", "ENJSA", "CIMSA", "AKCNS", "KORDS", "BRISA", "AGESA", "AKGRT"]},
+    "Anadolu Grubu": {"ana": ["AGHOL"], "istirak": ["AEFES", "CCOLA", "MGROS", "ASUZU", "ADEL"]},
+    "İş Bankası Grubu": {"ana": ["ISCTR"], "istirak": ["SISE", "TSKB", "ISMEN", "ISGYO", "ANSGR", "ANHYT", "ISFIN", "ISYAT", "ISGSY"]},
+    "OYAK Grubu": {"ana": ["OYAKC"], "istirak": ["EREGL", "ISDMR", "HEKTS"]},
+    "Doğan Grubu": {"ana": ["DOHOL"], "istirak": ["KAREL", "CELHA", "DITAS", "GWIND"]},
+    "Alarko Grubu": {"ana": ["ALARK"], "istirak": ["ALCAR", "ALGYO"]},
+    "Eczacıbaşı Grubu": {"ana": ["ECZYT"], "istirak": ["ECILC", "INTEM"]},
+    "Zorlu Grubu": {"ana": ["ZOREN"], "istirak": ["VESTL", "VESBE"]},
+    "Yıldız Holding": {"ana": ["ULKER"], "istirak": ["SOKM", "BIZIM", "KERVT", "GOZDE"]},
+    "Ahlatcı Grubu": {"ana": ["AHGAZ"], "istirak": ["ENERY"]},
+    "Reysaş Grubu": {"ana": ["RYSAS"], "istirak": ["RYGYO"]},
+    "Güler Yatırım Grubu": {"ana": ["GLRYH"], "istirak": ["RTALB", "A1CAP"]},
+    "Hedef Holding Grubu": {"ana": ["HEDEF"], "istirak": ["INFO", "IDEAS", "SEYKM"]},
+    "İhlas Grubu": {"ana": ["IHLAS"], "istirak": ["IHEVA", "IHGZT", "IHYAY", "IHLGM"]},
 }
 
 def tr_simdi():
@@ -54,27 +74,77 @@ def json_kaydet(dosya, veri):
     except Exception as e:
         print(f"[JSON-HATA] {e}", flush=True)
 
+def grup_haritasi_al():
+    if not os.path.exists(GRUP_DOSYASI):
+        json_kaydet(GRUP_DOSYASI, VARSAYILAN_GRUP_HARITASI)
+        return VARSAYILAN_GRUP_HARITASI
+    yuklenen = json_yukle(GRUP_DOSYASI, VARSAYILAN_GRUP_HARITASI)
+    return yuklenen if yuklenen else VARSAYILAN_GRUP_HARITASI
+
+def sonraki_ceyrek_etiketi(son_donem_str):
+    try:
+        yil = int(str(son_donem_str)[:4])
+        ay = int(str(son_donem_str)[5:7])
+        if ay == 3:
+            return f"{yil} 2Ç"
+        elif ay == 6:
+            return f"{yil} 3Ç"
+        elif ay == 9:
+            return f"{yil} 4Ç"
+        elif ay == 12:
+            return f"{yil + 1} 1Ç"
+    except Exception:
+        pass
+    return "GELECEK ÇEYREK"
+
 def tum_bist_hisseleri_al():
+    for idx_kod in ("XUTUM", "XU100"):
+        try:
+            idx = bp.Index(idx_kod)
+            if hasattr(idx, "components") and idx.components:
+                liste = [
+                    str(s).strip().upper()
+                    for s in idx.components
+                    if str(s).strip().upper() not in HARIC_FON_VE_KODLAR
+                    and not str(s).strip().upper().endswith("R")
+                ]
+                if len(liste) >= 50:
+                    return sorted(list(set(liste)))
+        except Exception:
+            continue
+
     try:
         if hasattr(bp, "companies"):
             df_c = bp.companies()
             if df_c is not None and not df_c.empty:
                 kol = next((c for c in df_c.columns if str(c).lower() in ("ticker", "symbol", "kod", "sembol")), df_c.columns[0])
                 liste = [str(x).strip().upper() for x in df_c[kol].dropna().tolist()]
-                liste = [s for s in liste if s.isalnum() and 3 <= len(s) <= 6 and s not in HARIC_ENDEKS]
+                liste = [
+                    s for s in liste
+                    if s.isalnum()
+                    and 4 <= len(s) <= 5
+                    and s not in HARIC_FON_VE_KODLAR
+                    and not s.endswith("F")
+                ]
                 if len(liste) >= 50:
                     return sorted(list(set(liste)))
     except Exception:
         pass
-
-    for idx_kod in ("XUTUM", "XU100"):
-        try:
-            idx = bp.Index(idx_kod)
-            if hasattr(idx, "components") and idx.components:
-                return sorted([str(s).strip().upper() for s in idx.components if s not in HARIC_ENDEKS])
-        except Exception:
-            continue
     return []
+
+def xu100_20g_getiri_al():
+    try:
+        idx = bp.Index("XU100")
+        hist = idx.history(period="3mo", interval="1d")
+        if hist is not None and not hist.empty and len(hist) >= 20:
+            c_col = next((c for c in hist.columns if str(c).lower() in ("close", "kapanis", "kapanış")), None)
+            if c_col:
+                closes = pd.to_numeric(hist[c_col], errors="coerce").dropna()
+                if len(closes) >= 20 and float(closes.iloc[-20]) > 0:
+                    return ((float(closes.iloc[-1]) - float(closes.iloc[-20])) / float(closes.iloc[-20])) * 100.0
+    except Exception:
+        pass
+    return 0.0
 
 def _tablo_al(ticker, attr_list):
     for attr in attr_list:
@@ -108,30 +178,52 @@ def _kalem_serisi(df, anahtar_kelimeler):
                 return [float(x) for x in seri.tolist()]
     return []
 
-def _bilanco_aciklanma_tarihi_bul(tk, sembol, son_donem, hafiza_sozluk):
+def _haber_ve_bilanco_tara(tk, sembol, son_donem, hafiza_sozluk):
     bugun = tr_simdi().date()
     bulunan_tarih = None
+    kap_yeni_is = False
+    pay_devri_var = False
 
     try:
         haberler = getattr(tk, "news", None)
         if callable(haberler):
             haberler = haberler()
+
+        kayitlar = []
         if isinstance(haberler, pd.DataFrame) and not haberler.empty:
             for _, row in haberler.iterrows():
-                baslik = str(row.get("title") or row.get("baslik") or row.get("subject") or "").lower()
-                if any(k in baslik for k in ("finansal rapor", "finansal tablo", "bilanço", "bilanco")):
-                    raw_t = str(row.get("date") or row.get("tarih") or row.get("published") or "")[:10]
-                    if len(raw_t) == 10:
-                        bulunan_tarih = datetime.strptime(raw_t, "%Y-%m-%d").date()
-                        break
+                kayitlar.append((
+                    str(row.get("title") or row.get("baslik") or row.get("subject") or "").lower(),
+                    str(row.get("date") or row.get("tarih") or row.get("published") or "")[:10]
+                ))
         elif isinstance(haberler, list):
             for h in haberler:
-                baslik = str(h.get("title") or h.get("baslik") or "").lower()
-                if any(k in baslik for k in ("finansal rapor", "finansal tablo", "bilanço", "bilanco")):
-                    raw_t = str(h.get("date") or h.get("tarih") or "")[:10]
-                    if len(raw_t) == 10:
+                kayitlar.append((
+                    str(h.get("title") or h.get("baslik") or "").lower(),
+                    str(h.get("date") or h.get("tarih") or "")[:10]
+                ))
+
+        for baslik, raw_t in kayitlar:
+            gun_fark = 999
+            if len(raw_t) == 10:
+                try:
+                    h_tarih = datetime.strptime(raw_t, "%Y-%m-%d").date()
+                    gun_fark = (bugun - h_tarih).days
+                except Exception:
+                    gun_fark = 0
+
+            if not bulunan_tarih and any(k in baslik for k in ("finansal rapor", "finansal tablo", "bilanço", "bilanco")):
+                if len(raw_t) == 10:
+                    try:
                         bulunan_tarih = datetime.strptime(raw_t, "%Y-%m-%d").date()
-                        break
+                    except Exception:
+                        pass
+
+            if gun_fark <= 45 and any(k in baslik for k in ("yeni iş", "yeni is", "sözleşme", "sozlesme", "ihale", "kapasite art", "yatırım teşvik", "yatirim tesvik", "sipariş", "siparis")):
+                kap_yeni_is = True
+
+            if gun_fark <= 60 and any(k in baslik for k in ("pay devri", "hisse devri", "bağlı ortaklık satışı", "bagli ortaklik satisi", "ortaklık yapısı değişikliği")):
+                pay_devri_var = True
     except Exception:
         pass
 
@@ -147,19 +239,19 @@ def _bilanco_aciklanma_tarihi_bul(tk, sembol, son_donem, hafiza_sozluk):
                 bulunan_tarih = bugun
         else:
             hafiza_sozluk[tarih_key] = bugun.strftime("%Y-%m-%d")
-            return "YENİ TESPİT"
+            return "YENİ TESPİT", kap_yeni_is, pay_devri_var
 
     gun_farki = (bugun - bulunan_tarih).days
     if gun_farki <= 0:
-        return "BUGÜN"
+        etiket = "BUGÜN"
     elif gun_farki == 1:
-        return "DÜN"
+        etiket = "DÜN"
     else:
-        return f"{gun_farki}G ÖNCE"
-
-def hisse_analiz_et(sembol, hafiza_sozluk):
+        etiket = f"{gun_farki}G ÖNCE"
+    return etiket, kap_yeni_is, pay_devri_var
+def hisse_analiz_et(sembol, hafiza_sozluk, xu100_20g):
     try:
-        time.sleep(0.35)
+        time.sleep(0.20)
         tk = bp.Ticker(sembol)
         info = {}
         try:
@@ -168,12 +260,13 @@ def hisse_analiz_et(sembol, hafiza_sozluk):
         except Exception:
             info = {}
 
-        # 1. Fiyat ve Teknik Konum Analizi
+        # 1. Fiyat, Teknik Konum ve Akıllı Para (Hacim) Analizi
         hist = tk.history(period="6mo", interval="1d")
         if hist is None or hist.empty or len(hist) < 30:
             return None
 
         c_col = next((c for c in hist.columns if str(c).lower() in ("close", "kapanis", "kapanış")), None)
+        v_col = next((c for c in hist.columns if str(c).lower() in ("volume", "hacim")), None)
         if not c_col:
             return None
         closes = pd.to_numeric(hist[c_col], errors="coerce").dropna()
@@ -186,6 +279,12 @@ def hisse_analiz_et(sembol, hafiza_sozluk):
 
         ema20 = float(closes.ewm(span=20, adjust=False).mean().iloc[-1])
         prim_20g = ((fiyat - float(closes.iloc[-20])) / float(closes.iloc[-20]) * 100.0) if len(closes) >= 20 else 0.0
+
+        hacim_artis_pct = 0.0
+        if v_col:
+            vols = pd.to_numeric(hist[v_col], errors="coerce").dropna()
+            if len(vols) >= 20 and float(vols.iloc[-20:].mean()) > 0:
+                hacim_artis_pct = ((float(vols.iloc[-3:].mean()) - float(vols.iloc[-20:].mean())) / float(vols.iloc[-20:].mean())) * 100.0
 
         delta = closes.diff()
         gain = delta.clip(lower=0).rolling(14).mean()
@@ -216,7 +315,7 @@ def hisse_analiz_et(sembol, hafiza_sozluk):
 
         donem_cols = [str(c)[:10] for c in inc_df.columns]
         son_donem = donem_cols[0] if donem_cols else "Bilinmiyor"
-        aciklanma_etiket = _bilanco_aciklanma_tarihi_bul(tk, sembol, son_donem, hafiza_sozluk)
+        aciklanma_etiket, kap_yeni_is, pay_devri_var = _haber_ve_bilanco_tara(tk, sembol, son_donem, hafiza_sozluk)
 
         satislar = _kalem_serisi(inc_df, ["hasilat", "satis gelir", "revenue", "total revenue", "sales"])
         net_kar = _kalem_serisi(inc_df, ["donem net kar", "ana ortaklik", "net income", "net profit"])
@@ -327,7 +426,28 @@ def hisse_analiz_et(sembol, hafiza_sozluk):
         elif "Dönüşüm" not in marj_senaryo and (fk > 45.0 or pddd > 10.0):
             carpan_bonus = -2.5
 
-        # 7. Gelecek Çeyrek Beklenti İvmesi
+        # 7. Arka Plan Akıllı Katalizörler (Sıralama ve Excel Sebep-Sonuç İçin)
+        katalizor_bonus = 0.0
+        sebep_listesi = [marj_senaryo]
+        net_borc_val = (toplam_borc[0] - nakit[0]) if (toplam_borc and nakit) else 0.0
+
+        if hacim_artis_pct >= 35.0 and fiyat >= ema20 * 0.97:
+            katalizor_bonus += 1.5
+            sebep_listesi.append(f"Hacim Onaylı (+%{hacim_artis_pct:.0f} Akıllı Para)")
+
+        if kap_yeni_is:
+            katalizor_bonus += 1.5
+            sebep_listesi.append("KAP Yeni İş / Yatırım Bildirimi")
+
+        if net_borc_val < 0 and isletme_nakit and isletme_nakit[0] > 0:
+            katalizor_bonus += 1.0
+            sebep_listesi.append("Net Nakit / Döviz Kalkanı")
+
+        if prim_20g > xu100_20g + 3.0:
+            katalizor_bonus += 1.0
+            sebep_listesi.append("Endeks Üstü Güç (RS+)")
+
+        # 8. Gelecek Çeyrek Beklenti İvmesi + Yıl Sonu Temettü/Bedelsiz Gücü
         beklenti_puani = 0.0
         if len(net_kar) >= 3 and net_kar[0] > net_kar[1] > net_kar[2]:
             beklenti_puani += 3.0
@@ -339,8 +459,17 @@ def hisse_analiz_et(sembol, hafiza_sozluk):
             beklenti_puani += 1.5
         if marj_artiyor and not tek_seferlik_mi:
             beklenti_puani += 2.0
+        if kap_yeni_is:
+            beklenti_puani += 2.0
+
+        bedelsiz_pct = round(max(((ozkaynak[0] - sermaye_son) / sermaye_son) * 100.0, 0.0), 1) if sermaye_son > 0 else 0.0
+        if str(son_donem)[5:7] == "09" and bedelsiz_pct >= 500.0 and ozsermaye_karliligi >= 35.0 and not tek_seferlik_mi:
+            beklenti_puani += 1.5
+            sebep_listesi.append("Yıl Sonu Temettü/Bedelsiz Gücü")
 
         nedenler = []
+        if kap_yeni_is:
+            nedenler.append("KAP Yeni İş")
         if len(net_kar) >= 3 and net_kar[0] > net_kar[1] > net_kar[2]:
             nedenler.append("2Ç Kâr İvmesi")
         if len(net_kar) >= 5 and net_kar[4] > 0 and net_kar[0] > net_kar[4] * 1.25:
@@ -351,7 +480,7 @@ def hisse_analiz_et(sembol, hafiza_sozluk):
             nedenler.append("Marj ↑")
         beklenti_nedeni = " + ".join(nedenler[:2]) if nedenler else "Bilanço Gücü"
 
-        # 8. 6'lı Bileşke Hedef Eder Fiyat (TL), Prim Potansiyeli (%) ve Bedelsiz Potansiyeli (%)
+        # 9. 6'lı Bileşke Hedef Eder Fiyat (TL) ve Prim Potansiyeli (%) — Saf Bilanço Formülü
         degerlemeler = []
         ref_fk, ref_pddd = 8.5, 1.85
         if fk > 0:
@@ -367,7 +496,6 @@ def hisse_analiz_et(sembol, hafiza_sozluk):
             if yillik_ebit > 0:
                 degerlemeler.append(((yillik_ebit / sermaye_son) * ref_pddd) * fiyat / 10.0)
             yillik_favok = sum(favok[:4]) if len(favok) >= 4 else ((favok[0] * 4) if favok else 0)
-            net_borc_val = (toplam_borc[0] - nakit[0]) if (toplam_borc and nakit) else 0.0
             if yillik_favok > 0:
                 favok_eder = ((yillik_favok * 7.5) - net_borc_val) / sermaye_son
                 if favok_eder > 0:
@@ -376,11 +504,9 @@ def hisse_analiz_et(sembol, hafiza_sozluk):
         gecerli_deg = [min(max(d, fiyat * 0.25), fiyat * 3.5) for d in degerlemeler if d > 0]
         hedef_eder = round(sum(gecerli_deg) / len(gecerli_deg), 2) if gecerli_deg else fiyat
         potansiyel_pct = round(((hedef_eder - fiyat) / fiyat) * 100.0, 1) if fiyat > 0 else 0.0
-        bedelsiz_pct = round(max(((ozkaynak[0] - sermaye_son) / sermaye_son) * 100.0, 0.0), 1) if sermaye_son > 0 else 0.0
 
-        genel_skor = round(bilanco_puan + excel_toplam_puan + senaryo_bonus + carpan_bonus, 2)
+        genel_skor = round(bilanco_puan + excel_toplam_puan + senaryo_bonus + carpan_bonus + katalizor_bonus, 2)
 
-        # Öncelik Kategorisi Belirleme (PD/DD > 15 olanlar 2. İzleme Listesine alınır)
         if ("Süper Büyüme" in marj_senaryo or "Dönüşüm" in marj_senaryo) and bilanco_puan >= 6 and "ALIM BÖLGESİ" in teknik_durum and 0 < pddd <= 15.0:
             oncelik_grup = 1
             oncelik_etiket = "1. ÖNCELİKLİ ALIM"
@@ -414,10 +540,51 @@ def hisse_analiz_et(sembol, hafiza_sozluk):
             "prim_20g": round(prim_20g, 1),
             "oncelik_grup": oncelik_grup,
             "oncelik_etiket": oncelik_etiket,
+            "pay_devri_var": pay_devri_var,
+            "grup_etkisi": "Bağımsız Şirket",
+            "sebep_listesi": sebep_listesi,
         }
     except Exception:
         return None
 
+def istirak_etkisi_uygula(sonuclar, grup_haritasi):
+    veri_map = {x["sembol"]: x for x in sonuclar}
+    for grup_adi, uyeler in grup_haritasi.items():
+        ana_kodlar = uyeler.get("ana", [])
+        istirak_kodlar = uyeler.get("istirak", [])
+
+        pozitif_ist = []
+        negatif_ist = []
+        for ik in istirak_kodlar:
+            iv = veri_map.get(ik)
+            if not iv:
+                continue
+            if iv.get("pay_devri_var"):
+                iv["grup_etkisi"] = f"{grup_adi} (⚠️ Pay Devri KAP - Etki Pasif)"
+                continue
+            ana_str = ", ".join(ana_kodlar)
+            iv["grup_etkisi"] = f"{grup_adi} İştiraki (Ana: {ana_str})"
+            if iv["bilanco_puan"] >= 6 and ("Süper Büyüme" in iv["marj_senaryo"] or "Dönüşüm" in iv["marj_senaryo"]):
+                pozitif_ist.append(ik)
+            elif "Dikkat" in iv["marj_senaryo"] or "Zayıf" in iv["marj_senaryo"]:
+                negatif_ist.append(ik)
+
+        for ak in ana_kodlar:
+            av = veri_map.get(ak)
+            if not av:
+                continue
+            p_str = ", ".join(pozitif_ist) if pozitif_ist else "-"
+            n_str = ", ".join(negatif_ist) if negatif_ist else "-"
+            av["grup_etkisi"] = f"{grup_adi} | Pozitif: {p_str} • Negatif: {n_str}"
+            if len(pozitif_ist) > len(negatif_ist):
+                av["genel_skor"] = round(av["genel_skor"] + 1.0, 2)
+                av["beklenti_puani"] = round(av["beklenti_puani"] + 1.5, 1)
+                av["sebep_listesi"].append(f"İştirak Desteği (+{p_str})")
+                if av["beklenti_nedeni"] == "Bilanço Gücü":
+                    av["beklenti_nedeni"] = "İştirak İvmesi ↑"
+            elif len(negatif_ist) > len(pozitif_ist):
+                av["genel_skor"] = round(av["genel_skor"] - 1.0, 2)
+                av["sebep_listesi"].append(f"İştirak Baskısı (-{n_str})")
 def _kategori_rozet_bilgisi(senaryo_txt, teknik_txt):
     if "Süper Büyüme" in senaryo_txt:
         s_bg = "#15803d"
@@ -498,7 +665,7 @@ def _tespit_performans_hesapla(sembol, donem, guncel_fiyat, hafiza_sozluk):
         deg_pct = ((guncel_fiyat - tespit_fiyat) / tespit_fiyat * 100.0) if tespit_fiyat > 0 else 0.0
         return tespit_fiyat, round(deg_pct, 2), f"{tespit_fiyat:.2f} -> {guncel_fiyat:.2f} (%{deg_pct:+.1f})"
 
-def renkli_excel_olustur(aciklanan_list, bekleyen_list, tum_list, dosya_yolu):
+def renkli_excel_olustur(aciklanan_list, bekleyen_list, tum_list, beklenti_donem_str, dosya_yolu):
     def _df_hazirla(kaynak, beklenti_sayfasi=False):
         satirlar = []
         for x in kaynak:
@@ -526,9 +693,13 @@ def renkli_excel_olustur(aciklanan_list, bekleyen_list, tum_list, dosya_yolu):
                 "Teknik Konum": x["teknik_durum"],
                 "RSI (14)": x["rsi"],
                 "Toplam Skor": x["genel_skor"],
+                "Grup & İştirak Etkisi": x.get("grup_etkisi", "Bağımsız Şirket"),
+                "Sıralama Nedeni (Sebep-Sonuç)": " • ".join(x.get("sebep_listesi", [])),
             })
             satirlar.append(satir)
         return pd.DataFrame(satirlar)
+
+    sayfa2_adi = f"2_{beklenti_donem_str.replace(' ', '_')}_Beklenti"[:31]
 
     with pd.ExcelWriter(dosya_yolu, engine="openpyxl") as writer:
         onayli_aciklanan = [x for x in aciklanan_list if x["oncelik_grup"] in (1, 2)]
@@ -537,7 +708,7 @@ def renkli_excel_olustur(aciklanan_list, bekleyen_list, tum_list, dosya_yolu):
         df3 = _df_hazirla(tum_list, beklenti_sayfasi=False)
 
         df1.to_excel(writer, sheet_name="1_Bilancosu_Aciklananlar", index=False)
-        df2.to_excel(writer, sheet_name="2_Bilanco_Beklenti_Radari", index=False)
+        df2.to_excel(writer, sheet_name=sayfa2_adi, index=False)
         df3.to_excel(writer, sheet_name="3_Tum_BIST_Tam_Liste", index=False)
 
         header_fill = PatternFill(start_color="0F172A", end_color="0F172A", fill_type="solid")
@@ -576,7 +747,7 @@ def renkli_excel_olustur(aciklanan_list, bekleyen_list, tum_list, dosya_yolu):
                     len(str(ws.cell(row=r, column=col_idx).value or ""))
                     for r in range(1, ws.max_row + 1)
                 )
-                ws.column_dimensions[get_column_letter(col_idx)].width = min(max_len + 4, 32)
+                ws.column_dimensions[get_column_letter(col_idx)].width = min(max_len + 4, 48)
 
 def telegram_dosya_gonder(dosya_yolu, caption):
     if not TOKEN or not CHAT_ID or not os.path.exists(dosya_yolu):
@@ -598,140 +769,35 @@ def telegram_dosya_gonder(dosya_yolu, caption):
     except Exception as e:
         print(f"[TG-TEMEL-HATA] {e}", flush=True)
 
+def telegram_mesaj_gonder(metin):
+    if not TOKEN or not CHAT_ID or not metin:
+        return
+    url = "https://" + "api.telegram.org/bot" + str(TOKEN) + "/sendMessage"
+    try:
+        requests.post(
+            url,
+            data={
+                "chat_id": CHAT_ID,
+                "message_thread_id": int(TOPIC_TEMEL_ID),
+                "text": metin,
+                "parse_mode": "Markdown",
+            },
+            timeout=25,
+        )
+    except Exception as e:
+        print(f"[TG-MSG-HATA] {e}", flush=True)
+
 def main():
     simdi_str = tr_simdi().strftime("%d.%m.%Y • %H:%M TSİ")
     hafiza = json_yukle(HAFIZA_DOSYASI, {})
+    eski_onaylilar = json_yukle(TEMEL_JSON_DOSYASI, {})
+    grup_haritasi = grup_haritasi_al()
+
     hisseler = tum_bist_hisseleri_al()
-    print(f"[TEMEL-TARAMA] Taranacak BIST hisse sayısı: {len(hisseler)}", flush=True)
+    xu100_20g = xu100_20g_getiri_al()
+    print(f"[TEMEL-TARAMA] Taranacak aktif BIST hisse sayısı: {len(hisseler)}", flush=True)
 
     sonuclar = []
-    with ThreadPoolExecutor(max_workers=2) as ex:
-        futs = {ex.submit(hisse_analiz_et, s, hafiza): s for s in hisseler}
+    with ThreadPoolExecutor(max_workers=3) as ex:
+        futs = {ex.submit(hisse_analiz_et, s, hafiza, xu100_20g): s for s in hisseler}
         for fut in as_completed(futs):
-            res = fut.result()
-            if res:
-                sonuclar.append(res)
-
-    if not sonuclar:
-        print("[TEMEL-TARAMA] Veri çekilemedi.", flush=True)
-        return
-
-    donem_sayim = {}
-    for s in sonuclar:
-        d = s["son_donem"]
-        donem_sayim[d] = donem_sayim.get(d, 0) + 1
-    en_yeni_donem = max(donem_sayim.items(), key=lambda x: x[1])[0]
-
-    for x in sonuclar:
-        t_fiyat, r_getiri, r_metin = _tespit_performans_hesapla(x["sembol"], x["son_donem"], x["fiyat"], hafiza)
-        x["tespit_fiyat"] = t_fiyat
-        x["radar_getiri"] = r_getiri
-        x["radar_metin"] = r_metin
-
-    yeni_donem_orani = donem_sayim.get(en_yeni_donem, 0) / max(len(sonuclar), 1)
-    if 0.05 <= yeni_donem_orani <= 0.90:
-        aciklananlar = [x for x in sonuclar if x["son_donem"] == en_yeni_donem]
-        bekleyenler = [x for x in sonuclar if x["son_donem"] != en_yeni_donem]
-    else:
-        aciklananlar = list(sonuclar)
-        aciklananlar.sort(key=lambda x: (x["oncelik_grup"], -x["genel_skor"]))
-        sayfa1_semboller = {x["sembol"] for x in aciklananlar[:18]}
-        bekleyenler = [
-            x for x in sonuclar
-            if x["sembol"] not in sayfa1_semboller
-            and x["beklenti_puani"] >= 7.0
-            and x["teknik_durum"] != "ÖNCEDEN FİYATLANMIŞ"
-            and "Tek Seferlik" not in x["marj_senaryo"]
-        ]
-
-    aciklananlar.sort(key=lambda x: (x["oncelik_grup"], -x["genel_skor"]))
-    bekleyenler.sort(key=lambda x: (x["oncelik_grup"], -x["beklenti_puani"], -x["genel_skor"]))
-    tum_sirali = sorted(sonuclar, key=lambda x: (x["oncelik_grup"], -x["genel_skor"]))
-
-    top_aciklanan = [x for x in aciklananlar if x.get("potansiyel_pct", 0) > 0][:18]
-    kolonlar_1 = ["HİSSE • AÇIKLANMA", "TESPİT -> GÜNCEL", "BİLANÇO", "F/K | PD/DD", "FAALİYET KÂR DURUMU", "HEDEF EDER (POT.)", "TEKNİK KONUM", "SKOR | RSI"]
-    rows_1 = []
-    for x in top_aciklanan:
-        s_bg, t_bg = _kategori_rozet_bilgisi(x["marj_senaryo"], x["teknik_durum"])
-        r_renk = "#4ade80" if x["radar_getiri"] > 0 else ("#f87171" if x["radar_getiri"] < 0 else "#cbd5e1")
-        pot_renk = "#4ade80" if x["potansiyel_pct"] > 0 else "#f87171"
-        fk_str = f"{x['fk']:.1f}" if x["fk"] > 0 else "-"
-        rows_1.append([
-            (f"{x['sembol']} ({x['son_donem'][:7]} • {x['aciklanma_etiket']})", "#ffffff", None),
-            (x["radar_metin"], r_renk, None),
-            (f"{x['bilanco_puan']}/12", "#38bdf8", None),
-            (f"{fk_str} | {x['pddd']:.2f}", "#e2e8f0", None),
-            (x["marj_senaryo"], "#ffffff", s_bg),
-            (f"{x['hedef_eder']:.2f} TL (%{x['potansiyel_pct']:+.1f})", pot_renk, None),
-            (f"{x['teknik_ikon']} {x['teknik_durum']}", "#ffffff", t_bg),
-            (f"{x['genel_skor']:.1f} | {x['rsi']:.0f}", "#4ade80", None),
-        ])
-
-    gorsel_tablo_ciz(
-        baslik="BİLANÇOSU AÇIKLANAN TEMEL ANALİZ LİDERLERİ (SAYFA 1/2)",
-        alt_baslik=f"Referans Dönem: {en_yeni_donem}  •  Öncelikli Alımlardan Aşağıya Sıralı • Tespit Sonrası Canlı Getiri Takipli",
-        satirlar=rows_1,
-        kolon_basliklari=kolonlar_1,
-        dosya_adi=GORSEL_1,
-        simdi_str=simdi_str,
-    )
-    telegram_dosya_gonder(GORSEL_1, f"📊 *BIST BİLANÇOSU AÇIKLANAN LİDERLER* (Sayfa 1/2) | {simdi_str}")
-    if os.path.exists(GORSEL_1):
-        os.remove(GORSEL_1)
-
-    time.sleep(1.0)
-
-    top_bekleyen = bekleyenler[:18]
-    kolonlar_2 = ["HİSSE • SON DÖNEM", "TESPİT -> GÜNCEL", "BİLANÇO", "BEKLENTİ", "FAALİYET KÂR DURUMU", "BEKLENTİ KAYNAĞI", "TEKNİK GİRİŞ DURUMU", "SKOR | RSI"]
-    rows_2 = []
-    for x in top_bekleyen:
-        s_bg, t_bg = _kategori_rozet_bilgisi(x["marj_senaryo"], x["teknik_durum"])
-        r_renk = "#4ade80" if x["radar_getiri"] > 0 else ("#f87171" if x["radar_getiri"] < 0 else "#cbd5e1")
-        rows_2.append([
-            (f"{x['sembol']} ({x['son_donem'][:7]})", "#ffffff", None),
-            (x["radar_metin"], r_renk, None),
-            (f"{x['bilanco_puan']}/12", "#38bdf8", None),
-            (f"★ {x['beklenti_puani']:.1f}", "#facc15", None),
-            (x["marj_senaryo"], "#ffffff", s_bg),
-            (x.get("beklenti_nedeni", "İvme + Marj ↑"), "#38bdf8", None),
-            (f"{x['teknik_ikon']} {x['teknik_durum']}", "#ffffff", t_bg),
-            (f"{x['genel_skor']:.1f} | {x['rsi']:.0f}", "#c084fc", None),
-        ])
-
-    gorsel_tablo_ciz(
-        baslik="BİLANÇO BEKLENTİ RADARI — GELECEK ÇEYREK ÖNGÖRÜ LİSTESİ (SAYFA 2/2)",
-        alt_baslik="Mevsimsellik + Son 2 Çeyrek İvmesi + Yatırım Artışı + Henüz Fiyatlanmamış Teknik Konum",
-        satirlar=rows_2,
-        kolon_basliklari=kolonlar_2,
-        dosya_adi=GORSEL_2,
-        simdi_str=simdi_str,
-    )
-    telegram_dosya_gonder(GORSEL_2, f"⏳ *BIST BİLANÇO BEKLENTİ RADARI* (Sayfa 2/2) | {simdi_str}")
-    if os.path.exists(GORSEL_2):
-        os.remove(GORSEL_2)
-
-    try:
-        renkli_excel_olustur(aciklananlar, bekleyenler, tum_sirali, EXCEL_DOSYASI)
-        telegram_dosya_gonder(EXCEL_DOSYASI, f"📑 *BIST Temel Analiz & Bilanço Öncelikli Excel Raporu* | {simdi_str}")
-        if os.path.exists(EXCEL_DOSYASI):
-            os.remove(EXCEL_DOSYASI)
-    except Exception as e:
-        print(f"[EXCEL-HATA] {e}", flush=True)
-
-    onayli_sozluk = {
-        x["sembol"]: {
-            "bilanco_puan": x["bilanco_puan"],
-            "excel_puan": x["excel_puan"],
-            "marj_senaryo": x["marj_senaryo"],
-            "teknik_durum": x["teknik_durum"],
-            "oncelik_etiket": x["oncelik_etiket"],
-        }
-        for x in aciklananlar[:40]
-        if x["oncelik_grup"] in (1, 2)
-    }
-    json_kaydet(TEMEL_JSON_DOSYASI, onayli_sozluk)
-    json_kaydet(HAFIZA_DOSYASI, hafiza)
-    print(f"[TEMEL-TARAMA] Tamamlandı. Kaydedilen temel onaylı hisse: {len(onayli_sozluk)}", flush=True)
-
-if __name__ == "__main__":
-    main()
