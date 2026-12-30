@@ -1092,7 +1092,7 @@ def ana_calistir():
         hedef_isaret = "+" if item["yon"] == "LONG" else "-"
         stop_isaret = "-" if item["yon"] == "LONG" else "+"
         metin = (
-            f"🚨 *MSNGR KRİPTO YENİ SİNYAL ({item['durum']})*\n"
+            f"🚨 *KRİPTO YENİ SİNYAL ({item['durum']})*\n"
             f"📌 *{item['sembol']}* [{etiket}] — *{item['formasyon']}* ({yon_etiket})\n"
             f"💰 Fiyat: *{fiyat_fmt(item['fiyat'])} $*  |  Eşik: *{fiyat_fmt(item['boyun'])} $*\n"
             f"🎯 1. Hedef: *{fiyat_fmt(item['hedef'])} $* (*%{hedef_isaret}{hedef_pct:.2f}*)\n"
