@@ -32,17 +32,6 @@
     "msg_id": 257,
     "tarih": "2026-12-28 16:54"
   },
-  "KORUBUSDT_4h_LONG": {
-    "sembol": "KORUBUSDT",
-    "periyot": "4h",
-    "yon": "LONG",
-    "formasyon": "Fib Golden Zone LONG",
-    "giris": 6.16,
-    "hedef": 7.09,
-    "stop": 5.98752,
-    "msg_id": 261,
-    "tarih": "2026-12-28 17:43"
-  },
   "SNDKBUSDT_1h_LONG": {
     "sembol": "SNDKBUSDT",
     "periyot": "1h",
@@ -86,10 +75,11 @@
     "formasyon": "Düşen Trend Kırılımı",
     "giris": 0.02321,
     "hedef": 0.024571400000000004,
-    "stop": 0.02321,
+    "stop": 0.024375,
     "msg_id": 267,
     "tarih": "2026-12-28 18:38",
-    "maliyete_cekildi": true
+    "maliyete_cekildi": true,
+    "hedef_gecildi": true
   },
   "XPLUSDT_4h_LONG": {
     "sembol": "XPLUSDT",
@@ -98,9 +88,10 @@
     "formasyon": "Simetrik Üçgen",
     "giris": 0.02323,
     "hedef": 0.027264357142857142,
-    "stop": 0.02257956,
+    "stop": 0.02323,
     "msg_id": 284,
-    "tarih": "2026-12-28 21:34"
+    "tarih": "2026-12-28 21:34",
+    "maliyete_cekildi": true
   },
   "ICPUSDT_1h_LONG": {
     "sembol": "ICPUSDT",
@@ -166,9 +157,10 @@
     "formasyon": "OBO",
     "giris": 163.8,
     "hedef": 139.7,
-    "stop": 168.3864,
+    "stop": 163.8,
     "msg_id": 588,
-    "tarih": "2026-12-30 10:57"
+    "tarih": "2026-12-30 10:57",
+    "maliyete_cekildi": true
   },
   "NEARUSDT_1h_LONG": {
     "sembol": "NEARUSDT",
@@ -177,9 +169,10 @@
     "formasyon": "İkili Dip",
     "giris": 2.352,
     "hedef": 2.529,
-    "stop": 2.3096639999999997,
+    "stop": 2.352,
     "msg_id": 589,
-    "tarih": "2026-12-30 10:57"
+    "tarih": "2026-12-30 10:57",
+    "maliyete_cekildi": true
   },
   "METISUSDT_4h_SHORT": {
     "sembol": "METISUSDT",
@@ -224,5 +217,71 @@
     "stop": 0.045565680000000004,
     "msg_id": 593,
     "tarih": "2026-12-30 10:57"
+  },
+  "ANTBUSDT_1h_SHORT": {
+    "sembol": "ANTBUSDT",
+    "periyot": "1h",
+    "yon": "SHORT",
+    "formasyon": "İkili Tepe",
+    "giris": 150.07,
+    "hedef": 139.67999999999998,
+    "stop": 152.77125999999998,
+    "msg_id": 639,
+    "tarih": "2026-12-30 18:38"
+  },
+  "KORUBUSDT_4h_SHORT": {
+    "sembol": "KORUBUSDT",
+    "periyot": "4h",
+    "yon": "SHORT",
+    "formasyon": "Alçalan Üçgen",
+    "giris": 5.88,
+    "hedef": 5.1545000000000005,
+    "stop": 6.04464,
+    "msg_id": 640,
+    "tarih": "2026-12-30 18:38"
+  },
+  "ZENUSDT_4h_SHORT": {
+    "sembol": "ZENUSDT",
+    "periyot": "4h",
+    "yon": "SHORT",
+    "formasyon": "Fib Tepe Reddi SHORT",
+    "giris": 3.574,
+    "hedef": 3.20425,
+    "stop": 3.674072,
+    "msg_id": 641,
+    "tarih": "2026-12-30 18:38"
+  },
+  "MONUSDT_4h_LONG": {
+    "sembol": "MONUSDT",
+    "periyot": "4h",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 0.009466,
+    "hedef": 0.01043,
+    "stop": 0.009200952,
+    "msg_id": 642,
+    "tarih": "2026-12-30 18:38"
+  },
+  "AEROUSDT_1h_SHORT": {
+    "sembol": "AEROUSDT",
+    "periyot": "1h",
+    "yon": "SHORT",
+    "formasyon": "Yükselen Kama",
+    "giris": 0.3969,
+    "hedef": 0.37037,
+    "stop": 0.40404419999999996,
+    "msg_id": 643,
+    "tarih": "2026-12-30 18:38"
+  },
+  "FETUSDT_1h_SHORT": {
+    "sembol": "FETUSDT",
+    "periyot": "1h",
+    "yon": "SHORT",
+    "formasyon": "Alçalan Üçgen",
+    "giris": 0.0728,
+    "hedef": 0.06862,
+    "stop": 0.0741104,
+    "msg_id": 644,
+    "tarih": "2026-12-30 18:39"
   }
 }
