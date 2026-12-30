@@ -249,9 +249,10 @@ def _haber_ve_bilanco_tara(tk, sembol, son_donem, hafiza_sozluk):
     else:
         etiket = f"{gun_farki}G ÖNCE"
     return etiket, kap_yeni_is, pay_devri_var
+
 def hisse_analiz_et(sembol, hafiza_sozluk, xu100_20g=0.0):
     try:
-        time.sleep(0.20)
+        time.sleep(0.45)
         tk = bp.Ticker(sembol)
         info = {}
         try:
@@ -261,17 +262,22 @@ def hisse_analiz_et(sembol, hafiza_sozluk, xu100_20g=0.0):
             info = {}
 
         # 1. Fiyat, Teknik Konum ve Akıllı Para (Hacim) Analizi
-        hist = tk.history(period="6mo", interval="1d")
-        if hist is None or hist.empty or len(hist) < 30:
+        hist = tk.history(period="3mo", interval="1d")
+        if hist is None or hist.empty or len(hist) < 22:
+            if sembol == "THYAO":
+                print(f"[TESHIS-THYAO] hist bos veya kisa: {len(hist) if hist is not None else 'None'}", flush=True)
             return None
 
         c_col = next((c for c in hist.columns if str(c).lower() in ("close", "kapanis", "kapanış")), None)
         v_col = next((c for c in hist.columns if str(c).lower() in ("volume", "hacim")), None)
         if not c_col:
+            if sembol == "THYAO":
+                print(f"[TESHIS-THYAO] close kolonu yok: {list(hist.columns)}", flush=True)
             return None
         closes = pd.to_numeric(hist[c_col], errors="coerce").dropna()
-        if len(closes) < 30:
+        if len(closes) < 22:
             return None
+
 
         fiyat = float(closes.iloc[-1])
         if fiyat <= 0:
@@ -801,7 +807,7 @@ def main():
     print(f"[TEMEL-TARAMA] Taranacak aktif BIST hisse sayısı: {len(hisseler)}", flush=True)
 
     sonuclar = []
-    with ThreadPoolExecutor(max_workers=3) as ex:
+    with ThreadPoolExecutor(max_workers=2) as ex:
         futs = {ex.submit(hisse_analiz_et, s, hafiza, xu100_20g): s for s in hisseler}
         for fut in as_completed(futs):
             res = fut.result()
