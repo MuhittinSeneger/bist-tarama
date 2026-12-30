@@ -1119,5 +1119,31 @@
   "tespit_ZOREN_2026Q3": {
     "fiyat": 1.24,
     "tarih": "30.12"
+  },
+  "tarih_AFYON_2026Q3": "2026-12-31",
+  "tarih_AGESA_2026Q3": "2026-12-31",
+  "tarih_AKFYE_2026Q3": "2026-12-31",
+  "tarih_ALBTN_2026Q3": "2026-12-31",
+  "tarih_ATATP_2026Q3": "2026-12-31",
+  "tarih_BALSU_2025": "2026-12-31",
+  "tarih_BIGCH_2026Q3": "2026-12-31",
+  "tarih_CATES_2026Q3": "2026-12-31",
+  "tarih_CEMZY_2026Q3": "2026-12-31",
+  "tarih_CGCAM_2026Q3": "2026-12-31",
+  "tarih_KORDS_2026Q3": "2026-12-31",
+  "tarih_LILAK_2025": "2026-12-31",
+  "tarih_MNDRS_2026Q3": "2026-12-31",
+  "tarih_PRDGS_2026Q3": "2026-12-31",
+  "tespit_AGESA_2026Q3": {
+    "fiyat": 221.0,
+    "tarih": "31.12.2026"
+  },
+  "tespit_GIPTA_2026Q3": {
+    "fiyat": 21.5,
+    "tarih": "31.12.2026"
+  },
+  "tespit_MNDRS_2026Q3": {
+    "fiyat": 7.68,
+    "tarih": "31.12.2026"
   }
 }

@@ -13,13 +13,6 @@
     "teknik_durum": "DİPTE / ALIM BÖLGESİ",
     "oncelik_etiket": "1. ÖNCELİKLİ ALIM"
   },
-  "MNDRS": {
-    "bilanco_puan": 6,
-    "excel_puan": 15.0,
-    "marj_senaryo": "Süper Büyüme (Kâr+Marj↑)",
-    "teknik_durum": "DİPTE / ALIM BÖLGESİ",
-    "oncelik_etiket": "1. ÖNCELİKLİ ALIM"
-  },
   "AGHOL": {
     "bilanco_puan": 7,
     "excel_puan": 15.0,
@@ -50,7 +43,7 @@
   },
   "TAVHL": {
     "bilanco_puan": 7,
-    "excel_puan": 2.27,
+    "excel_puan": 2.25,
     "marj_senaryo": "Süper Büyüme (Kâr+Marj↑)",
     "teknik_durum": "DİPTE / ALIM BÖLGESİ",
     "oncelik_etiket": "1. ÖNCELİKLİ ALIM"
@@ -83,6 +76,20 @@
     "teknik_durum": "DİPTE / ALIM BÖLGESİ",
     "oncelik_etiket": "2. İZLEME LİSTESİ"
   },
+  "GOLTS": {
+    "bilanco_puan": 7,
+    "excel_puan": 15.0,
+    "marj_senaryo": "Süper Büyüme (Kâr+Marj↑)",
+    "teknik_durum": "DİPTE / ALIM BÖLGESİ",
+    "oncelik_etiket": "2. İZLEME LİSTESİ"
+  },
+  "RGYAS": {
+    "bilanco_puan": 6,
+    "excel_puan": 15.0,
+    "marj_senaryo": "Süper Büyüme (Kâr+Marj↑)",
+    "teknik_durum": "DİPTE / ALIM BÖLGESİ",
+    "oncelik_etiket": "2. İZLEME LİSTESİ"
+  },
   "GUBRF": {
     "bilanco_puan": 7,
     "excel_puan": 15.0,
@@ -95,6 +102,13 @@
     "excel_puan": 15.0,
     "marj_senaryo": "Süper Büyüme (Kâr+Marj↑)",
     "teknik_durum": "DİPTE / ALIM BÖLGESİ",
+    "oncelik_etiket": "2. İZLEME LİSTESİ"
+  },
+  "TUPRS": {
+    "bilanco_puan": 6,
+    "excel_puan": 15.0,
+    "marj_senaryo": "Süper Büyüme (Kâr+Marj↑)",
+    "teknik_durum": "TRENDDE (İZLE)",
     "oncelik_etiket": "2. İZLEME LİSTESİ"
   },
   "AKSGY": {
@@ -125,13 +139,6 @@
     "teknik_durum": "DÜŞÜŞ / DİP ARAYIŞI",
     "oncelik_etiket": "2. İZLEME LİSTESİ"
   },
-  "RGYAS": {
-    "bilanco_puan": 6,
-    "excel_puan": 15.0,
-    "marj_senaryo": "Süper Büyüme (Kâr+Marj↑)",
-    "teknik_durum": "DİPTE / ALIM BÖLGESİ",
-    "oncelik_etiket": "2. İZLEME LİSTESİ"
-  },
   "TCELL": {
     "bilanco_puan": 6,
     "excel_puan": 15.0,
@@ -140,13 +147,6 @@
     "oncelik_etiket": "2. İZLEME LİSTESİ"
   },
   "THYAO": {
-    "bilanco_puan": 6,
-    "excel_puan": 15.0,
-    "marj_senaryo": "Süper Büyüme (Kâr+Marj↑)",
-    "teknik_durum": "TRENDDE (İZLE)",
-    "oncelik_etiket": "2. İZLEME LİSTESİ"
-  },
-  "TUPRS": {
     "bilanco_puan": 6,
     "excel_puan": 15.0,
     "marj_senaryo": "Süper Büyüme (Kâr+Marj↑)",
@@ -179,6 +179,13 @@
     "excel_puan": -10.0,
     "marj_senaryo": "Dönüşüm (Asıl Kâr Artıyor)",
     "teknik_durum": "TRENDDE (İZLE)",
+    "oncelik_etiket": "2. İZLEME LİSTESİ"
+  },
+  "GIPTA": {
+    "bilanco_puan": 6,
+    "excel_puan": -10.0,
+    "marj_senaryo": "Dönüşüm (Asıl Kâr Artıyor)",
+    "teknik_durum": "DİPTE / ALIM BÖLGESİ",
     "oncelik_etiket": "2. İZLEME LİSTESİ"
   },
   "AKFIS": {
