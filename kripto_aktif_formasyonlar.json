@@ -21,17 +21,6 @@
     "msg_id": 256,
     "tarih": "2026-12-28 16:54"
   },
-  "HBARUSDT_1h_LONG": {
-    "sembol": "HBARUSDT",
-    "periyot": "1h",
-    "yon": "LONG",
-    "formasyon": "Alçalan Kama",
-    "giris": 0.04522,
-    "hedef": 0.048195499999999995,
-    "stop": 0.04440604,
-    "msg_id": 257,
-    "tarih": "2026-12-28 16:54"
-  },
   "SNDKBUSDT_1h_LONG": {
     "sembol": "SNDKBUSDT",
     "periyot": "1h",
@@ -67,19 +56,6 @@
     "stop": 0.7849807999999999,
     "msg_id": 264,
     "tarih": "2026-12-28 17:44"
-  },
-  "XPLUSDT_1h_LONG": {
-    "sembol": "XPLUSDT",
-    "periyot": "1h",
-    "yon": "LONG",
-    "formasyon": "Düşen Trend Kırılımı",
-    "giris": 0.02321,
-    "hedef": 0.024571400000000004,
-    "stop": 0.024375,
-    "msg_id": 267,
-    "tarih": "2026-12-28 18:38",
-    "maliyete_cekildi": true,
-    "hedef_gecildi": true
   },
   "XPLUSDT_4h_LONG": {
     "sembol": "XPLUSDT",
@@ -181,9 +157,10 @@
     "formasyon": "Fib Tepe Reddi SHORT",
     "giris": 1.83,
     "hedef": 1.6663000000000001,
-    "stop": 1.88124,
+    "stop": 1.83,
     "msg_id": 590,
-    "tarih": "2026-12-30 10:57"
+    "tarih": "2026-12-30 10:57",
+    "maliyete_cekildi": true
   },
   "ENAUSDT_4h_LONG": {
     "sembol": "ENAUSDT",
@@ -218,17 +195,6 @@
     "msg_id": 593,
     "tarih": "2026-12-30 10:57"
   },
-  "ANTBUSDT_1h_SHORT": {
-    "sembol": "ANTBUSDT",
-    "periyot": "1h",
-    "yon": "SHORT",
-    "formasyon": "İkili Tepe",
-    "giris": 150.07,
-    "hedef": 139.67999999999998,
-    "stop": 152.77125999999998,
-    "msg_id": 639,
-    "tarih": "2026-12-30 18:38"
-  },
   "KORUBUSDT_4h_SHORT": {
     "sembol": "KORUBUSDT",
     "periyot": "4h",
@@ -249,17 +215,6 @@
     "hedef": 3.20425,
     "stop": 3.674072,
     "msg_id": 641,
-    "tarih": "2026-12-30 18:38"
-  },
-  "MONUSDT_4h_LONG": {
-    "sembol": "MONUSDT",
-    "periyot": "4h",
-    "yon": "LONG",
-    "formasyon": "İkili Dip",
-    "giris": 0.009466,
-    "hedef": 0.01043,
-    "stop": 0.009200952,
-    "msg_id": 642,
     "tarih": "2026-12-30 18:38"
   },
   "AEROUSDT_1h_SHORT": {
