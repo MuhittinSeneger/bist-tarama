@@ -262,22 +262,23 @@ def hisse_analiz_et(sembol, hafiza_sozluk, xu100_20g=0.0):
             info = {}
 
         # 1. Fiyat, Teknik Konum ve Akıllı Para (Hacim) Analizi
-        hist = tk.history(period="3mo", interval="1d")
-        if hist is None or hist.empty or len(hist) < 22:
+        hist = tk.history(period="6mo", interval="1d")
+        if hist is None or hist.empty or len(hist) < 30:
             if sembol == "THYAO":
-                print(f"[TESHIS-THYAO] hist bos veya kisa: {len(hist) if hist is not None else 'None'}", flush=True)
+                print(f"[TESHIS-THYAO] 1-hist bos: {type(hist)} len={len(hist) if hist is not None else 0}", flush=True)
             return None
 
         c_col = next((c for c in hist.columns if str(c).lower() in ("close", "kapanis", "kapanış")), None)
         v_col = next((c for c in hist.columns if str(c).lower() in ("volume", "hacim")), None)
         if not c_col:
             if sembol == "THYAO":
-                print(f"[TESHIS-THYAO] close kolonu yok: {list(hist.columns)}", flush=True)
+                print(f"[TESHIS-THYAO] 2-c_col yok: {list(hist.columns)}", flush=True)
             return None
         closes = pd.to_numeric(hist[c_col], errors="coerce").dropna()
-        if len(closes) < 22:
+        if len(closes) < 30:
+            if sembol == "THYAO":
+                print(f"[TESHIS-THYAO] 3-closes kisa: {len(closes)}", flush=True)
             return None
-
 
         fiyat = float(closes.iloc[-1])
         if fiyat <= 0:
@@ -317,28 +318,10 @@ def hisse_analiz_et(sembol, hafiza_sozluk, xu100_20g=0.0):
         cf_df = _tablo_al(tk, ["quarterly_cashflow", "cashflow"])
 
         if inc_df is None or bal_df is None:
+            if sembol == "THYAO":
+                print(f"[TESHIS-THYAO] 4-mali tablo bos: inc={inc_df is not None} bal={bal_df is not None}", flush=True)
             return None
 
-        donem_cols = [str(c)[:10] for c in inc_df.columns]
-        son_donem = donem_cols[0] if donem_cols else "Bilinmiyor"
-        aciklanma_etiket, kap_yeni_is, pay_devri_var = _haber_ve_bilanco_tara(tk, sembol, son_donem, hafiza_sozluk)
-
-        satislar = _kalem_serisi(inc_df, ["hasilat", "satis gelir", "revenue", "total revenue", "sales"])
-        net_kar = _kalem_serisi(inc_df, ["donem net kar", "ana ortaklik", "net income", "net profit"])
-        esas_faal_kar = _kalem_serisi(inc_df, ["esas faaliyet kar", "operating income", "ebit"])
-        brut_kar = _kalem_serisi(inc_df, ["brut kar", "gross profit"])
-        faal_gider = _kalem_serisi(inc_df, ["faaliyet gider", "operating expense", "genel yonetim"])
-        favok = _kalem_serisi(inc_df, ["favok", "ebitda"])
-        hbk = _kalem_serisi(inc_df, ["hisse basina", "eps", "basic eps"])
-
-        ozkaynak = _kalem_serisi(bal_df, ["ozkaynak", "ozsermaye", "stockholders equity", "total equity"])
-        odenmis_sermaye = _kalem_serisi(bal_df, ["odenmis sermaye", "common stock", "share capital"])
-        kv_borc = _kalem_serisi(bal_df, ["kisa vadeli yukumluluk", "current liabilities"])
-        nakit = _kalem_serisi(bal_df, ["nakit ve nakit benzer", "cash and cash equivalents"])
-        toplam_borc = _kalem_serisi(bal_df, ["toplam borc", "finansal borc", "total debt"])
-
-        isletme_nakit = _kalem_serisi(cf_df, ["isletme faaliyet", "operating cash flow"])
-        yatirim_harcama = _kalem_serisi(cf_df, ["yatirim faaliyet", "capital expenditure", "capex"])
 
         if not net_kar or not ozkaynak or ozkaynak[0] <= 0:
             return None
