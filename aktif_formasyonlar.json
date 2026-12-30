@@ -579,5 +579,15 @@
     "stop": 16.07,
     "yon": "YUKARI",
     "tarih": "2026-12-30"
+  },
+  "XU100_1d": {
+    "sembol": "XU100",
+    "periyot": "1d",
+    "formasyon": "Fib Dip Bölgesi AL",
+    "giris_fiyat": 11534.9,
+    "hedef": 13107.51,
+    "stop": 11073.5,
+    "yon": "YUKARI",
+    "tarih": "2026-12-30"
   }
 }
