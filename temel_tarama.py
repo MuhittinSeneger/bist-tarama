@@ -1,5 +1,6 @@
 import json
 import os
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
@@ -25,6 +26,8 @@ HAFIZA_DOSYASI = "bilanco_tespit_hafiza.json"
 EXCEL_DOSYASI = "BIST_Temel_Bilanco_Analizi.xlsx"
 GORSEL_1 = "temel_aciklanan_liderler.png"
 GORSEL_2 = "temel_beklenti_radari.png"
+
+HAFIZA_LOCK = threading.Lock()
 
 HARIC_ENDEKS = {
     "XU030", "XU050", "XU100", "XBANK", "XUSIN", "XUMAL",
@@ -132,17 +135,19 @@ def _bilanco_aciklanma_tarihi_bul(tk, sembol, son_donem, hafiza_sozluk):
     except Exception:
         pass
 
-    tarih_key = f"tarih_{sembol}_{son_donem}"
-    if bulunan_tarih:
-        hafiza_sozluk[tarih_key] = bulunan_tarih.strftime("%Y-%m-%d")
-    elif tarih_key in hafiza_sozluk:
-        try:
-            bulunan_tarih = datetime.strptime(hafiza_sozluk[tarih_key], "%Y-%m-%d").date()
-        except Exception:
-            bulunan_tarih = bugun
-    else:
-        hafiza_sozluk[tarih_key] = bugun.strftime("%Y-%m-%d")
-        return "YENİ TESPİT"
+    donem_kisa = str(son_donem)[:7]
+    tarih_key = f"tarih_{sembol}_{donem_kisa}"
+    with HAFIZA_LOCK:
+        if bulunan_tarih:
+            hafiza_sozluk[tarih_key] = bulunan_tarih.strftime("%Y-%m-%d")
+        elif tarih_key in hafiza_sozluk:
+            try:
+                bulunan_tarih = datetime.strptime(hafiza_sozluk[tarih_key], "%Y-%m-%d").date()
+            except Exception:
+                bulunan_tarih = bugun
+        else:
+            hafiza_sozluk[tarih_key] = bugun.strftime("%Y-%m-%d")
+            return "YENİ TESPİT"
 
     gun_farki = (bugun - bulunan_tarih).days
     if gun_farki <= 0:
@@ -154,6 +159,7 @@ def _bilanco_aciklanma_tarihi_bul(tk, sembol, son_donem, hafiza_sozluk):
 
 def hisse_analiz_et(sembol, hafiza_sozluk):
     try:
+        time.sleep(0.35)
         tk = bp.Ticker(sembol)
         info = {}
         try:
@@ -333,6 +339,7 @@ def hisse_analiz_et(sembol, hafiza_sozluk):
             beklenti_puani += 1.5
         if marj_artiyor and not tek_seferlik_mi:
             beklenti_puani += 2.0
+
         nedenler = []
         if len(net_kar) >= 3 and net_kar[0] > net_kar[1] > net_kar[2]:
             nedenler.append("2Ç Kâr İvmesi")
@@ -399,6 +406,7 @@ def hisse_analiz_et(sembol, hafiza_sozluk):
             "excel_puan": excel_toplam_puan,
             "marj_senaryo": marj_senaryo,
             "beklenti_puani": round(beklenti_puani + bilanco_puan * 0.5, 1),
+            "beklenti_nedeni": beklenti_nedeni,
             "genel_skor": genel_skor,
             "teknik_durum": teknik_durum,
             "teknik_ikon": teknik_ikon,
@@ -477,21 +485,24 @@ def gorsel_tablo_ciz(baslik, alt_baslik, satirlar, kolon_basliklari, dosya_adi, 
 
     fig.savefig(dosya_adi, dpi=160, bbox_inches="tight", facecolor="#060b19")
     plt.close(fig)
+
 def _tespit_performans_hesapla(sembol, donem, guncel_fiyat, hafiza_sozluk):
-    key = f"tespit_{sembol}_{donem}"
-    bugun_str = tr_simdi().strftime("%d.%m")
-    if key not in hafiza_sozluk:
-        hafiza_sozluk[key] = {"fiyat": guncel_fiyat, "tarih": bugun_str}
-        return guncel_fiyat, 0.0, f"{guncel_fiyat:.2f} -> {guncel_fiyat:.2f} (YENİ)"
-    tespit_fiyat = float(hafiza_sozluk[key].get("fiyat", guncel_fiyat))
-    deg_pct = ((guncel_fiyat - tespit_fiyat) / tespit_fiyat * 100.0) if tespit_fiyat > 0 else 0.0
-    return tespit_fiyat, round(deg_pct, 2), f"{tespit_fiyat:.2f} -> {guncel_fiyat:.2f} (%{deg_pct:+.1f})"
+    donem_kisa = str(donem)[:7]
+    key = f"tespit_{sembol}_{donem_kisa}"
+    bugun_str = tr_simdi().strftime("%d.%m.%Y")
+    with HAFIZA_LOCK:
+        if key not in hafiza_sozluk:
+            hafiza_sozluk[key] = {"fiyat": guncel_fiyat, "tarih": bugun_str}
+            return guncel_fiyat, 0.0, f"{guncel_fiyat:.2f} -> {guncel_fiyat:.2f} (YENİ)"
+        tespit_fiyat = float(hafiza_sozluk[key].get("fiyat", guncel_fiyat))
+        deg_pct = ((guncel_fiyat - tespit_fiyat) / tespit_fiyat * 100.0) if tespit_fiyat > 0 else 0.0
+        return tespit_fiyat, round(deg_pct, 2), f"{tespit_fiyat:.2f} -> {guncel_fiyat:.2f} (%{deg_pct:+.1f})"
 
 def renkli_excel_olustur(aciklanan_list, bekleyen_list, tum_list, dosya_yolu):
-    def _df_hazirla(kaynak):
+    def _df_hazirla(kaynak, beklenti_sayfasi=False):
         satirlar = []
         for x in kaynak:
-            satirlar.append({
+            satir = {
                 "Öncelik Kategorisi": x["oncelik_etiket"],
                 "Hisse": x["sembol"],
                 "Bilanço Dönemi": x["son_donem"][:7],
@@ -503,6 +514,11 @@ def renkli_excel_olustur(aciklanan_list, bekleyen_list, tum_list, dosya_yolu):
                 "Prim Potansiyeli (%)": x["potansiyel_pct"],
                 "Bedelsiz Potansiyeli (%)": x["bedelsiz_pct"],
                 "Bilanço Puanı (12)": x["bilanco_puan"],
+            }
+            if beklenti_sayfasi:
+                satir["Beklenti Puanı"] = x["beklenti_puani"]
+                satir["Beklenti Kaynağı"] = x.get("beklenti_nedeni", "Bilanço Gücü")
+            satir.update({
                 "Faaliyet Kâr Durumu": x["marj_senaryo"],
                 "F/K": x["fk"] if x["fk"] > 0 else "-",
                 "PD/DD": x["pddd"],
@@ -511,15 +527,16 @@ def renkli_excel_olustur(aciklanan_list, bekleyen_list, tum_list, dosya_yolu):
                 "RSI (14)": x["rsi"],
                 "Toplam Skor": x["genel_skor"],
             })
-
+            satirlar.append(satir)
         return pd.DataFrame(satirlar)
 
     with pd.ExcelWriter(dosya_yolu, engine="openpyxl") as writer:
-        df1 = _df_hazirla(aciklanan_list)
-        df2 = _df_hazirla(bekleyen_list)
-        df3 = _df_hazirla(tum_list)
+        onayli_aciklanan = [x for x in aciklanan_list if x["oncelik_grup"] in (1, 2)]
+        df1 = _df_hazirla(onayli_aciklanan, beklenti_sayfasi=False)
+        df2 = _df_hazirla(bekleyen_list, beklenti_sayfasi=True)
+        df3 = _df_hazirla(tum_list, beklenti_sayfasi=False)
 
-        df1.to_excel(writer, sheet_name="1_Oncelikli_Alim_Listesi", index=False)
+        df1.to_excel(writer, sheet_name="1_Bilancosu_Aciklananlar", index=False)
         df2.to_excel(writer, sheet_name="2_Bilanco_Beklenti_Radari", index=False)
         df3.to_excel(writer, sheet_name="3_Tum_BIST_Tam_Liste", index=False)
 
@@ -533,14 +550,12 @@ def renkli_excel_olustur(aciklanan_list, bekleyen_list, tum_list, dosya_yolu):
             ws = writer.sheets[sheet_name]
             ws.freeze_panes = "A2"
 
-            # 1. Başlık satırını biçimlendir
             for col_idx in range(1, ws.max_column + 1):
                 cell = ws.cell(row=1, column=col_idx)
                 cell.fill = header_fill
                 cell.font = header_font
                 cell.alignment = Alignment(horizontal="center", vertical="center")
 
-            # 2. Tüm satırı ilgili öncelik kategorisi rengiyle boya
             for row_idx in range(2, ws.max_row + 1):
                 kat_val = str(ws.cell(row=row_idx, column=1).value or "")
                 if "1. ÖNCELİKLİ" in kat_val:
@@ -556,29 +571,11 @@ def renkli_excel_olustur(aciklanan_list, bekleyen_list, tum_list, dosya_yolu):
                     if col_idx in (1, 2):
                         c.font = Font(bold=True)
 
-            # 3. Sütun genişliklerini otomatik ayarla
             for col_idx in range(1, ws.max_column + 1):
                 max_len = max(
                     len(str(ws.cell(row=r, column=col_idx).value or ""))
                     for r in range(1, ws.max_row + 1)
                 )
-                ws.column_dimensions[get_column_letter(col_idx)].width = min(max_len + 4, 32)
-
-
-                max_len = len(str(cell.value or ""))
-                for row_idx in range(2, ws.max_row + 1):
-                    val = ws.cell(row=row_idx, column=col_idx).value
-                    max_len = max(max_len, len(str(val or "")))
-                    if col_idx == 1:
-                        s_val = str(val or "")
-                        c_cell = ws.cell(row=row_idx, column=1)
-                        c_cell.font = Font(bold=True)
-                        if "1. ÖNCELİKLİ" in s_val:
-                            c_cell.fill = green_fill
-                        elif "2. İZLEME" in s_val:
-                            c_cell.fill = yellow_fill
-                        else:
-                            c_cell.fill = red_fill
                 ws.column_dimensions[get_column_letter(col_idx)].width = min(max_len + 4, 32)
 
 def telegram_dosya_gonder(dosya_yolu, caption):
@@ -608,7 +605,7 @@ def main():
     print(f"[TEMEL-TARAMA] Taranacak BIST hisse sayısı: {len(hisseler)}", flush=True)
 
     sonuclar = []
-    with ThreadPoolExecutor(max_workers=6) as ex:
+    with ThreadPoolExecutor(max_workers=2) as ex:
         futs = {ex.submit(hisse_analiz_et, s, hafiza): s for s in hisseler}
         for fut in as_completed(futs):
             res = fut.result()
@@ -651,7 +648,6 @@ def main():
     bekleyenler.sort(key=lambda x: (x["oncelik_grup"], -x["beklenti_puani"], -x["genel_skor"]))
     tum_sirali = sorted(sonuclar, key=lambda x: (x["oncelik_grup"], -x["genel_skor"]))
 
-
     top_aciklanan = [x for x in aciklananlar if x.get("potansiyel_pct", 0) > 0][:18]
     kolonlar_1 = ["HİSSE • AÇIKLANMA", "TESPİT -> GÜNCEL", "BİLANÇO", "F/K | PD/DD", "FAALİYET KÂR DURUMU", "HEDEF EDER (POT.)", "TEKNİK KONUM", "SKOR | RSI"]
     rows_1 = []
@@ -670,7 +666,6 @@ def main():
             (f"{x['teknik_ikon']} {x['teknik_durum']}", "#ffffff", t_bg),
             (f"{x['genel_skor']:.1f} | {x['rsi']:.0f}", "#4ade80", None),
         ])
-
 
     gorsel_tablo_ciz(
         baslik="BİLANÇOSU AÇIKLANAN TEMEL ANALİZ LİDERLERİ (SAYFA 1/2)",
@@ -702,8 +697,6 @@ def main():
             (f"{x['teknik_ikon']} {x['teknik_durum']}", "#ffffff", t_bg),
             (f"{x['genel_skor']:.1f} | {x['rsi']:.0f}", "#c084fc", None),
         ])
-
-
 
     gorsel_tablo_ciz(
         baslik="BİLANÇO BEKLENTİ RADARI — GELECEK ÇEYREK ÖNGÖRÜ LİSTESİ (SAYFA 2/2)",
