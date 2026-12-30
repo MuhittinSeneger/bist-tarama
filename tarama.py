@@ -2117,8 +2117,8 @@ def gun_sonu_raporu_gonder(aktifler, ozet):
             "Hafta Boyunca Tamamlanan Tüm Formasyon İşlemlerinin Net Performans Özeti",
             ist_h,
         ):
-            telegram_foto(PERYODIK_GORSEL_DOSYASI, "📅 *MSNGR
-         HAFTALIK BIST FORMASYON PERFORMANS KARNESİ*")
+         telegram_foto(PERYODIK_GORSEL_DOSYASI, "📅 *MSNGR HAFTALIK BIST FORMASYON PERFORMANS KARNESİ*")
+
             ozet["haftalik_gonderildi"] = True
 
     yarin_dt = bugun_dt + timedelta(days=1)
@@ -2520,6 +2520,7 @@ def ana_calistir():
             telegram_foto(ACILIS_GORSEL, "🔔 *MSNGR SEANS AÇILIŞ & GÜN İÇİ YOL HARİTASI*")
             ozet["acilis_gonderildi"] = True
 
+
     # Tum sembollerin verilerini paralel cek
     veri_onbellek = {}
     if df_xu100_1d is not None:
@@ -2658,13 +2659,14 @@ def ana_calistir():
                     ozet["yeni"].append(f"#{sem} [{PERIYOT_KISA.get(per, per)}] {f_ad} ({fiyat:.2f})")
 
                     
-    # 5. Kazanan Kombinasyon Top 5 Kartlari, Canli Takip ve Otomatik Excel
-    tarama_raporu_ve_zirve_takip(tum_strateji_sonuclari, veri_onbellek)
-
-    # 6. Gun Sonu Formasyon Performans Karnesi (18:10 Sonrasi)
+    # 5. Gun Sonu Formasyon & Tarama Karneleri (18:10 Sonrasi)
     if dk_toplam >= 1090 and not ozet.get("rapor_gonderildi"):
         gun_sonu_raporu_gonder(aktifler, ozet)
         ozet["rapor_gonderildi"] = True
+
+    # 6. Kazanan Kombinasyon Top 5 Kartlari ve Canli Takip
+    tarama_raporu_ve_zirve_takip(tum_strateji_sonuclari, veri_onbellek)
+
 
     json_kaydet(TAKIP_DOSYASI, aktifler)
     json_kaydet(OZET_DOSYASI, ozet)
