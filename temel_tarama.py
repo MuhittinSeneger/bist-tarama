@@ -714,6 +714,7 @@ def renkli_excel_olustur(aciklanan_list, bekleyen_list, tum_list, beklenti_donem
                     if col_idx in (1, 2):
                         c.font = Font(bold=True)
 
+
             for col_idx in range(1, ws.max_column + 1):
                 max_len = max(
                     len(str(ws.cell(row=r, column=col_idx).value or ""))
