@@ -177,32 +177,19 @@ def tedbirli_hisseleri_al() -> set:
 
 def sembol_listesi_al():
     kodlar = set()
-    # 1. borsapy sirketler/hisseler tablosundan sadece YILDIZ ve ANA PAZAR sec
     for fn_name in ("companies", "all_stocks", "bist_tickers", "tickers", "symbols"):
         fn = getattr(bp, fn_name, None)
         if callable(fn):
             try:
                 raw = fn()
-                if isinstance(raw, pd.DataFrame) and not raw.empty:
-                    # Tum metin kolonlarinda YILDIZ veya ANA gecen satirlari bul
-                    maske = pd.Series(False, index=raw.index)
-                    for col in raw.columns:
-                        s_col = raw[col].astype(str).str.upper()
-                        if s_col.str.contains("YILDIZ|ANA", na=False).any():
-                            maske = maske | s_col.str.contains("YILDIZ|ANA", na=False)
-                    if maske.any():
-                        _kodlari_topla(raw[maske], kodlar)
-                    else:
-                        _kodlari_topla(raw, kodlar)
-                elif raw is not None:
+                if raw is not None:
                     _kodlari_topla(raw, kodlar)
-                if len(kodlar) >= 200:
+                if len(kodlar) >= 450:
                     break
             except Exception:
                 pass
 
-    # 2. Yedek: Eger liste 150 altinda kalirsa XU100 + XU030 + XUTUM uzerinden likit hisseleri al
-    if len(kodlar) < 150 and hasattr(bp, "Index"):
+    if len(kodlar) < 450 and hasattr(bp, "Index"):
         for endeks in ("XUTUM", "XU100", "XU030"):
             try:
                 idx_obj = bp.Index(endeks)
@@ -211,18 +198,14 @@ def sembol_listesi_al():
                         val = getattr(idx_obj, attr)
                         _kodlari_topla(val() if callable(val) else val, kodlar)
                         break
-                if len(kodlar) >= 200:
-                    break
             except Exception:
                 pass
 
     tedbirli_set = tedbirli_hisseleri_al()
     hisseler = sorted(k for k in kodlar if k not in ENDEKSLER and k not in tedbirli_set)
     semboller = list(ENDEKSLER) + hisseler
-    print(f"[INFO] Taranacak sembol sayısı (Yıldız+Ana Pazar): {len(semboller)} (Tedbirli elenen: {len(tedbirli_set)})", flush=True)
+    print(f"[INFO] Taranacak sembol sayısı (Tüm BIST): {len(semboller)} (Tedbirli elenen: {len(tedbirli_set)})", flush=True)
     return semboller, len(tedbirli_set)
-
-
 
 def df_normalize(df):
     if df is None or df.empty:
@@ -281,7 +264,7 @@ def periyot_gercek_mi(df, periyot):
     except Exception:
         return True
 
-def veri_cek(sembol, periyot, deneme=2, tail_limit=BAR_SAYISI):
+def veri_cek(sembol, periyot, deneme=3, tail_limit=BAR_SAYISI):
     gecmis = PERIYOT_GECMIS.get(periyot, "1y")
     for i in range(deneme):
         try:
@@ -2539,7 +2522,7 @@ def ana_calistir():
             sonuc_map[(sem, "4h")] = d_4h
         return sonuc_map
 
-    with ThreadPoolExecutor(max_workers=20) as ex:
+    with ThreadPoolExecutor(max_workers=12) as ex:
         futures = [ex.submit(_sembol_veri_topla, s) for s in semboller]
         for fut in as_completed(futures):
             try:
@@ -2659,17 +2642,27 @@ def ana_calistir():
                     ozet["yeni"].append(f"#{sem} [{PERIYOT_KISA.get(per, per)}] {f_ad} ({fiyat:.2f})")
 
                     
-    # 5. Gun Sonu Formasyon & Tarama Karneleri (18:10 Sonrasi)
-    if dk_toplam >= 1090 and not ozet.get("rapor_gonderildi"):
+        # 5. Gun Sonu Formasyon & Tarama Karneleri (18:10 Sonrasi veya Manuel Test)
+    if (dk_toplam >= 1090 and not ozet.get("rapor_gonderildi")) or manuel_mi:
         gun_sonu_raporu_gonder(aktifler, ozet)
         ozet["rapor_gonderildi"] = True
 
     # 6. Kazanan Kombinasyon Top 5 Kartlari ve Canli Takip
     tarama_raporu_ve_zirve_takip(tum_strateji_sonuclari, veri_onbellek)
 
+    json_kaydet(TAKIP_DOSYASI, aktifler)
+    json_kaydet(OZET_DOSYASI, ozet)
+
+if __name__ == "__main__":
+    ana_calistir()
+
 
     json_kaydet(TAKIP_DOSYASI, aktifler)
     json_kaydet(OZET_DOSYASI, ozet)
+
+if __name__ == "__main__":
+    ana_calistir()
+
 
 if __name__ == "__main__":
     ana_calistir()
