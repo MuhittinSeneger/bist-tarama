@@ -1,1 +1,191 @@
-{ }
+{
+  "LOGO": {
+    "bilanco_puan": 8,
+    "excel_puan": 15.0,
+    "marj_senaryo": "Süper Büyüme (Kâr+Marj↑)",
+    "teknik_durum": "DİPTE / ALIM BÖLGESİ",
+    "oncelik_etiket": "1. ÖNCELİKLİ ALIM"
+  },
+  "OZSUB": {
+    "bilanco_puan": 8,
+    "excel_puan": 14.77,
+    "marj_senaryo": "Süper Büyüme (Kâr+Marj↑)",
+    "teknik_durum": "DİPTE / ALIM BÖLGESİ",
+    "oncelik_etiket": "1. ÖNCELİKLİ ALIM"
+  },
+  "MNDRS": {
+    "bilanco_puan": 6,
+    "excel_puan": 15.0,
+    "marj_senaryo": "Süper Büyüme (Kâr+Marj↑)",
+    "teknik_durum": "DİPTE / ALIM BÖLGESİ",
+    "oncelik_etiket": "1. ÖNCELİKLİ ALIM"
+  },
+  "AGHOL": {
+    "bilanco_puan": 7,
+    "excel_puan": 15.0,
+    "marj_senaryo": "Süper Büyüme (Kâr+Marj↑)",
+    "teknik_durum": "DİPTE / ALIM BÖLGESİ",
+    "oncelik_etiket": "1. ÖNCELİKLİ ALIM"
+  },
+  "SISE": {
+    "bilanco_puan": 6,
+    "excel_puan": 15.0,
+    "marj_senaryo": "Süper Büyüme (Kâr+Marj↑)",
+    "teknik_durum": "DİPTE / ALIM BÖLGESİ",
+    "oncelik_etiket": "1. ÖNCELİKLİ ALIM"
+  },
+  "MERIT": {
+    "bilanco_puan": 6,
+    "excel_puan": 5.24,
+    "marj_senaryo": "Süper Büyüme (Kâr+Marj↑)",
+    "teknik_durum": "DİPTE / ALIM BÖLGESİ",
+    "oncelik_etiket": "1. ÖNCELİKLİ ALIM"
+  },
+  "KCHOL": {
+    "bilanco_puan": 6,
+    "excel_puan": 6.87,
+    "marj_senaryo": "Süper Büyüme (Kâr+Marj↑)",
+    "teknik_durum": "DİPTE / ALIM BÖLGESİ",
+    "oncelik_etiket": "1. ÖNCELİKLİ ALIM"
+  },
+  "TAVHL": {
+    "bilanco_puan": 7,
+    "excel_puan": 2.27,
+    "marj_senaryo": "Süper Büyüme (Kâr+Marj↑)",
+    "teknik_durum": "DİPTE / ALIM BÖLGESİ",
+    "oncelik_etiket": "1. ÖNCELİKLİ ALIM"
+  },
+  "EGEEN": {
+    "bilanco_puan": 7,
+    "excel_puan": -4.29,
+    "marj_senaryo": "Süper Büyüme (Kâr+Marj↑)",
+    "teknik_durum": "DİPTE / ALIM BÖLGESİ",
+    "oncelik_etiket": "1. ÖNCELİKLİ ALIM"
+  },
+  "SONME": {
+    "bilanco_puan": 6,
+    "excel_puan": -7.2,
+    "marj_senaryo": "Dönüşüm (Asıl Kâr Artıyor)",
+    "teknik_durum": "DİPTE / ALIM BÖLGESİ",
+    "oncelik_etiket": "1. ÖNCELİKLİ ALIM"
+  },
+  "AHSGY": {
+    "bilanco_puan": 8,
+    "excel_puan": 15.0,
+    "marj_senaryo": "Süper Büyüme (Kâr+Marj↑)",
+    "teknik_durum": "TRENDDE (İZLE)",
+    "oncelik_etiket": "2. İZLEME LİSTESİ"
+  },
+  "AEFES": {
+    "bilanco_puan": 7,
+    "excel_puan": 15.0,
+    "marj_senaryo": "Süper Büyüme (Kâr+Marj↑)",
+    "teknik_durum": "DİPTE / ALIM BÖLGESİ",
+    "oncelik_etiket": "2. İZLEME LİSTESİ"
+  },
+  "GUBRF": {
+    "bilanco_puan": 7,
+    "excel_puan": 15.0,
+    "marj_senaryo": "Süper Büyüme (Kâr+Marj↑)",
+    "teknik_durum": "DİPTE / ALIM BÖLGESİ",
+    "oncelik_etiket": "2. İZLEME LİSTESİ"
+  },
+  "TRGYO": {
+    "bilanco_puan": 7,
+    "excel_puan": 15.0,
+    "marj_senaryo": "Süper Büyüme (Kâr+Marj↑)",
+    "teknik_durum": "DİPTE / ALIM BÖLGESİ",
+    "oncelik_etiket": "2. İZLEME LİSTESİ"
+  },
+  "AKSGY": {
+    "bilanco_puan": 6,
+    "excel_puan": 15.0,
+    "marj_senaryo": "Süper Büyüme (Kâr+Marj↑)",
+    "teknik_durum": "DİPTE / ALIM BÖLGESİ",
+    "oncelik_etiket": "2. İZLEME LİSTESİ"
+  },
+  "KRDMA": {
+    "bilanco_puan": 6,
+    "excel_puan": 15.0,
+    "marj_senaryo": "Süper Büyüme (Kâr+Marj↑)",
+    "teknik_durum": "DÜŞÜŞ / DİP ARAYIŞI",
+    "oncelik_etiket": "2. İZLEME LİSTESİ"
+  },
+  "KRDMB": {
+    "bilanco_puan": 6,
+    "excel_puan": 15.0,
+    "marj_senaryo": "Süper Büyüme (Kâr+Marj↑)",
+    "teknik_durum": "DİPTE / ALIM BÖLGESİ",
+    "oncelik_etiket": "2. İZLEME LİSTESİ"
+  },
+  "KRDMD": {
+    "bilanco_puan": 6,
+    "excel_puan": 15.0,
+    "marj_senaryo": "Süper Büyüme (Kâr+Marj↑)",
+    "teknik_durum": "DÜŞÜŞ / DİP ARAYIŞI",
+    "oncelik_etiket": "2. İZLEME LİSTESİ"
+  },
+  "RGYAS": {
+    "bilanco_puan": 6,
+    "excel_puan": 15.0,
+    "marj_senaryo": "Süper Büyüme (Kâr+Marj↑)",
+    "teknik_durum": "DİPTE / ALIM BÖLGESİ",
+    "oncelik_etiket": "2. İZLEME LİSTESİ"
+  },
+  "TCELL": {
+    "bilanco_puan": 6,
+    "excel_puan": 15.0,
+    "marj_senaryo": "Süper Büyüme (Kâr+Marj↑)",
+    "teknik_durum": "DİPTE / ALIM BÖLGESİ",
+    "oncelik_etiket": "2. İZLEME LİSTESİ"
+  },
+  "THYAO": {
+    "bilanco_puan": 6,
+    "excel_puan": 15.0,
+    "marj_senaryo": "Süper Büyüme (Kâr+Marj↑)",
+    "teknik_durum": "TRENDDE (İZLE)",
+    "oncelik_etiket": "2. İZLEME LİSTESİ"
+  },
+  "TUPRS": {
+    "bilanco_puan": 6,
+    "excel_puan": 15.0,
+    "marj_senaryo": "Süper Büyüme (Kâr+Marj↑)",
+    "teknik_durum": "TRENDDE (İZLE)",
+    "oncelik_etiket": "2. İZLEME LİSTESİ"
+  },
+  "AYGAZ": {
+    "bilanco_puan": 7,
+    "excel_puan": 7.69,
+    "marj_senaryo": "Süper Büyüme (Kâr+Marj↑)",
+    "teknik_durum": "TRENDDE (İZLE)",
+    "oncelik_etiket": "2. İZLEME LİSTESİ"
+  },
+  "PASEU": {
+    "bilanco_puan": 6,
+    "excel_puan": 2.1,
+    "marj_senaryo": "Süper Büyüme (Kâr+Marj↑)",
+    "teknik_durum": "DÜŞÜŞ / DİP ARAYIŞI",
+    "oncelik_etiket": "2. İZLEME LİSTESİ"
+  },
+  "KONYA": {
+    "bilanco_puan": 8,
+    "excel_puan": -10.0,
+    "marj_senaryo": "Süper Büyüme (Kâr+Marj↑)",
+    "teknik_durum": "DİPTE / ALIM BÖLGESİ",
+    "oncelik_etiket": "2. İZLEME LİSTESİ"
+  },
+  "ISGYO": {
+    "bilanco_puan": 6,
+    "excel_puan": -10.0,
+    "marj_senaryo": "Dönüşüm (Asıl Kâr Artıyor)",
+    "teknik_durum": "TRENDDE (İZLE)",
+    "oncelik_etiket": "2. İZLEME LİSTESİ"
+  },
+  "AKFIS": {
+    "bilanco_puan": 6,
+    "excel_puan": -10.0,
+    "marj_senaryo": "Süper Büyüme (Kâr+Marj↑)",
+    "teknik_durum": "DİPTE / ALIM BÖLGESİ",
+    "oncelik_etiket": "2. İZLEME LİSTESİ"
+  }
+}
