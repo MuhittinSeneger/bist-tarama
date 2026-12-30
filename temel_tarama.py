@@ -103,34 +103,19 @@ def tum_bist_hisseleri_al():
             idx = bp.Index(idx_kod)
             if hasattr(idx, "components") and idx.components:
                 liste = [
-                    str(s).strip().upper()
+                    str(s).strip().upper().replace(".IS", "")
                     for s in idx.components
-                    if str(s).strip().upper() not in HARIC_FON_VE_KODLAR
-                    and not str(s).strip().upper().endswith("R")
+                    if str(s).strip().upper().replace(".IS", "") not in HARIC_FON_VE_KODLAR
+                    and not str(s).strip().upper().replace(".IS", "").endswith("R")
                 ]
+                print(f"[TESHIS-LISTE] Ilk 5 hisse: {liste[:5]}", flush=True)
                 if len(liste) >= 50:
                     return sorted(list(set(liste)))
-        except Exception:
+        except Exception as e:
+            print(f"[TESHIS-INDEX-HATA] {e}", flush=True)
             continue
-
-    try:
-        if hasattr(bp, "companies"):
-            df_c = bp.companies()
-            if df_c is not None and not df_c.empty:
-                kol = next((c for c in df_c.columns if str(c).lower() in ("ticker", "symbol", "kod", "sembol")), df_c.columns[0])
-                liste = [str(x).strip().upper() for x in df_c[kol].dropna().tolist()]
-                liste = [
-                    s for s in liste
-                    if s.isalnum()
-                    and 4 <= len(s) <= 5
-                    and s not in HARIC_FON_VE_KODLAR
-                    and not s.endswith("F")
-                ]
-                if len(liste) >= 50:
-                    return sorted(list(set(liste)))
-    except Exception:
-        pass
     return []
+
 
 def xu100_20g_getiri_al():
     try:
