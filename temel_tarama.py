@@ -102,20 +102,17 @@ def tum_bist_hisseleri_al():
         try:
             idx = bp.Index(idx_kod)
             if hasattr(idx, "components") and idx.components:
-                liste = [
-                    str(s).strip().upper().replace(".IS", "")
-                    for s in idx.components
-                    if str(s).strip().upper().replace(".IS", "") not in HARIC_FON_VE_KODLAR
-                    and not str(s).strip().upper().replace(".IS", "").endswith("R")
-                ]
-                print(f"[TESHIS-LISTE] Ilk 5 hisse: {liste[:5]}", flush=True)
+                liste = []
+                for item in idx.components:
+                    raw_s = item.get("SYMBOL") or item.get("symbol") or item.get("ticker") if isinstance(item, dict) else item
+                    s = str(raw_s).strip().upper().replace(".IS", "")
+                    if s and s.isalnum() and 3 <= len(s) <= 6 and s not in HARIC_FON_VE_KODLAR and not s.endswith("R"):
+                        liste.append(s)
                 if len(liste) >= 50:
                     return sorted(list(set(liste)))
-        except Exception as e:
-            print(f"[TESHIS-INDEX-HATA] {e}", flush=True)
+        except Exception:
             continue
     return []
-
 
 def xu100_20g_getiri_al():
     try:
