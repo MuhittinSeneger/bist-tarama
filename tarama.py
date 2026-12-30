@@ -205,7 +205,7 @@ def sembol_listesi_al():
     hisseler = sorted(k for k in kodlar if k not in ENDEKSLER and k not in tedbirli_set)
     semboller = list(ENDEKSLER) + hisseler
     print(f"[INFO] Taranacak sembol sayısı (Tüm BIST): {len(semboller)} (Tedbirli elenen: {len(tedbirli_set)})", flush=True)
-    return semboller, len(tedbirli_set)
+    return s.isalpha() and 4 <= len(s) <= 5
 
 def df_normalize(df):
     if df is None or df.empty:
@@ -2642,7 +2642,7 @@ def ana_calistir():
                     ozet["yeni"].append(f"#{sem} [{PERIYOT_KISA.get(per, per)}] {f_ad} ({fiyat:.2f})")
 
                     
-        # 5. Gun Sonu Formasyon & Tarama Karneleri (18:10 Sonrasi veya Manuel Test)
+    # 5. Gun Sonu Formasyon & Tarama Karneleri (18:10 Sonrasi veya Manuel Test)
     if (dk_toplam >= 1090 and not ozet.get("rapor_gonderildi")) or manuel_mi:
         gun_sonu_raporu_gonder(aktifler, ozet)
         ozet["rapor_gonderildi"] = True
@@ -2656,13 +2656,5 @@ def ana_calistir():
 if __name__ == "__main__":
     ana_calistir()
 
+   
 
-    json_kaydet(TAKIP_DOSYASI, aktifler)
-    json_kaydet(OZET_DOSYASI, ozet)
-
-if __name__ == "__main__":
-    ana_calistir()
-
-
-if __name__ == "__main__":
-    ana_calistir()
