@@ -440,16 +440,6 @@
     "yon": "YUKARI",
     "tarih": "2026-12-30"
   },
-  "ECILC_4h": {
-    "sembol": "ECILC",
-    "periyot": "4h",
-    "formasyon": "Yükselen Kama",
-    "giris_fiyat": 44.12,
-    "hedef": 35.65,
-    "stop": 45.44,
-    "yon": "ASAGI",
-    "tarih": "2026-12-30"
-  },
   "EGEEN_4h": {
     "sembol": "EGEEN",
     "periyot": "4h",

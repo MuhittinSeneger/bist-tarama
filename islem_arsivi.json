@@ -390,5 +390,15 @@
     "cikis": 31.39,
     "getiri_pct": -3.0,
     "durum": "STOP"
+  },
+  {
+    "tarih": "2026-12-30",
+    "sembol": "ECILC",
+    "periyot": "4h",
+    "formasyon": "Yükselen Kama",
+    "giris": 44.12,
+    "cikis": 45.44,
+    "getiri_pct": 2.99,
+    "durum": "STOP"
   }
 ]
