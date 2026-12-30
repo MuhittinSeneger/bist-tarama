@@ -1,0 +1,166 @@
+{
+  "Koç Grubu": {
+    "ana": [
+      "KCHOL"
+    ],
+    "istirak": [
+      "TUPRS",
+      "FROTO",
+      "TOASO",
+      "ARCLK",
+      "AYGAZ",
+      "TTRAK",
+      "OTKAR",
+      "YKBNK",
+      "MAALT"
+    ]
+  },
+  "Sabancı Grubu": {
+    "ana": [
+      "SAHOL"
+    ],
+    "istirak": [
+      "AKBNK",
+      "ENJSA",
+      "CIMSA",
+      "AKCNS",
+      "KORDS",
+      "BRISA",
+      "AGESA",
+      "AKGRT"
+    ]
+  },
+  "Anadolu Grubu": {
+    "ana": [
+      "AGHOL"
+    ],
+    "istirak": [
+      "AEFES",
+      "CCOLA",
+      "MGROS",
+      "ASUZU",
+      "ADEL"
+    ]
+  },
+  "İş Bankası Grubu": {
+    "ana": [
+      "ISCTR"
+    ],
+    "istirak": [
+      "SISE",
+      "TSKB",
+      "ISMEN",
+      "ISGYO",
+      "ANSGR",
+      "ANHYT",
+      "ISFIN",
+      "ISYAT",
+      "ISGSY"
+    ]
+  },
+  "OYAK Grubu": {
+    "ana": [
+      "OYAKC"
+    ],
+    "istirak": [
+      "EREGL",
+      "ISDMR",
+      "HEKTS"
+    ]
+  },
+  "Doğan Grubu": {
+    "ana": [
+      "DOHOL"
+    ],
+    "istirak": [
+      "KAREL",
+      "CELHA",
+      "DITAS",
+      "GWIND"
+    ]
+  },
+  "Alarko Grubu": {
+    "ana": [
+      "ALARK"
+    ],
+    "istirak": [
+      "ALCAR",
+      "ALGYO"
+    ]
+  },
+  "Eczacıbaşı Grubu": {
+    "ana": [
+      "ECZYT"
+    ],
+    "istirak": [
+      "ECILC",
+      "INTEM"
+    ]
+  },
+  "Zorlu Grubu": {
+    "ana": [
+      "ZOREN"
+    ],
+    "istirak": [
+      "VESTL",
+      "VESBE"
+    ]
+  },
+  "Yıldız Holding": {
+    "ana": [
+      "ULKER"
+    ],
+    "istirak": [
+      "SOKM",
+      "BIZIM",
+      "KERVT",
+      "GOZDE"
+    ]
+  },
+  "Ahlatcı Grubu": {
+    "ana": [
+      "AHGAZ"
+    ],
+    "istirak": [
+      "ENERY"
+    ]
+  },
+  "Reysaş Grubu": {
+    "ana": [
+      "RYSAS"
+    ],
+    "istirak": [
+      "RYGYO"
+    ]
+  },
+  "Güler Yatırım Grubu": {
+    "ana": [
+      "GLRYH"
+    ],
+    "istirak": [
+      "RTALB",
+      "A1CAP"
+    ]
+  },
+  "Hedef Holding Grubu": {
+    "ana": [
+      "HEDEF"
+    ],
+    "istirak": [
+      "INFO",
+      "IDEAS",
+      "SEYKM"
+    ]
+  },
+  "İhlas Grubu": {
+    "ana": [
+      "IHLAS"
+    ],
+    "istirak": [
+      "IHEVA",
+      "IHGZT",
+      "IHYAY",
+      "IHLGM"
+    ]
+  }
+}
