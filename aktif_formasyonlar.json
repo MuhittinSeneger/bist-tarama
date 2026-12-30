@@ -619,5 +619,35 @@
     "stop": 170.91,
     "yon": "YUKARI",
     "tarih": "2026-12-30"
+  },
+  "ISKPL_4h": {
+    "sembol": "ISKPL",
+    "periyot": "4h",
+    "formasyon": "Fib Dip Bölgesi AL",
+    "giris_fiyat": 2.42,
+    "hedef": 2.72,
+    "stop": 2.35,
+    "yon": "YUKARI",
+    "tarih": "2026-12-30"
+  },
+  "KARSN_4h": {
+    "sembol": "KARSN",
+    "periyot": "4h",
+    "formasyon": "Fib Dip Bölgesi AL",
+    "giris_fiyat": 6.12,
+    "hedef": 6.72,
+    "stop": 5.94,
+    "yon": "YUKARI",
+    "tarih": "2026-12-30"
+  },
+  "KRPLS_4h": {
+    "sembol": "KRPLS",
+    "periyot": "4h",
+    "formasyon": "Fib Tepe Reddi SAT",
+    "giris_fiyat": 11.36,
+    "hedef": 10.45,
+    "stop": 11.7,
+    "yon": "ASAGI",
+    "tarih": "2026-12-30"
   }
 }
