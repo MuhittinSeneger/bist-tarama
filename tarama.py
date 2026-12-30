@@ -1926,19 +1926,183 @@ def _tarama_aksam_karnesi_ciz(gunluk_taramalar, piyasa_list, dosya_adi):
     satirlar = []
     stop_say = 0
     zirve_farklar, net_kz_list = [], []
+    bugun_str = tr_simdi().strftime("%Y-%m-%d")
 
-    for sem, kayit in gunluk_taramalar.items():
+    kayit_sozlugu = gunluk_taramalar.get("kayitlar", gunluk_taramalar) if isinstance(gunluk_taramalar, dict) else {}
+    for _, kayit in kayit_sozlugu.items():
         if not isinstance(kayit, dict):
             continue
-        tespit = float(kayit.get("tespit_fiyat") or kayit.get("fiyat") or kayit.get("giris") or 0)
+        if kayit.get("tarih") and kayit.get("tarih") != bugun_str and kayit.get("durum") == "ACIK":
+            continue
+        sem = str(kayit.get("sembol") or _).strip().upper()
+        tespit = float(kayit.get("giris_fiyat") or kayit.get("tespit_fiyat") or kayit.get("fiyat") or 0)
         if tespit <= 0:
             continue
 
         son, yuksek, dusuk, _ = _son_gun_ohlc_getir(sem)
-        gun_zirve = max(yuksek or tespit, float(kayit.get("gun_zirve", tespit)))
+        gun_zirve = max(yuksek or tespit, float(kayit.get("zirve_fiyat") or kayit.get("gun_zirve") or tespit))
         gun_dip = dusuk if dusuk else tespit
         kapanis = son if son else float(kayit.get("kapanis", tespit))
 
+        stop_seviye = float(kayit.get("stop") or (tespit * 0.982))
+        stop_oldu = (gun_dip <= stop_seviye) or bool(kayit.get("stop_oldu", False)) or (kayit.get("durum") == "STOP")
+
+        zirve_pct = ((gun_zirve - tespit) / tespit) * 100.0
+        if stop_oldu:
+            stop_say += 1
+            kap_pct = ((stop_seviye - tespit) / tespit) * 100.0
+        else:
+            kap_pct = ((kapanis - tespit) / tespit) * 100.0
+
+        zirve_farklar.append(zirve_pct)
+        net_kz_list.append(kap_pct)
+
+        str_map = {}
+        for s_item in kayit.get("stratejiler", []):
+            if isinstance(s_item, (list, tuple)) and len(s_item) >= 2:
+                ad, per = s_item[0], PERIYOT_KISALTMA.get(s_item[1], s_item[1])
+            else:
+                ad, per = str(s_item), "G"
+            kisa_ad = STRATEJI_KISALTMA.get(ad, ad[:12])
+            str_map.setdefault(kisa_ad, []).append(per)
+
+        etiket_parcalar = [f"{k} [{', '.join(dict.fromkeys(v))}]" for k, v in str_map.items()]
+        strateji_metni = " • ".join(etiket_parcalar) if etiket_parcalar else "Çoklu Strateji Onayı"
+        onay_say = int(kayit.get("onay_sayisi") or sum(len(v) for v in str_map.values()) or 1)
+
+        satirlar.append({
+            "sem": sem,
+            "onay": onay_say,
+            "tespit": tespit,
+            "zirve": gun_zirve,
+            "zirve_pct": round(zirve_pct, 2),
+            "kapanis": stop_seviye if stop_oldu else kapanis,
+            "kap_pct": round(kap_pct, 2),
+            "stop_oldu": stop_oldu,
+            "stratejiler": strateji_metni,
+        })
+
+    satirlar.sort(key=lambda x: (x["onay"], x["kap_pct"]), reverse=True)
+    ort_zirve = round(sum(zirve_farklar) / len(zirve_farklar), 2) if zirve_farklar else 0.0
+    net_kz = round(sum(net_kz_list) / len(net_kz_list), 2) if net_kz_list else 0.0
+
+    satir_sayisi = max(len(satirlar), 4)
+    satir_h = 0.44
+    fig_h = max(6.8, 3.3 + satir_sayisi * satir_h)
+
+    fig, ax = plt.subplots(figsize=(16, fig_h), dpi=160)
+    fig.patch.set_facecolor("#0b0f17")
+    ozetler = [
+        (f"TOPLAM TARAMA: {len(satirlar)} HİSSE", "#1e3a8a", "#3b82f6"),
+        (f"STOP OLAN: {stop_say}", "#7f1d1d", "#ef4444"),
+        (f"ORT. ZİRVE GETİRİ: %{'+' if ort_zirve >= 0 else ''}{ort_zirve:.2f}", "#78350f", "#f59e0b"),
+        (f"NET KAPANIŞ K/Z: %{'+' if net_kz >= 0 else ''}{net_kz:.2f}", "#065f46" if net_kz >= 0 else "#7f1d1d", "#10b981" if net_kz >= 0 else "#ef4444"),
+    ]
+    y_tbl_top = _piyasa_bar_ve_kutu_ciz(
+        ax, fig_h, "MSNgR PRO • BIST 11 STRATEJİ TARAMA AKŞAM KARNESİ (18:15)", piyasa_list, ozetler
+    )
+
+    tbl_h = satir_sayisi * satir_h + 0.55
+    y_tbl_bot = y_tbl_top - tbl_h
+    r_tbl = patches.FancyBboxPatch((1.5, y_tbl_bot), 97, tbl_h, boxstyle="round,pad=0.03,rounding_size=0.15",
+                                   facecolor="#0f172a", edgecolor="#06b6d4", linewidth=1.3)
+    ax.add_patch(r_tbl)
+
+    r_th = patches.FancyBboxPatch((1.5, y_tbl_top - 0.45), 97, 0.45, boxstyle="round,pad=0.02,rounding_size=0.12",
+                                  facecolor="#1e293b", edgecolor="#334155", linewidth=1.0)
+    ax.add_patch(r_th)
+    basliklar = [
+        (5.5, "HİSSE", "center"),
+        (13.0, "ONAY", "center"),
+        (22.0, "TESPİT FİYATI", "center"),
+        (34.5, "GÜN ZİRVE (FARK)", "center"),
+        (48.5, "KAPANIŞ (FARK)", "center"),
+        (57.5, "TETİKLENEN STRATEJİLER (PERİYOT)", "left"),
+    ]
+    for bx, btxt, bha in basliklar:
+        ax.text(bx, y_tbl_top - 0.225, btxt, color="#94a3b8", fontsize=10.2, fontweight="bold", va="center", ha=bha)
+
+    if not satirlar:
+        ax.text(50, y_tbl_bot + tbl_h / 2 - 0.2, "Bugün 11 strateji filtresine uyan sinyal oluşmadı.",
+                color="#94a3b8", fontsize=11.5, ha="center", va="center")
+    else:
+        for idx, row in enumerate(satirlar):
+            ry = y_tbl_top - 0.68 - idx * satir_h
+            if idx % 2 == 1:
+                r_alt = patches.Rectangle((1.6, ry - satir_h / 2), 96.8, satir_h, facecolor="#131c31", edgecolor="none")
+                ax.add_patch(r_alt)
+
+            ax.text(5.5, ry, row["sem"], color="#f8fafc", fontsize=10.5, fontweight="bold", va="center", ha="center")
+
+            r_onay = patches.FancyBboxPatch((11.6, ry - 0.13), 2.8, 0.26, boxstyle="round,pad=0.02,rounding_size=0.07",
+                                            facecolor="#0369a1", edgecolor="#38bdf8", linewidth=0.8)
+            ax.add_patch(r_onay)
+            ax.text(13.0, ry, str(row["onay"]), color="#ffffff", fontsize=10.0, fontweight="bold", va="center", ha="center")
+
+            ax.text(22.0, ry, f"{row['tespit']:,.2f} TL", color="#e2e8f0", fontsize=10.2, fontweight="bold", va="center", ha="center")
+
+            z_isaret = "+" if row["zirve_pct"] >= 0 else ""
+            ax.text(34.5, ry, f"{row['zirve']:,.2f} TL  [%{z_isaret}{row['zirve_pct']:.2f}]",
+                    color="#34d399", fontsize=10.0, fontweight="bold", va="center", ha="center")
+
+            if row["stop_oldu"]:
+                kap_str = f"{row['kapanis']:,.2f} TL  [STOP %{row['kap_pct']:.2f}]"
+                kap_renk = "#f87171"
+            else:
+                k_isaret = "+" if row["kap_pct"] >= 0 else ""
+                kap_str = f"{row['kapanis']:,.2f} TL  [%{k_isaret}{row['kap_pct']:.2f}]"
+                kap_renk = "#34d399" if row["kap_pct"] >= 0 else "#f87171"
+            ax.text(48.5, ry, kap_str, color=kap_renk, fontsize=10.0, fontweight="bold", va="center", ha="center")
+
+            ax.text(57.5, ry, row["stratejiler"], color="#cbd5e1", fontsize=9.6, va="center", ha="left")
+
+    ax.text(50, 0.18, "MSNgR PRO • 11 Strateji Tarama Motoru • Dinamik Tablo Görünümü • Yatırım tavsiyesi değildir.",
+            color="#64748b", fontsize=9.5, ha="center", va="center")
+    plt.tight_layout(pad=0.2)
+    plt.savefig(dosya_adi, dpi=160, facecolor="#0b0f17", bbox_inches="tight")
+    plt.close(fig)
+
+def gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet):
+    tarih_etiket = tr_simdi().strftime("%d_%m_%Y")
+    tarih_goster = tr_simdi().strftime("%d.%m.%Y")
+    dosya_karne = f"BIST_Formasyon_Karnesi_{tarih_etiket}.png"
+    dosya_tarama = f"BIST_Tarama_Karnesi_{tarih_etiket}.png"
+
+    piyasa_list = _piyasa_listesi_hazirla()
+    try:
+        _formasyon_aksam_karnesi_ciz(aktifler, piyasa_list, dosya_karne)
+    except Exception as e:
+        print(f"[GUNSONU-FORMASYON-HATA] {e}", flush=True)
+
+    try:
+        tarama_veri = json_yukle(TARAMA_TAKIP_DOSYASI, {})
+        _tarama_aksam_karnesi_ciz(tarama_veri, piyasa_list, dosya_tarama)
+    except Exception as e:
+        print(f"[GUNSONU-TARAMA-HATA] {e}", flush=True)
+
+    host = "api." + "telegram.org"
+    tg_doc_url = f"https://{host}/bot{TOKEN}/sendDocument"
+    for d_yol, konu_id, baslik in [
+        (dosya_karne, BIST_KONU_ID, f"📊 *MSNgR BIST Formasyon Akşam Karnesi ({tarih_goster})* — Dinamik 4 Sütunlu Rapor"),
+        (dosya_tarama, TARAMALAR_KONU_ID, f"🎯 *MSNgR BIST 11 Strateji Tarama Akşam Karnesi ({tarih_goster})* — Günlük K/Z & Zirve Tablosu"),
+    ]:
+        if os.path.exists(d_yol):
+            try:
+                if TOKEN and CHAT_ID:
+                    with open(d_yol, "rb") as f:
+                        requests.post(
+                            tg_doc_url,
+                            data={"chat_id": CHAT_ID, "message_thread_id": konu_id, "caption": baslik, "parse_mode": "Markdown"},
+                            files={"document": f},
+                            timeout=30,
+                        )
+            except Exception as e:
+                print(f"[TG-DOC-HATA] {d_yol}: {e}", flush=True)
+            finally:
+                try:
+                    os.remove(d_yol)
+                except Exception:
+                    pass
 
 def gun_sonu_raporu_gonder(aktifler, ozet):
     gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet)
@@ -2030,6 +2194,8 @@ def _kazanan_kombinasyon_gecer_mi(detay: dict, etiket_listesi: list, dk_toplam: 
     return True, "🎯 *SİNYAL KARTI*"
 
 def _tarama_excel_olustur_ve_gonder(takip: dict, yarin_izleme_listesi: list, bugun_str: str):
+    return
+
     if not TOKEN or not CHAT_ID:
         return
     tarih_etiket = tr_simdi().strftime("%d_%m_%Y")
