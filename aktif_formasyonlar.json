@@ -689,5 +689,15 @@
     "stop": 61.78,
     "yon": "YUKARI",
     "tarih": "2026-12-30"
+  },
+  "ALBTN_4h": {
+    "sembol": "ALBTN",
+    "periyot": "4h",
+    "formasyon": "İkili Dip",
+    "giris_fiyat": 19.72,
+    "hedef": 21.54,
+    "stop": 19.13,
+    "yon": "YUKARI",
+    "tarih": "2026-12-30"
   }
 }
