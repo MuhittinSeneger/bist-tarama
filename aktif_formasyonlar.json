@@ -714,5 +714,25 @@
     "stop": 14.84,
     "yon": "YUKARI",
     "tarih": "2026-12-30"
+  },
+  "BRSAN_4h": {
+    "sembol": "BRSAN",
+    "periyot": "4h",
+    "formasyon": "İkili Tepe",
+    "giris_fiyat": 668.0,
+    "hedef": 598.0,
+    "stop": 688.04,
+    "yon": "ASAGI",
+    "tarih": "2026-12-30"
+  },
+  "ODAS_1d": {
+    "sembol": "ODAS",
+    "periyot": "1d",
+    "formasyon": "Alçalan Kama",
+    "giris_fiyat": 3.58,
+    "hedef": 5.1,
+    "stop": 3.44,
+    "yon": "YUKARI",
+    "tarih": "2026-12-30"
   }
 }

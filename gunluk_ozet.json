@@ -2,7 +2,7 @@
   "tarih": "2026-12-30",
   "sabah_gonderildi": false,
   "acilis_gonderildi": false,
-  "rapor_gonderildi": false,
+  "rapor_gonderildi": true,
   "haftalik_gonderildi": false,
   "aylik_gonderildi": false,
   "yeni": [
@@ -37,7 +37,9 @@
     "#ALBTN [4 SAAT] İkili Dip (19.72)",
     "#REEDR [4 SAAT] Simetrik Üçgen (1.96)",
     "#SAYAS [4 SAAT] Fib Dip Bölgesi AL (36.42)",
-    "#TATGD [4 SAAT] Yükselen Üçgen (15.30)"
+    "#TATGD [4 SAAT] Yükselen Üçgen (15.30)",
+    "#BRSAN [4 SAAT] İkili Tepe (668.00)",
+    "#ODAS [GÜNLÜK] Alçalan Kama (3.58)"
   ],
   "basarili": [],
   "stop": [
