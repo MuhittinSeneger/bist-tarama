@@ -649,5 +649,45 @@
     "stop": 11.7,
     "yon": "ASAGI",
     "tarih": "2026-12-30"
+  },
+  "ECILC_4h": {
+    "sembol": "ECILC",
+    "periyot": "4h",
+    "formasyon": "Yükselen Kama",
+    "giris_fiyat": 45.4,
+    "hedef": 36.8,
+    "stop": 46.76,
+    "yon": "ASAGI",
+    "tarih": "2026-12-30"
+  },
+  "FROTO_4h": {
+    "sembol": "FROTO",
+    "periyot": "4h",
+    "formasyon": "Fib Dip Bölgesi AL",
+    "giris_fiyat": 61.95,
+    "hedef": 66.95,
+    "stop": 60.09,
+    "yon": "YUKARI",
+    "tarih": "2026-12-30"
+  },
+  "TUKAS_1d": {
+    "sembol": "TUKAS",
+    "periyot": "1d",
+    "formasyon": "Alçalan Kama",
+    "giris_fiyat": 1.79,
+    "hedef": 2.0,
+    "stop": 1.72,
+    "yon": "YUKARI",
+    "tarih": "2026-12-30"
+  },
+  "ULKER_1d": {
+    "sembol": "ULKER",
+    "periyot": "1d",
+    "formasyon": "Fib Dip Bölgesi AL",
+    "giris_fiyat": 64.35,
+    "hedef": 71.17,
+    "stop": 61.78,
+    "yon": "YUKARI",
+    "tarih": "2026-12-30"
   }
 }
