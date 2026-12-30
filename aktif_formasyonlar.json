@@ -140,21 +140,6 @@
     "hedef_gecildi": false,
     "tarih": "29.12.2026 12:09"
   },
-  "BRSAN_4h_FORMASYON_Fincan Kulp • XU100 Kompozit Güçlü_YUKARI": {
-    "sembol": "BRSAN",
-    "periyot": "4h",
-    "kategori": "FORMASYON",
-    "formasyon": "Fincan Kulp • XU100 Kompozit Güçlü",
-    "yon": "YUKARI",
-    "durum": "AKTIF",
-    "giris_fiyat": 710.5,
-    "son_fiyat": 715.5,
-    "boyun": 708.25,
-    "hedef": 815.0,
-    "stop": 689.18,
-    "hedef_gecildi": false,
-    "tarih": "29.12.2026 12:09"
-  },
   "SISE_4h_FORMASYON_İkili Dip_YUKARI": {
     "sembol": "SISE",
     "periyot": "4h",
@@ -697,6 +682,36 @@
     "giris_fiyat": 19.72,
     "hedef": 21.54,
     "stop": 19.13,
+    "yon": "YUKARI",
+    "tarih": "2026-12-30"
+  },
+  "REEDR_4h": {
+    "sembol": "REEDR",
+    "periyot": "4h",
+    "formasyon": "Simetrik Üçgen",
+    "giris_fiyat": 1.96,
+    "hedef": 2.28,
+    "stop": 1.9,
+    "yon": "YUKARI",
+    "tarih": "2026-12-30"
+  },
+  "SAYAS_4h": {
+    "sembol": "SAYAS",
+    "periyot": "4h",
+    "formasyon": "Fib Dip Bölgesi AL",
+    "giris_fiyat": 36.42,
+    "hedef": 40.47,
+    "stop": 35.33,
+    "yon": "YUKARI",
+    "tarih": "2026-12-30"
+  },
+  "TATGD_4h": {
+    "sembol": "TATGD",
+    "periyot": "4h",
+    "formasyon": "Yükselen Üçgen",
+    "giris_fiyat": 15.3,
+    "hedef": 16.64,
+    "stop": 14.84,
     "yon": "YUKARI",
     "tarih": "2026-12-30"
   }

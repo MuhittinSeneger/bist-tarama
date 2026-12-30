@@ -400,5 +400,15 @@
     "cikis": 45.44,
     "getiri_pct": 2.99,
     "durum": "STOP"
+  },
+  {
+    "tarih": "2026-12-30",
+    "sembol": "BRSAN",
+    "periyot": "4h",
+    "formasyon": "Fincan Kulp • XU100 Kompozit Güçlü",
+    "giris": 710.5,
+    "cikis": 689.18,
+    "getiri_pct": -3.0,
+    "durum": "STOP"
   }
 ]

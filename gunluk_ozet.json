@@ -34,7 +34,10 @@
     "#FROTO [4 SAAT] Fib Dip Bölgesi AL (61.95)",
     "#TUKAS [GÜNLÜK] Alçalan Kama (1.79)",
     "#ULKER [GÜNLÜK] Fib Dip Bölgesi AL (64.35)",
-    "#ALBTN [4 SAAT] İkili Dip (19.72)"
+    "#ALBTN [4 SAAT] İkili Dip (19.72)",
+    "#REEDR [4 SAAT] Simetrik Üçgen (1.96)",
+    "#SAYAS [4 SAAT] Fib Dip Bölgesi AL (36.42)",
+    "#TATGD [4 SAAT] Yükselen Üçgen (15.30)"
   ],
   "basarili": [],
   "stop": [
@@ -42,7 +45,8 @@
     "#SNGYO [GÜNLÜK] Alçalan Kama • XU100 Kompozit Güçlü + Pozitif Uyumsuzluk (2.22 -> 2.13)",
     "#FENER [GÜNLÜK] Fib Dip Bölgesi AL • XU100 Kompozit Güçlü (1.92 -> 1.84)",
     "#CELHA [4 SAAT] Yükselen Üçgen (32.36 -> 31.39)",
-    "#ECILC [4 SAAT] Yükselen Kama (44.12 -> 45.44)"
+    "#ECILC [4 SAAT] Yükselen Kama (44.12 -> 45.44)",
+    "#BRSAN [4 SAAT] Fincan Kulp • XU100 Kompozit Güçlü (710.5 -> 689.18)"
   ],
   "iptal": [],
   "uyarilar": []
