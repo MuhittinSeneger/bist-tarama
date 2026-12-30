@@ -562,6 +562,15 @@ def strateji_taramalarini_calistir(df, periyot, df_1d=None):
 
         if float(vol.iloc[-1]) <= 0.0:
             return bulunanlar
+        if float(vol.iloc[-1]) <= 0.0:
+            return bulunanlar
+
+        fiyat = float(close.iloc[-1])
+        onceki = float(close.iloc[-2]) if len(close) >= 2 else fiyat
+
+        if df_1d is not None and len(df_1d) >= 2:
+            gun_onceki = float(df_1d["Close"].iloc[-2])
+            gun_fiyat = float(df_1d["Close"].iloc[-1])
 
         if df_1d is not None and len(df_1d) >= 2:
             gun_onceki = float(df_1d["Close"].iloc[-2])
@@ -2222,14 +2231,19 @@ def ana_calistir():
     ozet = ozet_yukle()
     semboller, tedbirli_sayisi = sembol_listesi_al()
 
-    # Sabah Bulteni (08:30 - 09:45)
-    if (510 <= dk_toplam <= 585) and not ozet.get("sabah_gonderildi"):
+    # 1. Senaryo: Sabah Bulteni (07:00 - 08:00 TSİ)
+    if (420 <= dk_toplam <= 480) and not ozet.get("sabah_gonderildi"):
         kuresel = kuresel_ve_kur_bilgisi_al()
         kap_listesi = kap_bildirimleri_al()
         if sabah_iki_gorsel_olustur(aktifler, kuresel, kap_listesi, tedbirli_sayisi):
             telegram_foto(SABAH_GORSEL_1, "🌅 *MSNgR BORSADA GÜNE BAŞLARKEN — KÜRESEL PİYASALAR*")
             telegram_foto(SABAH_GORSEL_2, "📰 *MSNgR KAP HABER AKIŞI & ÖNEMLİ ŞİRKET BİLDİRİMLERİ*")
             ozet["sabah_gonderildi"] = True
+    # 2. Senaryo: Seans Acilis Yol Haritasi (08:10 - 09:00 TSİ)
+    if (490 <= dk_toplam <= 540) and not ozet.get("acilis_gonderildi"):
+        if acilis_yol_haritasi_gorsel_olustur(aktifler, veri_onbellek):
+            telegram_foto(ACILIS_GORSEL, "🔔 *MSNgR SEANS AÇILIŞ & GÜN İÇİ YOL HARİTASI*")
+            ozet["acilis_gonderildi"] = True
 
     # Tum sembollerin verilerini paralel cek
     veri_onbellek = {}
