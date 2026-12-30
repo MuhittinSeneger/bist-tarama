@@ -2117,9 +2117,9 @@ def gun_sonu_raporu_gonder(aktifler, ozet):
             "Hafta Boyunca Tamamlanan Tüm Formasyon İşlemlerinin Net Performans Özeti",
             ist_h,
         ):
-         telegram_foto(PERYODIK_GORSEL_DOSYASI, "📅 *MSNGR HAFTALIK BIST FORMASYON PERFORMANS KARNESİ*")
-
+            telegram_foto(PERYODIK_GORSEL_DOSYASI, "📅 *MSNGR HAFTALIK BIST FORMASYON PERFORMANS KARNESİ*")
             ozet["haftalik_gonderildi"] = True
+
 
     yarin_dt = bugun_dt + timedelta(days=1)
     if yarin_dt.month != bugun_dt.month and not ozet.get("aylik_gonderildi"):
