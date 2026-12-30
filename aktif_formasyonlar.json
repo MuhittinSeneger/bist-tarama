@@ -589,5 +589,35 @@
     "stop": 11073.5,
     "yon": "YUKARI",
     "tarih": "2026-12-30"
+  },
+  "ATATR_4h": {
+    "sembol": "ATATR",
+    "periyot": "4h",
+    "formasyon": "İkili Dip",
+    "giris_fiyat": 3.76,
+    "hedef": 4.16,
+    "stop": 3.65,
+    "yon": "YUKARI",
+    "tarih": "2026-12-30"
+  },
+  "CIMSA_4h": {
+    "sembol": "CIMSA",
+    "periyot": "4h",
+    "formasyon": "Alçalan Kama",
+    "giris_fiyat": 39.14,
+    "hedef": 43.62,
+    "stop": 37.97,
+    "yon": "YUKARI",
+    "tarih": "2026-12-30"
+  },
+  "TABGD_4h": {
+    "sembol": "TABGD",
+    "periyot": "4h",
+    "formasyon": "İkili Dip",
+    "giris_fiyat": 176.2,
+    "hedef": 190.3,
+    "stop": 170.91,
+    "yon": "YUKARI",
+    "tarih": "2026-12-30"
   }
 }
