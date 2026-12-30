@@ -177,34 +177,37 @@ def tedbirli_hisseleri_al() -> set:
 
 def sembol_listesi_al():
     kodlar = set()
-    for fn_name in ("companies", "all_stocks", "bist_tickers", "tickers", "symbols"):
-        fn = getattr(bp, fn_name, None)
-        if callable(fn):
-            try:
-                raw = fn()
-                if raw is not None:
-                    _kodlari_topla(raw, kodlar)
-                if len(kodlar) >= 450:
+    # 1. Oncelik: XUTUM (BIST Tum Endeksi - tam 575-587 gercek BIST hissesi)
+    if hasattr(bp, "Index"):
+        try:
+            idx_obj = bp.Index("XUTUM")
+            for attr in ("components", "constituents", "symbols", "tickers"):
+                if hasattr(idx_obj, attr):
+                    val = getattr(idx_obj, attr)
+                    _kodlari_topla(val() if callable(val) else val, kodlar)
                     break
-            except Exception:
-                pass
+        except Exception:
+            pass
 
-    if len(kodlar) < 450 and hasattr(bp, "Index"):
-        for endeks in ("XUTUM", "XU100", "XU030"):
-            try:
-                idx_obj = bp.Index(endeks)
-                for attr in ("components", "constituents", "symbols", "tickers"):
-                    if hasattr(idx_obj, attr):
-                        val = getattr(idx_obj, attr)
-                        _kodlari_topla(val() if callable(val) else val, kodlar)
+    # 2. Yedek: XUTUM bos donerse genel hisse listesinden tamamla
+    if len(kodlar) < 400:
+        for fn_name in ("companies", "all_stocks", "bist_tickers", "tickers", "symbols"):
+            fn = getattr(bp, fn_name, None)
+            if callable(fn):
+                try:
+                    raw = fn()
+                    if raw is not None:
+                        _kodlari_topla(raw, kodlar)
+                    if len(kodlar) >= 400:
                         break
-            except Exception:
-                pass
+                except Exception:
+                    pass
 
     tedbirli_set = tedbirli_hisseleri_al()
     hisseler = sorted(k for k in kodlar if k not in ENDEKSLER and k not in tedbirli_set)
     semboller = list(ENDEKSLER) + hisseler
     print(f"[INFO] Taranacak sembol sayısı (Tüm BIST): {len(semboller)} (Tedbirli elenen: {len(tedbirli_set)})", flush=True)
+    return semboller, len(tedbirli_set)
     
 def df_normalize(df):
     if df is None or df.empty:
