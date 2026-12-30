@@ -249,7 +249,7 @@ def _haber_ve_bilanco_tara(tk, sembol, son_donem, hafiza_sozluk):
     else:
         etiket = f"{gun_farki}G ÖNCE"
     return etiket, kap_yeni_is, pay_devri_var
-def hisse_analiz_et(sembol, hafiza_sozluk, xu100_20g):
+def hisse_analiz_et(sembol, hafiza_sozluk, xu100_20g=0.0):
     try:
         time.sleep(0.20)
         tk = bp.Ticker(sembol)
@@ -544,8 +544,11 @@ def hisse_analiz_et(sembol, hafiza_sozluk, xu100_20g):
             "grup_etkisi": "Bağımsız Şirket",
             "sebep_listesi": sebep_listesi,
         }
-    except Exception:
+    except Exception as err:
+        if sembol in ("THYAO", "KCHOL", "TUPRS", "ASELS"):
+            print(f"[HATA-{sembol}] {type(err).__name__}: {err}", flush=True)
         return None
+
 
 def istirak_etkisi_uygula(sonuclar, grup_haritasi):
     veri_map = {x["sembol"]: x for x in sonuclar}
