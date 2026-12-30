@@ -711,7 +711,6 @@ def renkli_excel_olustur(aciklanan_list, bekleyen_list, tum_list, beklenti_donem
                     c = ws.cell(row=row_idx, column=col_idx)
                     c.fill = row_fill
                     if col_idx in (1, 2):
-                    if col_idx in (1, 2):
                         c.font = Font(bold=True)
 
 
