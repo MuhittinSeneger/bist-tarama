@@ -34,10 +34,11 @@ jobs:
 
       - name: Sonuçları Kaydet
         run: |
-          git config --local user.email "github-actions[bot]@https://github.com"
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add temel_onayli_hisseler.json bilanco_tespit_hafiza.json || true
-          git commit -m "chore: temel analiz ve tespit hafizasi guncellendi [skip ci]" || true
-          git pull --rebase --autostash origin main || true
-          git push origin main || true
-
+          git add temel_onayli_hisseler.json bilanco_tespit_hafiza.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: temel analiz ve tespit hafizasi guncellendi [skip ci]"
+            git pull --rebase --autostash origin main
+            git push origin main
+          fi
