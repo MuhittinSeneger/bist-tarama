@@ -410,5 +410,25 @@
     "cikis": 689.18,
     "getiri_pct": -3.0,
     "durum": "STOP"
+  },
+  {
+    "tarih": "2026-12-30",
+    "sembol": "DZGYO",
+    "periyot": "4h",
+    "formasyon": "Yükselen Üçgen • XU100 Kompozit Güçlü",
+    "giris": 8.14,
+    "cikis": 9.31,
+    "getiri_pct": 14.37,
+    "durum": "HEDEF"
+  },
+  {
+    "tarih": "2026-12-30",
+    "sembol": "USHOL",
+    "periyot": "1d",
+    "formasyon": "Alçalan Kama • XU100 Kompozit Güçlü",
+    "giris": 54.5,
+    "cikis": 52.32,
+    "getiri_pct": -4.0,
+    "durum": "STOP"
   }
 ]

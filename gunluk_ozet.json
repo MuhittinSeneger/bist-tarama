@@ -39,16 +39,21 @@
     "#SAYAS [4 SAAT] Fib Dip Bölgesi AL (36.42)",
     "#TATGD [4 SAAT] Yükselen Üçgen (15.30)",
     "#BRSAN [4 SAAT] İkili Tepe (668.00)",
-    "#ODAS [GÜNLÜK] Alçalan Kama (3.58)"
+    "#ODAS [GÜNLÜK] Alçalan Kama (3.58)",
+    "#ATATP [4 SAAT] Yükselen Üçgen (190.10)",
+    "#KLRHO [GÜNLÜK] Alçalan Kama (8.45)"
   ],
-  "basarili": [],
+  "basarili": [
+    "#DZGYO [4 SAAT] Yükselen Üçgen • XU100 Kompozit Güçlü (8.14 -> 9.31)"
+  ],
   "stop": [
     "#ECILC [GÜNLÜK] Fib Dip Bölgesi AL • XU100 Kompozit Güçlü (47.5 -> 45.6)",
     "#SNGYO [GÜNLÜK] Alçalan Kama • XU100 Kompozit Güçlü + Pozitif Uyumsuzluk (2.22 -> 2.13)",
     "#FENER [GÜNLÜK] Fib Dip Bölgesi AL • XU100 Kompozit Güçlü (1.92 -> 1.84)",
     "#CELHA [4 SAAT] Yükselen Üçgen (32.36 -> 31.39)",
     "#ECILC [4 SAAT] Yükselen Kama (44.12 -> 45.44)",
-    "#BRSAN [4 SAAT] Fincan Kulp • XU100 Kompozit Güçlü (710.5 -> 689.18)"
+    "#BRSAN [4 SAAT] Fincan Kulp • XU100 Kompozit Güçlü (710.5 -> 689.18)",
+    "#USHOL [GÜNLÜK] Alçalan Kama • XU100 Kompozit Güçlü (54.5 -> 52.32)"
   ],
   "iptal": [],
   "uyarilar": []

@@ -1,21 +1,4 @@
 {
-  "DZGYO_4h_FORMASYON_Yükselen Üçgen • XU100 Kompozit Güçlü_YUKARI": {
-    "sembol": "DZGYO",
-    "periyot": "4h",
-    "kategori": "FORMASYON",
-    "formasyon": "Yükselen Üçgen • XU100 Kompozit Güçlü",
-    "yon": "YUKARI",
-    "durum": "STOP",
-    "giris_fiyat": 8.14,
-    "son_fiyat": 8.14,
-    "boyun": 8.14,
-    "hedef": 9.31,
-    "stop": 7.9,
-    "hedef_gecildi": false,
-    "tarih": "29.12.2026 02:28",
-    "kapanis_tarihi": "29.12.2026 02:34",
-    "kapanis_fiyat": 7.9
-  },
   "RGYAS_1d_FORMASYON_Simetrik Üçgen_YUKARI": {
     "sembol": "RGYAS",
     "periyot": "1d",
@@ -47,23 +30,6 @@
     "tarih": "29.12.2026 03:51",
     "kapanis_tarihi": "29.12.2026 04:04",
     "kapanis_fiyat": 34.96
-  },
-  "USHOL_1d_FORMASYON_Alçalan Kama • XU100 Kompozit Güçlü_YUKARI": {
-    "sembol": "USHOL",
-    "periyot": "1d",
-    "kategori": "FORMASYON",
-    "formasyon": "Alçalan Kama • XU100 Kompozit Güçlü",
-    "yon": "YUKARI",
-    "durum": "STOP",
-    "giris_fiyat": 54.5,
-    "son_fiyat": 54.5,
-    "boyun": 54.8,
-    "hedef": 79.14,
-    "stop": 52.32,
-    "hedef_gecildi": false,
-    "tarih": "29.12.2026 03:52",
-    "kapanis_tarihi": "29.12.2026 04:04",
-    "kapanis_fiyat": 52.32
   },
   "XU030_1d_FIBO_Fib Dip Bölgesi AL_YUKARI": {
     "sembol": "XU030",
@@ -732,6 +698,26 @@
     "giris_fiyat": 3.58,
     "hedef": 5.1,
     "stop": 3.44,
+    "yon": "YUKARI",
+    "tarih": "2026-12-30"
+  },
+  "ATATP_4h": {
+    "sembol": "ATATP",
+    "periyot": "4h",
+    "formasyon": "Yükselen Üçgen",
+    "giris_fiyat": 190.1,
+    "hedef": 206.5,
+    "stop": 184.4,
+    "yon": "YUKARI",
+    "tarih": "2026-12-30"
+  },
+  "KLRHO_1d": {
+    "sembol": "KLRHO",
+    "periyot": "1d",
+    "formasyon": "Alçalan Kama",
+    "giris_fiyat": 8.45,
+    "hedef": 14.31,
+    "stop": 8.11,
     "yon": "YUKARI",
     "tarih": "2026-12-30"
   }
