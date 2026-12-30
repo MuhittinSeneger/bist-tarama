@@ -129,7 +129,7 @@ def _kod_gecerli_mi(kod: str) -> bool:
     haric = {"XU100", "XU030", "XUTUM", "XBANK", "XUSIN", "XYILDIZ", "XUHIZ", "XHOLD", "XULAS", "XGMYO", "XUTEK", "XSGRT", "XGIDA", "XELKT", "XILTM"}
     if not s or s in haric:
         return False
-    return s.isalpha() and 3 <= len(s) <= 6
+    return s.isalpha() and 4 <= len(s) <= 5
 
 def _kodlari_topla(obj, hedef_set: set):
     if obj is None:
@@ -205,8 +205,7 @@ def sembol_listesi_al():
     hisseler = sorted(k for k in kodlar if k not in ENDEKSLER and k not in tedbirli_set)
     semboller = list(ENDEKSLER) + hisseler
     print(f"[INFO] Taranacak sembol sayısı (Tüm BIST): {len(semboller)} (Tedbirli elenen: {len(tedbirli_set)})", flush=True)
-    return s.isalpha() and 4 <= len(s) <= 5
-
+    
 def df_normalize(df):
     if df is None or df.empty:
         return None
