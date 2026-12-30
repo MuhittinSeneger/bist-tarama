@@ -62,10 +62,11 @@
     "formasyon": "Fib Golden Zone LONG",
     "giris": 0.1039,
     "hedef": 0.1163,
-    "stop": 0.1039,
+    "stop": 0.11537,
     "msg_id": 263,
     "tarih": "2026-12-28 17:44",
-    "maliyete_cekildi": true
+    "maliyete_cekildi": true,
+    "hedef_gecildi": true
   },
   "XRPUSDT_4h_SHORT": {
     "sembol": "XRPUSDT",
@@ -158,15 +159,70 @@
     "msg_id": 421,
     "tarih": "2026-12-29 18:39"
   },
-  "WLDUSDT_4h_SHORT": {
-    "sembol": "WLDUSDT",
+  "TAOUSDT_4h_SHORT": {
+    "sembol": "TAOUSDT",
+    "periyot": "4h",
+    "yon": "SHORT",
+    "formasyon": "OBO",
+    "giris": 163.8,
+    "hedef": 139.7,
+    "stop": 168.3864,
+    "msg_id": 588,
+    "tarih": "2026-12-30 10:57"
+  },
+  "NEARUSDT_1h_LONG": {
+    "sembol": "NEARUSDT",
+    "periyot": "1h",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 2.352,
+    "hedef": 2.529,
+    "stop": 2.3096639999999997,
+    "msg_id": 589,
+    "tarih": "2026-12-30 10:57"
+  },
+  "METISUSDT_4h_SHORT": {
+    "sembol": "METISUSDT",
+    "periyot": "4h",
+    "yon": "SHORT",
+    "formasyon": "Fib Tepe Reddi SHORT",
+    "giris": 1.83,
+    "hedef": 1.6663000000000001,
+    "stop": 1.88124,
+    "msg_id": 590,
+    "tarih": "2026-12-30 10:57"
+  },
+  "ENAUSDT_4h_LONG": {
+    "sembol": "ENAUSDT",
+    "periyot": "4h",
+    "yon": "LONG",
+    "formasyon": "Alçalan Kama",
+    "giris": 0.1216,
+    "hedef": 0.13656500000000002,
+    "stop": 0.1181952,
+    "msg_id": 591,
+    "tarih": "2026-12-30 10:57"
+  },
+  "ONDOUSDT_4h_SHORT": {
+    "sembol": "ONDOUSDT",
     "periyot": "4h",
     "yon": "SHORT",
     "formasyon": "İkili Tepe",
-    "giris": 0.2373,
-    "hedef": 0.21599999999999997,
-    "stop": 0.2439444,
-    "msg_id": 497,
-    "tarih": "2026-12-30 00:29"
+    "giris": 0.1435,
+    "hedef": 0.1289,
+    "stop": 0.14751799999999998,
+    "msg_id": 592,
+    "tarih": "2026-12-30 10:57"
+  },
+  "HBARUSDT_1h_SHORT": {
+    "sembol": "HBARUSDT",
+    "periyot": "1h",
+    "yon": "SHORT",
+    "formasyon": "İkili Tepe",
+    "giris": 0.04476,
+    "hedef": 0.04206,
+    "stop": 0.045565680000000004,
+    "msg_id": 593,
+    "tarih": "2026-12-30 10:57"
   }
 }
