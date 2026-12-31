@@ -21,6 +21,8 @@ TOPIC_KRIPTO_ID = 4  # Kripto Formasyon Tarama Sekmesi ID'si
 
 KRIPTO_TAKIP_DOSYASI = "kripto_aktif_formasyonlar.json"
 KRIPTO_OZET_DOSYASI = "kripto_gunluk_ozet.json"
+KRIPTO_ARSIV_DOSYASI = "kripto_islem_arsivi.json"
+
 BINANCE_BASE_URLS = [
     "https://" + "data-api.binance.vision",
     "https://binance.com",
@@ -37,6 +39,7 @@ PERIYOTLAR = ["1h", "4h", "1d"]
 PERIYOT_MAX_STOP = {"15m": 0.010, "1h": 0.018, "4h": 0.028, "1d": 0.040}
 PERIYOT_MIN_HEDEF_PCT = {"15m": 0.015, "1h": 0.025, "4h": 0.040, "1d": 0.060}
 PERIYOT_ETIKET = {"15m": "15 DK", "1h": "1 SAAT", "4h": "4 SAAT", "1d": "GÜNLÜK"}
+PERIYOT_KISA = {"15m": "15D", "1h": "1S", "4h": "4S", "1d": "G"}
 BAR_SAYISI = 120
 
 HARIC_STABLE = {
@@ -82,6 +85,23 @@ def json_kaydet(dosya, veri):
         print(f"[JSON-HATA] {e}", flush=True)
 
 
+def kripto_arsiv_ekle(sembol, periyot, yon, formasyon, giris, cikis, getiri_pct, durum):
+    arsiv = json_yukle(KRIPTO_ARSIV_DOSYASI, [])
+    arsiv.append({
+        "tarih": tr_simdi().strftime("%Y-%m-%d"),
+        "saat": tr_simdi().strftime("%H:%M"),
+        "sembol": sembol.replace("USDT", ""),
+        "periyot": periyot,
+        "yon": yon,
+        "formasyon": formasyon,
+        "giris": round(float(giris), 6),
+        "cikis": round(float(cikis), 6),
+        "getiri_pct": round(float(getiri_pct), 2),
+        "durum": durum,
+    })
+    json_kaydet(KRIPTO_ARSIV_DOSYASI, arsiv)
+
+
 def binance_get(path, params=None):
     for base in BINANCE_BASE_URLS:
         try:
@@ -101,6 +121,9 @@ def likit_usdt_pariteleri_al():
     uygunlar = []
     for item in data:
         sym = str(item.get("symbol", ""))
+        # Çince veya ASCII dışı karakterli pariteleri ele (Font kutucuk hatasını önler)
+        if not sym.isascii() or not sym.isalnum():
+            continue
         if not sym.endswith("USDT") or sym in HARIC_STABLE:
             continue
         if any(sym.endswith(x) for x in ("UPUSDT", "DOWNUSDT", "BULLUSDT", "BEARUSDT")):
@@ -338,6 +361,7 @@ def formasyon_bul(df, periyot="1h"):
 
     return None
 
+
 def fib_sinyal_bul(df, pencere=80, periyot="1h"):
     max_stop_pct = PERIYOT_MAX_STOP.get(periyot, 0.018)
     if len(df) < pencere:
@@ -415,7 +439,6 @@ def grafik_ciz(df, sembol, periyot, formasyon_ad, boyun, hedef, stop, cizgiler, 
     ema50 = df["Close"].ewm(span=50, adjust=False).mean()
     rsi_ser = rsi_serisi_hesapla(df["Close"], 14)
 
-    # Mumların gerçek aralığını hesapla (Uzak hedeflerin mumları ezmesini önle)
     mum_min = float(df["Low"].min())
     mum_max = float(df["High"].max())
     mum_aralik = max(mum_max - mum_min, fiyat * 0.002)
@@ -618,13 +641,30 @@ def aktifleri_guncelle(aktifler):
             maliyet_tetik = (giris - son) >= (risk_mesafesi * 1.5)
 
         if stop_oldu:
-            durum_yazi = "KÂR KORUMA İLE KAPANDI" if kar_pct > 0.5 else "STOP OLDU"
-            ikon = "🎯" if kar_pct > 0.5 else "🛑"
+            if yon == "LONG":
+                stop_yuzde = ((stop - giris) / giris) * 100.0
+            else:
+                stop_yuzde = ((giris - stop) / giris) * 100.0
+
+            if stop_yuzde > 0.3:
+                durum_yazi = "İZ SÜREN STOP İLE KÂRLI KAPANDI"
+                arsiv_etiket = "İZ SÜREN"
+                ikon = "🎯"
+            elif abs(stop_yuzde) <= 0.3:
+                durum_yazi = "MALİYETİNE STOP OLDU"
+                arsiv_etiket = "MALİYET"
+                ikon = "🛡️"
+            else:
+                durum_yazi = "STOP OLDU"
+                arsiv_etiket = "STOP"
+                ikon = "🛑"
+
             telegram_gonder(
-                f"{ikon} *{sembol}* [{etiket}] • *{durum_yazi} (%{kar_pct:+.2f})*\n"
+                f"{ikon} *{sembol}* [{etiket}] • *{durum_yazi} (%{stop_yuzde:+.2f})*\n"
                 f"• Yön: *{yon}* | Formasyon: *{kayit['formasyon']}* | Çıkış: *{fiyat_fmt(stop)} $*",
                 reply_id=msg_id,
             )
+            kripto_arsiv_ekle(sembol, periyot, yon, kayit["formasyon"], giris, stop, stop_yuzde, arsiv_etiket)
             silinecekler.append(anahtar)
         elif hedef_oldu and not kayit.get("hedef_gecildi"):
             kayit["hedef_gecildi"] = True
@@ -647,7 +687,7 @@ def aktifleri_guncelle(aktifler):
     for k in silinecekler:
         aktifler.pop(k, None)
 
-             
+
 def coin_tara(sembol):
     bulunanlar = []
     for periyot in PERIYOTLAR:
@@ -696,7 +736,7 @@ def _sayfa_ciz_ve_gonder(
     alt_alan_h = 0.65
     govde_h = max_satir * satir_h + 0.95
     toplam_h = ust_alan_h + govde_h + alt_alan_h
-    fig_w = 18.0
+    fig_w = 20.5
 
     fig = plt.figure(figsize=(fig_w, toplam_h), facecolor="#060b19")
     ax = fig.add_axes([0, 0, 1, 1])
@@ -709,21 +749,21 @@ def _sayfa_ciz_ve_gonder(
     y_top = toplam_h - 0.85
     ax.add_patch(patches.Rectangle((0.0, y_top), 1.0, 0.85, facecolor="#0f172a", edgecolor="none"))
     ax.text(
-        0.022,
+        0.020,
         y_top + 0.425,
         f"MSNGR PRO  •  {etiket}  —  {yon_baslik} (SAYFA {sayfa_no}/{toplam_sayfa})",
         color="#ffffff",
-        fontsize=17.5,
+        fontsize=15.0,
         fontweight="bold",
         ha="left",
         va="center",
     )
     ax.text(
-        0.978,
+        0.980,
         y_top + 0.425,
         simdi_str,
         color="#38bdf8",
-        fontsize=14.0,
+        fontsize=13.5,
         fontweight="bold",
         ha="right",
         va="center",
@@ -737,7 +777,7 @@ def _sayfa_ciz_ve_gonder(
         ax.add_patch(
             patches.FancyBboxPatch(
                 (mx, y_maj),
-                0.223,
+                0.228,
                 0.70,
                 boxstyle="round,pad=0.004",
                 facecolor=bg_c,
@@ -758,12 +798,12 @@ def _sayfa_ciz_ve_gonder(
 
     # 3. Özet İstatistik Kutuları
     y_stat = y_maj - 0.92
-    stat_xler = [0.022, 0.268, 0.514, 0.760]
+    stat_xler = [0.020, 0.264, 0.508, 0.752]
     for (s_baslik, s_deger, s_bg, s_ec), sx in zip(ozet_kartlar, stat_xler):
         ax.add_patch(
             patches.FancyBboxPatch(
                 (sx, y_stat),
-                0.218,
+                0.228,
                 0.72,
                 boxstyle="round,pad=0.004",
                 facecolor=s_bg,
@@ -772,22 +812,22 @@ def _sayfa_ciz_ve_gonder(
             )
         )
         ax.text(
-            sx + 0.109,
+            sx + 0.114,
             y_stat + 0.36,
             f"{s_baslik}: {s_deger}",
             color="#ffffff",
-            fontsize=12.5,
+            fontsize=12.0,
             fontweight="bold",
             ha="center",
             va="center",
         )
 
-    # 4. 4 Sütunlu Formasyon Kartları
+    # 4. 5 Sütunlu Formasyon Kartları
     y_card_top = y_stat - 0.28
     y_card_bot = alt_alan_h
     card_h = y_card_top - y_card_bot
-    col_xler = [0.022, 0.268, 0.514, 0.760]
-    col_w = 0.218
+    col_xler = [0.020, 0.215, 0.410, 0.605, 0.800]
+    col_w = 0.180
 
     for idx_c, (sutun, cx) in enumerate(zip(sutunlar, col_xler)):
         ax.add_patch(
@@ -812,32 +852,32 @@ def _sayfa_ciz_ve_gonder(
             )
         )
         ax.text(
-            cx + 0.010,
+            cx + col_w / 2.0,
             y_card_top - (hdr_h / 2.0),
             f"{idx_c + 1}. {sutun['baslik']} ({len(sutun['liste'])})",
             color=sutun["renk"],
-            fontsize=11.0,
+            fontsize=10.2,
             fontweight="bold",
-            ha="left",
+            ha="center",
             va="center",
         )
 
         y_row = y_card_top - hdr_h - 0.32
         if not sutun["liste"]:
             ax.text(
-                cx + 0.012,
+                cx + 0.010,
                 y_row,
-                "Aktif sinyal yok.",
+                "Kayıt yok.",
                 color="#64748b",
-                fontsize=10.5,
+                fontsize=10.0,
                 va="center",
             )
         for r_idx, item in enumerate(sutun["liste"]):
             if r_idx % 2 == 0:
                 ax.add_patch(
                     patches.Rectangle(
-                        (cx + 0.004, y_row - 0.18),
-                        col_w - 0.008,
+                        (cx + 0.003, y_row - 0.18),
+                        col_w - 0.006,
                         0.36,
                         facecolor="#131c31",
                         edgecolor="none",
@@ -853,27 +893,34 @@ def _sayfa_ciz_ve_gonder(
                 .replace(" SHORT", "")
                 .replace("Düşen Trend Kırılımı", "Düşen Kırılım")
                 .replace("Yükselen Trend Kırılımı", "Yükselen Kırılım")
-                .replace("Fib Dip Bölgesi", "Fib Dip AL")
-                .replace("Fib Golden Zone", "Golden Zone")
+                .replace("Fib Dip Bölgesi", "Fib Dip")
+                .replace("Fib Golden Zone", "Fib GZ")
+                .replace("Fib Tepe Reddi", "Fib Red")
+                .replace("Yükselen Üçgen", "Y.Üçgen")
+                .replace("Alçalan Üçgen", "A.Üçgen")
+                .replace("Simetrik Üçgen", "S.Üçgen")
+                .replace("Alçalan Kama", "A.Kama")
+                .replace("Yükselen Kama", "Y.Kama")
             )
-            sol_metin = f"{item['sembol']} ({item['periyot']}) • {f_temiz}"[:29]
+            etiket_ek = f" ({item['etiket']})" if item.get("etiket") else ""
+            sol_metin = f"{item['sembol']} [{item['periyot']}] {f_temiz}{etiket_ek}"[:25]
 
             ax.text(
-                cx + 0.008,
+                cx + 0.006,
                 y_row,
                 ikon,
                 color=ikon_renk,
-                fontsize=10.2,
+                fontsize=9.6,
                 fontweight="bold",
                 ha="left",
                 va="center",
             )
             ax.text(
-                cx + 0.022,
+                cx + 0.017,
                 y_row,
                 sol_metin,
                 color="#f8fafc",
-                fontsize=9.8,
+                fontsize=9.2,
                 fontweight="bold",
                 ha="left",
                 va="center",
@@ -881,15 +928,15 @@ def _sayfa_ciz_ve_gonder(
 
             rozet_bg = "#16a34a" if item["kz"] >= 0 else "#dc2626"
             ax.text(
-                cx + col_w - 0.008,
+                cx + col_w - 0.006,
                 y_row,
                 f"%{item['kz']:+.2f}",
                 color="#ffffff",
-                fontsize=9.6,
+                fontsize=9.0,
                 fontweight="bold",
                 ha="right",
                 va="center",
-                bbox=dict(boxstyle="round,pad=0.18", facecolor=rozet_bg, edgecolor="none"),
+                bbox=dict(boxstyle="round,pad=0.16", facecolor=rozet_bg, edgecolor="none"),
             )
             y_row -= satir_h
 
@@ -926,7 +973,10 @@ def _sayfa_ciz_ve_gonder(
 
 
 def kripto_ozet_karne_gonder(aktifler, etiket="KRİPTO PİYASA & PORTFÖY ÖZETİ"):
-    simdi_str = tr_simdi().strftime("%d.%m.%Y • %H:%M TSİ")
+    simdi_dt = tr_simdi()
+    simdi_str = simdi_dt.strftime("%d.%m.%Y • %H:%M TSİ")
+    bugun_str = simdi_dt.strftime("%Y-%m-%d")
+
     data = binance_get("/api/v3/ticker/24hr")
     btc_str, eth_str, sol_str, bnb_str = "-", "-", "-", "-"
     btc_deg, eth_deg, sol_deg, bnb_deg = 0.0, 0.0, 0.0, 0.0
@@ -955,15 +1005,17 @@ def kripto_ozet_karne_gonder(aktifler, etiket="KRİPTO PİYASA & PORTFÖY ÖZET�
                 continue
 
     majors = [
-        ("BTC", btc_str, btc_deg, 0.022),
-        ("ETH", eth_str, eth_deg, 0.268),
-        ("SOL", sol_str, sol_deg, 0.514),
-        ("BNB", bnb_str, bnb_deg, 0.760),
+        ("BTC", btc_str, btc_deg, 0.020),
+        ("ETH", eth_str, eth_deg, 0.264),
+        ("SOL", sol_str, sol_deg, 0.508),
+        ("BNB", bnb_str, bnb_deg, 0.752),
     ]
 
     long_kayitlar, short_kayitlar = [], []
     for _, v in aktifler.items():
         sembol_tam = v["sembol"]
+        if not sembol_tam.isascii() or not sembol_tam.isalnum():
+            continue
         giris = float(v.get("giris", 0))
         son = fiyat_haritasi.get(sembol_tam)
         if son is None:
@@ -978,37 +1030,71 @@ def kripto_ozet_karne_gonder(aktifler, etiket="KRİPTO PİYASA & PORTFÖY ÖZET�
 
         kayit_obj = {
             "sembol": sembol_tam.replace("USDT", ""),
-            "periyot": PERIYOT_ETIKET.get(v["periyot"], v["periyot"]),
+            "periyot": PERIYOT_KISA.get(v["periyot"], v["periyot"]),
             "formasyon": v.get("formasyon", ""),
             "kz": round(kz, 2),
             "hedef_gecildi": bool(v.get("hedef_gecildi", False)),
             "maliyete_cekildi": bool(v.get("maliyete_cekildi", False)),
+            "etiket": "",
         }
         if yon == "LONG":
             long_kayitlar.append(kayit_obj)
         else:
             short_kayitlar.append(kayit_obj)
 
-    long_kayitlar.sort(key=lambda x: x["kz"], reverse=True)
-    short_kayitlar.sort(key=lambda x: x["kz"], reverse=True)
+    def _tekillestir(liste):
+        en_iyiler = {}
+        for it in liste:
+            s = it["sembol"]
+            if s not in en_iyiler or it["kz"] > en_iyiler[s]["kz"]:
+                en_iyiler[s] = it
+        return sorted(en_iyiler.values(), key=lambda x: x["kz"], reverse=True)
+
+    # 5. Sutun: Bugun kapanan islemler (Ertesi sabah otomatik sifirlanir)
+    arsiv_tum = json_yukle(KRIPTO_ARSIV_DOSYASI, [])
+    l_kapanan, s_kapanan = [], []
+    for ar in arsiv_tum:
+        if str(ar.get("tarih", "")) == bugun_str:
+            kz_ar = round(float(ar.get("getiri_pct", 0.0)), 2)
+            durum_ar = ar.get("durum", "")
+            kisa_et = "HDF" if durum_ar in ("HEDEF", "İZ SÜREN") else ("MAL" if durum_ar == "MALİYET" else "STP")
+            ar_obj = {
+                "sembol": ar.get("sembol", ""),
+                "periyot": PERIYOT_KISA.get(ar.get("periyot", ""), ar.get("periyot", "")),
+                "formasyon": ar.get("formasyon", ""),
+                "kz": kz_ar,
+                "hedef_gecildi": kz_ar > 0,
+                "maliyete_cekildi": False,
+                "etiket": kisa_et,
+            }
+            if ar.get("yon") == "LONG":
+                l_kapanan.append(ar_obj)
+            else:
+                s_kapanan.append(ar_obj)
+    l_kapanan.sort(key=lambda x: x["kz"], reverse=True)
+    s_kapanan.sort(key=lambda x: x["kz"], reverse=True)
 
     # ==================== SAYFA 1: LONG TARAMALARI ====================
-    l_trend_ucgen = [x for x in long_kayitlar if any(k in x["formasyon"] for k in ("Trend", "Üçgen", "Kama"))]
-    l_tobo_dip = [x for x in long_kayitlar if any(k in x["formasyon"] for k in ("TOBO", "İkili Dip", "Kulp"))]
-    l_fib = [x for x in long_kayitlar if "Fib" in x["formasyon"]]
-    l_hedef_iz = [x for x in long_kayitlar if x["hedef_gecildi"] or x["maliyete_cekildi"]]
+    l_hedef_iz = _tekillestir([x for x in long_kayitlar if x["hedef_gecildi"] or x["maliyete_cekildi"]])
+    l_hedef_semboller = {x["sembol"] for x in l_hedef_iz}
+    l_kalan = _tekillestir([x for x in long_kayitlar if x["sembol"] not in l_hedef_semboller])
+
+    l_trend_ucgen = [x for x in l_kalan if any(k in x["formasyon"] for k in ("Trend", "Üçgen", "Kama"))]
+    l_tobo_dip = [x for x in l_kalan if any(k in x["formasyon"] for k in ("TOBO", "İkili Dip", "Kulp"))]
+    l_fib = [x for x in l_kalan if "Fib" in x["formasyon"]]
 
     long_ozet_kartlar = [
-        ("AKTİF LONG", len(long_kayitlar), "#0369a1", "#38bdf8"),
-        ("KÂRDA OLAN", sum(1 for x in long_kayitlar if x["kz"] > 0), "#15803d", "#4ade80"),
-        ("1. HEDEF ÜSTÜ", sum(1 for x in long_kayitlar if x["hedef_gecildi"]), "#854d0e", "#facc15"),
-        ("STOP MALİYETTE", sum(1 for x in long_kayitlar if x["maliyete_cekildi"]), "#3730a3", "#818cf8"),
+        ("AKTİF LONG", len(l_kalan) + len(l_hedef_iz), "#0369a1", "#38bdf8"),
+        ("KÂRDA OLAN", sum(1 for x in (l_kalan + l_hedef_iz) if x["kz"] > 0), "#15803d", "#4ade80"),
+        ("HEDEF & İZ SÜREN", len(l_hedef_iz), "#854d0e", "#facc15"),
+        ("BUGÜN KAPANAN", len(l_kapanan), "#831843", "#f472b6"),
     ]
     long_sutunlar = [
-        {"baslik": "DÜŞEN TREND & ÜÇGEN", "liste": l_trend_ucgen, "renk": "#38bdf8", "border": "#0284c7"},
-        {"baslik": "TOBO & İKİLİ DİP", "liste": l_tobo_dip, "renk": "#c084fc", "border": "#9333ea"},
-        {"baslik": "FİBONACCİ BÖLGESİ", "liste": l_fib, "renk": "#4ade80", "border": "#16a34a"},
-        {"baslik": "1. HEDEF & İZ SÜREN", "liste": l_hedef_iz, "renk": "#facc15", "border": "#ca8a04"},
+        {"baslik": "TREND & ÜÇGEN", "liste": l_trend_ucgen, "renk": "#38bdf8", "border": "#0284c7"},
+        {"baslik": "TOBO & 2'Lİ DİP", "liste": l_tobo_dip, "renk": "#c084fc", "border": "#9333ea"},
+        {"baslik": "FİBONACCİ", "liste": l_fib, "renk": "#4ade80", "border": "#16a34a"},
+        {"baslik": "HEDEF & İZ SÜREN", "liste": l_hedef_iz, "renk": "#facc15", "border": "#ca8a04"},
+        {"baslik": "BUGÜN KAPANAN", "liste": l_kapanan, "renk": "#f472b6", "border": "#db2777"},
     ]
     _sayfa_ciz_ve_gonder(
         sayfa_no=1,
@@ -1016,7 +1102,7 @@ def kripto_ozet_karne_gonder(aktifler, etiket="KRİPTO PİYASA & PORTFÖY ÖZET�
         etiket=etiket,
         simdi_str=simdi_str,
         majors=majors,
-        yon_baslik="LONG TARAMA KARNESİ",
+        yon_baslik="LONG KARNESİ",
         ozet_kartlar=long_ozet_kartlar,
         sutunlar=long_sutunlar,
         dosya_adi="kripto_rapor_long.png",
@@ -1025,22 +1111,26 @@ def kripto_ozet_karne_gonder(aktifler, etiket="KRİPTO PİYASA & PORTFÖY ÖZET�
     time.sleep(1.0)
 
     # ==================== SAYFA 2: SHORT TARAMALARI ====================
-    s_trend_ucgen = [x for x in short_kayitlar if any(k in x["formasyon"] for k in ("Trend", "Üçgen", "Kama"))]
-    s_obo_tepe = [x for x in short_kayitlar if any(k in x["formasyon"] for k in ("OBO", "İkili Tepe", "Kulp"))]
-    s_fib = [x for x in short_kayitlar if "Fib" in x["formasyon"]]
-    s_hedef_iz = [x for x in short_kayitlar if x["hedef_gecildi"] or x["maliyete_cekildi"]]
+    s_hedef_iz = _tekillestir([x for x in short_kayitlar if x["hedef_gecildi"] or x["maliyete_cekildi"]])
+    s_hedef_semboller = {x["sembol"] for x in s_hedef_iz}
+    s_kalan = _tekillestir([x for x in short_kayitlar if x["sembol"] not in s_hedef_semboller])
+
+    s_trend_ucgen = [x for x in s_kalan if any(k in x["formasyon"] for k in ("Trend", "Üçgen", "Kama"))]
+    s_obo_tepe = [x for x in s_kalan if any(k in x["formasyon"] for k in ("OBO", "İkili Tepe", "Kulp"))]
+    s_fib = [x for x in s_kalan if "Fib" in x["formasyon"]]
 
     short_ozet_kartlar = [
-        ("AKTİF SHORT", len(short_kayitlar), "#991b1b", "#f87171"),
-        ("KÂRDA OLAN", sum(1 for x in short_kayitlar if x["kz"] > 0), "#15803d", "#4ade80"),
-        ("1. HEDEF ALTI", sum(1 for x in short_kayitlar if x["hedef_gecildi"]), "#854d0e", "#facc15"),
-        ("STOP MALİYETTE", sum(1 for x in short_kayitlar if x["maliyete_cekildi"]), "#3730a3", "#818cf8"),
+        ("AKTİF SHORT", len(s_kalan) + len(s_hedef_iz), "#991b1b", "#f87171"),
+        ("KÂRDA OLAN", sum(1 for x in (s_kalan + s_hedef_iz) if x["kz"] > 0), "#15803d", "#4ade80"),
+        ("HEDEF & İZ SÜREN", len(s_hedef_iz), "#854d0e", "#facc15"),
+        ("BUGÜN KAPANAN", len(s_kapanan), "#831843", "#f472b6"),
     ]
     short_sutunlar = [
-        {"baslik": "YÜKSELEN TREND & ÜÇGEN", "liste": s_trend_ucgen, "renk": "#38bdf8", "border": "#0284c7"},
-        {"baslik": "OBO & İKİLİ TEPE", "liste": s_obo_tepe, "renk": "#c084fc", "border": "#9333ea"},
-        {"baslik": "FİBONACCİ DİRENÇ", "liste": s_fib, "renk": "#f87171", "border": "#dc2626"},
-        {"baslik": "1. HEDEF & İZ SÜREN", "liste": s_hedef_iz, "renk": "#facc15", "border": "#ca8a04"},
+        {"baslik": "TREND & ÜÇGEN", "liste": s_trend_ucgen, "renk": "#38bdf8", "border": "#0284c7"},
+        {"baslik": "OBO & 2'Lİ TEPE", "liste": s_obo_tepe, "renk": "#c084fc", "border": "#9333ea"},
+        {"baslik": "FİB DİRENÇ", "liste": s_fib, "renk": "#f87171", "border": "#dc2626"},
+        {"baslik": "HEDEF & İZ SÜREN", "liste": s_hedef_iz, "renk": "#facc15", "border": "#ca8a04"},
+        {"baslik": "BUGÜN KAPANAN", "liste": s_kapanan, "renk": "#f472b6", "border": "#db2777"},
     ]
     _sayfa_ciz_ve_gonder(
         sayfa_no=2,
@@ -1048,7 +1138,7 @@ def kripto_ozet_karne_gonder(aktifler, etiket="KRİPTO PİYASA & PORTFÖY ÖZET�
         etiket=etiket,
         simdi_str=simdi_str,
         majors=majors,
-        yon_baslik="SHORT TARAMA KARNESİ",
+        yon_baslik="SHORT KARNESİ",
         ozet_kartlar=short_ozet_kartlar,
         sutunlar=short_sutunlar,
         dosya_adi="kripto_rapor_short.png",
@@ -1084,7 +1174,6 @@ def ana_calistir():
             item["hacim_orani"], item["skor"]
         )
         etiket = PERIYOT_ETIKET.get(item["periyot"], item["periyot"])
-        yon_ikon = "🟢" if item["yon"] == "LONG" else "🔴"
         hedef_pct = abs((item["hedef"] - item["fiyat"]) / item["fiyat"]) * 100.0
         stop_pct = abs((item["fiyat"] - item["stop"]) / item["fiyat"]) * 100.0
 
@@ -1132,5 +1221,4 @@ def ana_calistir():
 
 if __name__ == "__main__":
     ana_calistir()
-
-
+ 
