@@ -1174,7 +1174,7 @@ def grafik_ciz(
             rsi_s = rsi_serisi_hesapla(close_s, 14)
 
    
-    try:
+        try:
         close_s = cizim_df["Close"].astype(float)
         ema20_s = close_s.ewm(span=20, adjust=False).mean()
         ema50_s = close_s.ewm(span=50, adjust=False).mean()
