@@ -1196,7 +1196,7 @@ def grafik_ciz(
             skor += 1
         if kompozit_not:
             skor += 1
-        skor = min(10, skor)
+            skor = min(10, skor)
 
         mc = mpf.make_marketcolors(
             up="#00e676", down="#ff5252",
