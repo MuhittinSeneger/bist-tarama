@@ -344,6 +344,7 @@ def kuresel_ve_kur_bilgisi_al():
     }
     headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
 
+    # 1. Oncelik: borsapy FX
     bp_map = [
         ("USD/TRY", ["USD", "USDTRY"]),
         ("EUR/TRY", ["EUR", "EURTRY"]),
@@ -365,6 +366,7 @@ def kuresel_ve_kur_bilgisi_al():
             except Exception:
                 continue
 
+    # 2. Oncelik: Yahoo Finance v8 Chart API (Tam Dogru URL)
     sembol_map = [
         ("USD/TRY", "USDTRY=X"),
         ("EUR/TRY", "EURTRY=X"),
@@ -385,13 +387,14 @@ def kuresel_ve_kur_bilgisi_al():
                 meta = res["meta"]
                 closes = [c for c in res["indicators"]["quote"][0]["close"] if c is not None]
                 son = float(meta.get("regularMarketPrice") or (closes[-1] if closes else 0))
-                onc = float(closes[-2]) if len(closes) >= 2 else float(meta.get("previousClose") or son)
+                onc = float(closes[-2]) if len(closes) >= 2 else float(meta.get("chartPreviousClose") or meta.get("previousClose") or son)
                 if son > 0:
                     deg = ((son - onc) / onc * 100.0) if onc > 0 else 0.0
                     sonuc[etiket] = (f"{son:,.2f}", round(deg, 2))
         except Exception:
             continue
 
+    # 3. Yedek: Open Exchange Rates API (Tam Dogru URL)
     try:
         r_fx = requests.get("https://er-api.com", headers=headers, timeout=10)
         if r_fx.ok:
@@ -405,6 +408,7 @@ def kuresel_ve_kur_bilgisi_al():
     except Exception:
         pass
 
+    # 4. Ons Altin + USD/TRY uzerinden Gram Altin Otomatik Hesaplama
     try:
         if sonuc["GRAM ALTIN"][0] == "-" and sonuc["ONS ALTIN"][0] != "-" and sonuc["USD/TRY"][0] != "-":
             ons_v = float(sonuc["ONS ALTIN"][0].replace(",", ""))
@@ -419,6 +423,7 @@ def kuresel_ve_kur_bilgisi_al():
         pass
 
     return sonuc
+
 
 def kap_bildirimleri_al():
     bildirimler = []
@@ -1743,7 +1748,16 @@ def _formasyon_aksam_karnesi_ciz(aktifler, piyasa_list, dosya_adi):
         mevcut = hedef_sozluk.get(obj["sem"])
         if mevcut is None or obj["kz"] > mevcut["kz"]:
             hedef_sozluk[obj["sem"]] = obj
+            
+    # Sadece YUKARI yonlu BIST hisselerini filtrele (Short ve Endeksleri cikar)
+    filtreli_kayitlar = [
+        item for item in kayitlar
+        if item.get("sembol", "") not in ENDEKSLER and item.get("yon", "YUKARI") == "YUKARI"
+    ]
 
+    for item in filtreli_kayitlar:
+
+    
     for item in kayitlar:
         sem = item.get("sembol", "")
         per = PERIYOT_KISALTMA.get(item.get("periyot", "1d"), "G")
@@ -1828,13 +1842,13 @@ def _formasyon_aksam_karnesi_ciz(aktifler, piyasa_list, dosya_adi):
     fig, ax = plt.subplots(figsize=(18.5, fig_h), dpi=160)
     fig.patch.set_facecolor("#0b0f17")
     ozetler = [
-        (f"AKTİF FORMASYON: {len(kayitlar)}", "#1e3a8a", "#3b82f6"),
+        (f"AKTİF FORMASYON: {len(filtreli_kayitlar)}", "#1e3a8a", "#3b82f6"),
         (f"KÂRDA OLAN: {karda_say}", "#065f46", "#10b981"),
         (f"1. HEDEFE YAKIN: {hedef_yakin_say}", "#78350f", "#f59e0b"),
         (f"İZ SÜREN / BUGÜN KAPANAN: {len(sutun4)} / {len(sutun5)}", "#4c1d95", "#8b5cf6"),
     ]
     y_grid_top = _piyasa_bar_ve_kutu_ciz(
-        ax, fig_h, "MSNGR PRO • BIST AKŞAM PİYASA & PORTFÖY ÖZETİ (18:15) — 5 SÜTUNLU FORMASYON KARNESİ", piyasa_list, ozetler
+        ax, fig_h, "MSNGR PRO • BIST AKŞAM PİYASA & PORTFÖY ÖZETİ (18:15) — FORMASYON KARNESİ", piyasa_list, ozetler
     )
 
     kolonlar = [
@@ -1879,7 +1893,7 @@ def _formasyon_aksam_karnesi_ciz(aktifler, piyasa_list, dosya_adi):
             ax.add_patch(r_pill)
             ax.text(x0 + kutu_w - 2.6, ry, f"%{isaret}{kz_v:.2f}", color=pill_fg, fontsize=8.5, fontweight="bold", va="center", ha="center")
 
-    ax.text(50, 0.18, "MSNGR PRO • BIST 100 & Yıldız/Ana Pazar 5 Sütunlu Dinamik Formasyon Karnesi • Yatırım tavsiyesi değildir.",
+    ax.text(50, 0.18, "MSNGR PRO • BIST 100 & Yıldız/Ana Pazar Dinamik Formasyon Karnesi • Yatırım tavsiyesi değildir.",
             color="#64748b", fontsize=9.5, ha="center", va="center")
     plt.tight_layout(pad=0.2)
     plt.savefig(dosya_adi, dpi=160, facecolor="#0b0f17", bbox_inches="tight")
@@ -2079,7 +2093,7 @@ def _tarama_aksam_karnesi_ciz(gunluk_taramalar, piyasa_list, dosya_adi):
         (f"NET KAPANIŞ K/Z: %{'+' if net_kz >= 0 else ''}{net_kz:.2f}", "#065f46" if net_kz >= 0 else "#7f1d1d", "#10b981" if net_kz >= 0 else "#ef4444"),
     ]
     y_tbl_top = _piyasa_bar_ve_kutu_ciz(
-        ax, fig_h, "MSNgR PRO • BIST 11 STRATEJİ TARAMA AKŞAM KARNESİ (18:15)", piyasa_list, ozetler
+        ax, fig_h, "MSNGR PRO • BIST 11 STRATEJİ TARAMA AKŞAM KARNESİ (18:15)", piyasa_list, ozetler
     )
 
     tbl_h = satir_sayisi * satir_h + 0.55
@@ -2136,7 +2150,7 @@ def _tarama_aksam_karnesi_ciz(gunluk_taramalar, piyasa_list, dosya_adi):
 
             ax.text(57.5, ry, row["stratejiler"], color="#cbd5e1", fontsize=9.6, va="center", ha="left")
 
-    ax.text(50, 0.18, "MSNgR PRO • 11 Strateji Tarama Motoru • Dinamik Tablo Görünümü • Yatırım tavsiyesi değildir.",
+    ax.text(50, 0.18, "MSNGR PRO • 11 Strateji Tarama Motoru • Dinamik Tablo Görünümü • Yatırım tavsiyesi değildir.",
             color="#64748b", fontsize=9.5, ha="center", va="center")
     plt.tight_layout(pad=0.2)
     plt.savefig(dosya_adi, dpi=160, facecolor="#0b0f17", bbox_inches="tight")
@@ -2163,8 +2177,8 @@ def gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet):
     host = "api." + "telegram.org"
     tg_doc_url = f"https://{host}/bot{TOKEN}/sendDocument"
     for d_yol, konu_id, baslik in [
-        (dosya_karne, BIST_KONU_ID, f"📊 *MSNgR BIST Formasyon Akşam Karnesi ({tarih_goster})* — Dinamik 5 Sütunlu Rapor"),
-        (dosya_tarama, TARAMALAR_KONU_ID, f"🎯 *MSNgR BIST 11 Strateji Tarama Akşam Karnesi ({tarih_goster})* — Günlük K/Z & Zirve Tablosu"),
+        (dosya_karne, BIST_KONU_ID, f"📊 *MSNGR BIST Formasyon Akşam Karnesi ({tarih_goster})* — Rapor"),
+        (dosya_tarama, TARAMALAR_KONU_ID, f"🎯 *MSNGR BIST 11 Strateji Tarama Akşam Karnesi ({tarih_goster})* — Günlük K/Z & Zirve Tablosu"),
     ]:
         if os.path.exists(d_yol):
             try:
@@ -2185,33 +2199,26 @@ def gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet):
                     pass
 def gun_sonu_raporu_gonder(aktifler, ozet):
     gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet)
-    bugun_dt = tr_simdi()
     arsiv = json_yukle(ARSIV_DOSYASI, [])
     acik_adet = len(aktifler) if isinstance(aktifler, (dict, list)) else 0
 
-    if bugun_dt.weekday() == 4 and not ozet.get("haftalik_gonderildi"):
-        pazartesi_str = (bugun_dt - timedelta(days=4)).strftime("%Y-%m-%d")
-        ist_h = _periyodik_istatistik_hesapla(arsiv, pazartesi_str, acik_sayisi=acik_adet)
-        if periyodik_performans_gorseli_olustur(
-            f"MSNGR HAFTALIK PERFORMANS KARNESİ ({pazartesi_str} / {bugun_dt.strftime('%Y-%m-%d')})",
-            "Hafta Boyunca Kâr ve Zararla Kapanan Tüm Formasyon İşlemlerinin Detaylı Dökümü",
-            ist_h,
-        ):
-            telegram_foto(PERYODIK_GORSEL_DOSYASI, "📅 *MSNGR HAFTALIK BIST FORMASYON PERFORMANS KARNESİ*")
-            ozet["haftalik_gonderildi"] = True
+    # 1. Haftalik Karne Testi (28 Aralik 2026 Pazartesi'den bugune)
+    ist_h = _periyodik_istatistik_hesapla(arsiv, "2026-12-28", acik_sayisi=acik_adet)
+    if periyodik_performans_gorseli_olustur(
+        "MSNGR HAFTALIK PERFORMANS KARNESİ (2026-12-28 / 2026-12-31)",
+        "Hafta Boyunca Kâr ve Zararla Kapanan Tüm Formasyon İşlemlerinin Detaylı Dökümü",
+        ist_h,
+    ):
+        telegram_foto(PERYODIK_GORSEL_DOSYASI, "📅 *MSNGR HAFTALIK BIST FORMASYON PERFORMANS KARNESİ*")
 
-    yarin_dt = bugun_dt + timedelta(days=1)
-    if yarin_dt.month != bugun_dt.month and not ozet.get("aylik_gonderildi"):
-        ay_basi_str = bugun_dt.strftime("%Y-%m-01")
-        ist_a = _periyodik_istatistik_hesapla(arsiv, ay_basi_str, acik_sayisi=acik_adet)
-        if periyodik_performans_gorseli_olustur(
-            f"MSNGR AYLIK PERFORMANS KARNESİ ({bugun_dt.strftime('%m.%Y')})",
-            "Ay Boyunca Kâr ve Zararla Kapanan Tüm Formasyon İşlemlerinin Detaylı Dökümü",
-            ist_a,
-        ):
-            telegram_foto(PERYODIK_GORSEL_DOSYASI, "🗓️ *MSNGR AYLIK BIST FORMASYON PERFORMANS KARNESİ*")
-            ozet["aylik_gonderildi"] = True
-
+    # 2. Aralik 2026 Aylik Karne Testi (1 Aralik 2026'dan bugune)
+    ist_a = _periyodik_istatistik_hesapla(arsiv, "2026-12-01", acik_sayisi=acik_adet)
+    if periyodik_performans_gorseli_olustur(
+        "MSNGR AYLIK PERFORMANS KARNESİ (12.2026)",
+        "Ay Boyunca Kâr ve Zararla Kapanan Tüm Formasyon İşlemlerinin Detaylı Dökümü",
+        ist_a,
+    ):
+        telegram_foto(PERYODIK_GORSEL_DOSYASI, "🗓️ *MSNGR AYLIK BIST FORMASYON PERFORMANS KARNESİ*")
        
 # ==================== KAZANAN KOMBİNASYON, CANLI TAKİP & OTOMATİK EXCEL ====================
 def _atr_seviyeleri_hesapla(df: pd.DataFrame, giris_fiyati: float, periyot: int = 14) -> dict:
@@ -2687,8 +2694,6 @@ def ana_calistir():
             ozet["stop"].append(f"#{sem} [{PERIYOT_KISA.get(per, per)}] {kayit['formasyon']} ({giris} -> {stop})")
             arsiv_ekle(sem, per, kayit["formasyon"], giris, stop, "STOP")
             del aktifler[uid]
-
-
     
     # 4. Yeni Formasyon, Fibonacci ve 11 Strateji Taramasi
     tum_strateji_sonuclari = {"1h": {}, "4h": {}, "1d": {}}
@@ -2754,19 +2759,19 @@ def ana_calistir():
                             os.remove(dosya_g)
                         except Exception:
                             pass
-                    aktifler[uid] = {
-                        "sembol": sem,
-                        "periyot": per,
-                        "formasyon": f_ad,
-                        "giris_fiyat": round(fiyat, 2),
-                        "hedef": hedef,
-                        "stop": stop,
-                        "yon": yon,
-                        "tarih": simdi.strftime("%Y-%m-%d"),
-                    }
-                    ozet["yeni"].append(f"#{sem} [{PERIYOT_KISA.get(per, per)}] {f_ad} ({fiyat:.2f})")
-
-                    
+                    if yon == "YUKARI" and sem not in ENDEKSLER:
+                        aktifler[uid] = {
+                            "sembol": sem,
+                            "periyot": per,
+                            "formasyon": f_ad,
+                            "giris_fiyat": round(fiyat, 2),
+                            "hedef": hedef,
+                            "stop": stop,
+                            "yon": yon,
+                            "tarih": simdi.strftime("%Y-%m-%d"),
+                        }
+                        ozet["yeni"].append(f"#{sem} [{PERIYOT_KISA.get(per, per)}] {f_ad} ({fiyat:.2f})")
+                                       
     # 5. Gun Sonu Formasyon & Tarama Karneleri (18:10 Sonrasi veya Manuel Test)
     if (dk_toplam >= 1090 and not ozet.get("rapor_gonderildi")) or manuel_mi:
         gun_sonu_raporu_gonder(aktifler, ozet)
