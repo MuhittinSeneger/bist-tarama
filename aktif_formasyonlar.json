@@ -970,5 +970,15 @@
     "stop": 26.79,
     "yon": "YUKARI",
     "tarih": "2026-12-31"
+  },
+  "MPARK_1d": {
+    "sembol": "MPARK",
+    "periyot": "1d",
+    "formasyon": "TOBO",
+    "giris_fiyat": 461.5,
+    "hedef": 554.0,
+    "stop": 443.04,
+    "yon": "YUKARI",
+    "tarih": "2027-01-01"
   }
 }
