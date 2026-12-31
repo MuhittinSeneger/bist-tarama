@@ -1390,7 +1390,7 @@ def grafik_ciz(
     except Exception as e:
         print(f"[GRAFIK-HATA] {sembol}: {e}", flush=True)
         return False
-        finally:
+    finally:
             if fig is not None:
                 plt.close(fig)
 
