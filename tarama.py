@@ -1756,9 +1756,7 @@ def _formasyon_aksam_karnesi_ciz(aktifler, piyasa_list, dosya_adi):
     ]
 
     for item in filtreli_kayitlar:
-
-    
-    for item in kayitlar:
+  
         sem = item.get("sembol", "")
         per = PERIYOT_KISALTMA.get(item.get("periyot", "1d"), "G")
         frm_raw = item.get("formasyon", "")
