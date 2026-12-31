@@ -402,6 +402,24 @@ def kuresel_ve_kur_bilgisi_al():
                         break
             except Exception:
                 continue
+    if sonuc["ONS ALTIN"][0] == "-":
+        try:
+            import yfinance as yf
+            for alt_ons in ("XAUUSD=X", "XAU=X", "MGC=F"):
+                try:
+                    hist_o = yf.Ticker(alt_ons).history(period="5d", interval="1d")
+                    if hist_o is not None and not hist_o.empty:
+                        c_o = hist_o["Close"].dropna()
+                        if len(c_o) >= 1 and float(c_o.iloc[-1]) > 0:
+                            son_o = float(c_o.iloc[-1])
+                            onc_o = float(c_o.iloc[-2]) if len(c_o) >= 2 else son_o
+                            deg_o = ((son_o - onc_o) / onc_o * 100.0) if onc_o > 0 else 0.0
+                            sonuc["ONS ALTIN"] = (f"{son_o:,.2f}", round(deg_o, 2))
+                            break
+                except Exception:
+                    continue
+        except Exception:
+            pass
 
     # 3. GRAM ALTIN HESABI: (Ons Altin * USD/TRY) / 31.1034768
     try:
