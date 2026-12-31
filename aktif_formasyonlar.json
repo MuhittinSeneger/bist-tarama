@@ -931,16 +931,6 @@
     "yon": "YUKARI",
     "tarih": "2026-12-31"
   },
-  "RYSAS_1d": {
-    "sembol": "RYSAS",
-    "periyot": "1d",
-    "formasyon": "İkili Dip",
-    "giris_fiyat": 24.84,
-    "hedef": 27.98,
-    "stop": 23.85,
-    "yon": "YUKARI",
-    "tarih": "2026-12-31"
-  },
   "TRALT_1d": {
     "sembol": "TRALT",
     "periyot": "1d",
@@ -978,6 +968,16 @@
     "giris_fiyat": 461.5,
     "hedef": 554.0,
     "stop": 443.04,
+    "yon": "YUKARI",
+    "tarih": "2027-01-01"
+  },
+  "RYSAS_1d": {
+    "sembol": "RYSAS",
+    "periyot": "1d",
+    "formasyon": "Fib Dip Bölgesi AL",
+    "giris_fiyat": 23.38,
+    "hedef": 26.5,
+    "stop": 22.44,
     "yon": "YUKARI",
     "tarih": "2027-01-01"
   }

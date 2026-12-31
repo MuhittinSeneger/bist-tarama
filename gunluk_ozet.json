@@ -6,10 +6,13 @@
   "haftalik_gonderildi": false,
   "aylik_gonderildi": false,
   "yeni": [
-    "#MPARK [GÜNLÜK] TOBO (461.50)"
+    "#MPARK [GÜNLÜK] TOBO (461.50)",
+    "#RYSAS [GÜNLÜK] Fib Dip Bölgesi AL (23.38)"
   ],
   "basarili": [],
-  "stop": [],
+  "stop": [
+    "#RYSAS [GÜNLÜK] İkili Dip (24.84 -> 23.85)"
+  ],
   "iptal": [],
   "uyarilar": []
 }

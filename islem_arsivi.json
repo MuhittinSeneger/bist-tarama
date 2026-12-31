@@ -460,5 +460,15 @@
     "cikis": 74.83,
     "getiri_pct": 3.0,
     "durum": "STOP"
+  },
+  {
+    "tarih": "2027-01-01",
+    "sembol": "RYSAS",
+    "periyot": "1d",
+    "formasyon": "İkili Dip",
+    "giris": 24.84,
+    "cikis": 23.85,
+    "getiri_pct": -3.99,
+    "durum": "STOP"
   }
 ]
