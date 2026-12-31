@@ -731,16 +731,6 @@
     "yon": "ASAGI",
     "tarih": "2026-12-31"
   },
-  "ASELS_1h": {
-    "sembol": "ASELS",
-    "periyot": "1h",
-    "formasyon": "Yükselen Kama",
-    "giris_fiyat": 397.25,
-    "hedef": 362.7,
-    "stop": 405.19,
-    "yon": "ASAGI",
-    "tarih": "2026-12-31"
-  },
   "SOKM_1h": {
     "sembol": "SOKM",
     "periyot": "1h",
@@ -761,26 +751,6 @@
     "yon": "ASAGI",
     "tarih": "2026-12-31"
   },
-  "DEVA_1h": {
-    "sembol": "DEVA",
-    "periyot": "1h",
-    "formasyon": "Simetrik Üçgen",
-    "giris_fiyat": 72.8,
-    "hedef": 63.99,
-    "stop": 74.26,
-    "yon": "ASAGI",
-    "tarih": "2026-12-31"
-  },
-  "DEVA_4h": {
-    "sembol": "DEVA",
-    "periyot": "4h",
-    "formasyon": "Simetrik Üçgen",
-    "giris_fiyat": 72.65,
-    "hedef": 60.81,
-    "stop": 74.83,
-    "yon": "ASAGI",
-    "tarih": "2026-12-31"
-  },
   "MEGMT_1d": {
     "sembol": "MEGMT",
     "periyot": "1d",
@@ -798,6 +768,206 @@
     "giris_fiyat": 168.4,
     "hedef": 193.9,
     "stop": 163.35,
+    "yon": "YUKARI",
+    "tarih": "2026-12-31"
+  },
+  "ARCLK_1d": {
+    "sembol": "ARCLK",
+    "periyot": "1d",
+    "formasyon": "Alçalan Kama",
+    "giris_fiyat": 58.7,
+    "hedef": 67.84,
+    "stop": 56.35,
+    "yon": "YUKARI",
+    "tarih": "2026-12-31"
+  },
+  "BLUME_4h": {
+    "sembol": "BLUME",
+    "periyot": "4h",
+    "formasyon": "İkili Dip",
+    "giris_fiyat": 34.3,
+    "hedef": 38.26,
+    "stop": 33.27,
+    "yon": "YUKARI",
+    "tarih": "2026-12-31"
+  },
+  "CVKMD_1h": {
+    "sembol": "CVKMD",
+    "periyot": "1h",
+    "formasyon": "Fincan Kulp",
+    "giris_fiyat": 11.32,
+    "hedef": 13.47,
+    "stop": 11.09,
+    "yon": "YUKARI",
+    "tarih": "2026-12-31"
+  },
+  "DEVA_4h": {
+    "sembol": "DEVA",
+    "periyot": "4h",
+    "formasyon": "Simetrik Üçgen",
+    "giris_fiyat": 76.0,
+    "hedef": 87.89,
+    "stop": 73.72,
+    "yon": "YUKARI",
+    "tarih": "2026-12-31"
+  },
+  "ECILC_1h": {
+    "sembol": "ECILC",
+    "periyot": "1h",
+    "formasyon": "Fib Golden Zone AL",
+    "giris_fiyat": 45.32,
+    "hedef": 50.15,
+    "stop": 44.41,
+    "yon": "YUKARI",
+    "tarih": "2026-12-31"
+  },
+  "EKGYO_1h": {
+    "sembol": "EKGYO",
+    "periyot": "1h",
+    "formasyon": "Simetrik Üçgen",
+    "giris_fiyat": 15.54,
+    "hedef": 14.04,
+    "stop": 15.85,
+    "yon": "ASAGI",
+    "tarih": "2026-12-31"
+  },
+  "EUPWR_1h": {
+    "sembol": "EUPWR",
+    "periyot": "1h",
+    "formasyon": "Fincan Kulp",
+    "giris_fiyat": 30.24,
+    "hedef": 33.8,
+    "stop": 29.64,
+    "yon": "YUKARI",
+    "tarih": "2026-12-31"
+  },
+  "HLGYO_4h": {
+    "sembol": "HLGYO",
+    "periyot": "4h",
+    "formasyon": "Simetrik Üçgen",
+    "giris_fiyat": 2.02,
+    "hedef": 2.25,
+    "stop": 1.96,
+    "yon": "YUKARI",
+    "tarih": "2026-12-31"
+  },
+  "KBORU_1h": {
+    "sembol": "KBORU",
+    "periyot": "1h",
+    "formasyon": "Yükselen Üçgen",
+    "giris_fiyat": 10.18,
+    "hedef": 11.14,
+    "stop": 9.98,
+    "yon": "YUKARI",
+    "tarih": "2026-12-31"
+  },
+  "KORDS_1h": {
+    "sembol": "KORDS",
+    "periyot": "1h",
+    "formasyon": "Yükselen Üçgen",
+    "giris_fiyat": 2.29,
+    "hedef": 2.48,
+    "stop": 2.24,
+    "yon": "YUKARI",
+    "tarih": "2026-12-31"
+  },
+  "KRDMA_4h": {
+    "sembol": "KRDMA",
+    "periyot": "4h",
+    "formasyon": "Fib Ayna (-21.4) AL",
+    "giris_fiyat": 25.88,
+    "hedef": 28.15,
+    "stop": 25.1,
+    "yon": "YUKARI",
+    "tarih": "2026-12-31"
+  },
+  "MAVI_4h": {
+    "sembol": "MAVI",
+    "periyot": "4h",
+    "formasyon": "Fib Dip Bölgesi AL",
+    "giris_fiyat": 26.28,
+    "hedef": 29.44,
+    "stop": 25.49,
+    "yon": "YUKARI",
+    "tarih": "2026-12-31"
+  },
+  "MCARD_1h": {
+    "sembol": "MCARD",
+    "periyot": "1h",
+    "formasyon": "İkili Dip",
+    "giris_fiyat": 99.6,
+    "hedef": 108.2,
+    "stop": 97.61,
+    "yon": "YUKARI",
+    "tarih": "2026-12-31"
+  },
+  "MCARD_4h": {
+    "sembol": "MCARD",
+    "periyot": "4h",
+    "formasyon": "Simetrik Üçgen",
+    "giris_fiyat": 99.6,
+    "hedef": 111.3,
+    "stop": 96.61,
+    "yon": "YUKARI",
+    "tarih": "2026-12-31"
+  },
+  "METRO_4h": {
+    "sembol": "METRO",
+    "periyot": "4h",
+    "formasyon": "Yükselen Üçgen",
+    "giris_fiyat": 8.08,
+    "hedef": 8.96,
+    "stop": 7.84,
+    "yon": "YUKARI",
+    "tarih": "2026-12-31"
+  },
+  "PSGYO_4h": {
+    "sembol": "PSGYO",
+    "periyot": "4h",
+    "formasyon": "Yükselen Üçgen",
+    "giris_fiyat": 1.18,
+    "hedef": 1.32,
+    "stop": 1.14,
+    "yon": "YUKARI",
+    "tarih": "2026-12-31"
+  },
+  "RYSAS_1d": {
+    "sembol": "RYSAS",
+    "periyot": "1d",
+    "formasyon": "İkili Dip",
+    "giris_fiyat": 24.84,
+    "hedef": 27.98,
+    "stop": 23.85,
+    "yon": "YUKARI",
+    "tarih": "2026-12-31"
+  },
+  "TRALT_1d": {
+    "sembol": "TRALT",
+    "periyot": "1d",
+    "formasyon": "Alçalan Kama",
+    "giris_fiyat": 34.98,
+    "hedef": 39.4,
+    "stop": 33.58,
+    "yon": "YUKARI",
+    "tarih": "2026-12-31"
+  },
+  "TSKB_1h": {
+    "sembol": "TSKB",
+    "periyot": "1h",
+    "formasyon": "Fincan Kulp",
+    "giris_fiyat": 9.04,
+    "hedef": 9.92,
+    "stop": 8.86,
+    "yon": "YUKARI",
+    "tarih": "2026-12-31"
+  },
+  "VAKBN_4h": {
+    "sembol": "VAKBN",
+    "periyot": "4h",
+    "formasyon": "Fib Dip Bölgesi AL",
+    "giris_fiyat": 27.62,
+    "hedef": 30.0,
+    "stop": 26.79,
     "yon": "YUKARI",
     "tarih": "2026-12-31"
   }

@@ -430,5 +430,35 @@
     "cikis": 52.32,
     "getiri_pct": -4.0,
     "durum": "STOP"
+  },
+  {
+    "tarih": "2026-12-31",
+    "sembol": "ASELS",
+    "periyot": "1h",
+    "formasyon": "Yükselen Kama",
+    "giris": 397.25,
+    "cikis": 405.19,
+    "getiri_pct": 2.0,
+    "durum": "STOP"
+  },
+  {
+    "tarih": "2026-12-31",
+    "sembol": "DEVA",
+    "periyot": "1h",
+    "formasyon": "Simetrik Üçgen",
+    "giris": 72.8,
+    "cikis": 74.26,
+    "getiri_pct": 2.01,
+    "durum": "STOP"
+  },
+  {
+    "tarih": "2026-12-31",
+    "sembol": "DEVA",
+    "periyot": "4h",
+    "formasyon": "Simetrik Üçgen",
+    "giris": 72.65,
+    "cikis": 74.83,
+    "getiri_pct": 3.0,
+    "durum": "STOP"
   }
 ]
