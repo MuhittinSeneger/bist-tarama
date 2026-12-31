@@ -348,13 +348,14 @@ def kuresel_ve_kur_bilgisi_al():
         "Accept-Language": "en-US,en;q=0.9",
     }
 
-    # 1. KAYNAK: TCMB Resmi XML (today.xml kapaliysa son 7 gundeki son is gunu arsivini ceker)
-    tcmb_urls = ["https://tcmb.gov.tr"]
+    # 1. KAYNAK: TCMB Resmi XML (today.xml + son 7 gun arsivi)
+    tcmb_base = "https://tcmb.gov.tr"
+    tcmb_urls = [tcmb_base + "today.xml"]
     simdi_dt = tr_simdi()
     for geri_gun in range(1, 8):
         g_dt = simdi_dt - timedelta(days=geri_gun)
         if g_dt.weekday() < 5:
-            tcmb_urls.append(f"https://tcmb.gov.tr{g_dt.strftime('%Y%m')}/{g_dt.strftime('%d%m%Y')}.xml")
+            tcmb_urls.append(f"{tcmb_base}{g_dt.strftime('%Y%m')}/{g_dt.strftime('%d%m%Y')}.xml")
 
     for t_url in tcmb_urls:
         try:
@@ -376,7 +377,8 @@ def kuresel_ve_kur_bilgisi_al():
         except Exception:
             continue
 
-    # 2. KAYNAK: Google Finance HTML Parse (Tatil gunlerinde de son kapanisi verir)
+    # 2. KAYNAK: Google Finance HTML Parse
+    gf_base = "https://google.com"
     gf_map = [
         ("USD/TRY", "USD-TRY"),
         ("EUR/TRY", "EUR-TRY"),
@@ -388,8 +390,7 @@ def kuresel_ve_kur_bilgisi_al():
     ]
     for etiket, gf_kod in gf_map:
         try:
-            url = f"https://google.com{gf_kod}"
-            resp = requests.get(url, headers=headers, timeout=10)
+            resp = requests.get(gf_base + gf_kod, headers=headers, timeout=10)
             if resp.ok:
                 html = resp.text
                 m_fiyat = re.search(r'data-last-price="([0-9.]+)"', html)
@@ -427,6 +428,7 @@ def kuresel_ve_kur_bilgisi_al():
         pass
 
     return sonuc
+
 
 
 
