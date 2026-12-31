@@ -6,9 +6,10 @@
     "formasyon": "Simetrik Üçgen",
     "giris": 154.77,
     "hedef": 131.7465,
-    "stop": 159.10356000000002,
+    "stop": 154.77,
     "msg_id": 237,
-    "tarih": "2026-12-28 09:58"
+    "tarih": "2026-12-28 09:58",
+    "maliyete_cekildi": true
   },
   "LINKUSDT_1h_LONG": {
     "sembol": "LINKUSDT",
@@ -32,19 +33,6 @@
     "msg_id": 262,
     "tarih": "2026-12-28 17:43",
     "maliyete_cekildi": true
-  },
-  "ALGOUSDT_4h_LONG": {
-    "sembol": "ALGOUSDT",
-    "periyot": "4h",
-    "yon": "LONG",
-    "formasyon": "Fib Golden Zone LONG",
-    "giris": 0.1039,
-    "hedef": 0.1163,
-    "stop": 0.11537,
-    "msg_id": 263,
-    "tarih": "2026-12-28 17:44",
-    "maliyete_cekildi": true,
-    "hedef_gecildi": true
   },
   "XRPUSDT_4h_SHORT": {
     "sembol": "XRPUSDT",
@@ -122,9 +110,10 @@
     "formasyon": "Alçalan Kama",
     "giris": 0.525,
     "hedef": 1.0900555555555556,
-    "stop": 0.504,
+    "stop": 0.525,
     "msg_id": 421,
-    "tarih": "2026-12-29 18:39"
+    "tarih": "2026-12-29 18:39",
+    "maliyete_cekildi": true
   },
   "TAOUSDT_4h_SHORT": {
     "sembol": "TAOUSDT",
@@ -145,10 +134,11 @@
     "formasyon": "İkili Dip",
     "giris": 2.352,
     "hedef": 2.529,
-    "stop": 2.352,
+    "stop": 2.508768,
     "msg_id": 589,
     "tarih": "2026-12-30 10:57",
-    "maliyete_cekildi": true
+    "maliyete_cekildi": true,
+    "hedef_gecildi": true
   },
   "METISUSDT_4h_SHORT": {
     "sembol": "METISUSDT",
@@ -180,9 +170,10 @@
     "formasyon": "İkili Tepe",
     "giris": 0.1435,
     "hedef": 0.1289,
-    "stop": 0.14751799999999998,
+    "stop": 0.1435,
     "msg_id": 592,
-    "tarih": "2026-12-30 10:57"
+    "tarih": "2026-12-30 10:57",
+    "maliyete_cekildi": true
   },
   "HBARUSDT_1h_SHORT": {
     "sembol": "HBARUSDT",
@@ -206,28 +197,6 @@
     "msg_id": 640,
     "tarih": "2026-12-30 18:38"
   },
-  "ZENUSDT_4h_SHORT": {
-    "sembol": "ZENUSDT",
-    "periyot": "4h",
-    "yon": "SHORT",
-    "formasyon": "Fib Tepe Reddi SHORT",
-    "giris": 3.574,
-    "hedef": 3.20425,
-    "stop": 3.674072,
-    "msg_id": 641,
-    "tarih": "2026-12-30 18:38"
-  },
-  "AEROUSDT_1h_SHORT": {
-    "sembol": "AEROUSDT",
-    "periyot": "1h",
-    "yon": "SHORT",
-    "formasyon": "Yükselen Kama",
-    "giris": 0.3969,
-    "hedef": 0.37037,
-    "stop": 0.40404419999999996,
-    "msg_id": 643,
-    "tarih": "2026-12-30 18:38"
-  },
   "FETUSDT_1h_SHORT": {
     "sembol": "FETUSDT",
     "periyot": "1h",
@@ -238,5 +207,71 @@
     "stop": 0.0741104,
     "msg_id": 644,
     "tarih": "2026-12-30 18:39"
+  },
+  "MONUSDT_4h_SHORT": {
+    "sembol": "MONUSDT",
+    "periyot": "4h",
+    "yon": "SHORT",
+    "formasyon": "İkili Tepe",
+    "giris": 0.008717,
+    "hedef": 0.007840999999999999,
+    "stop": 0.008961076000000002,
+    "msg_id": 891,
+    "tarih": "2026-12-31 18:38"
+  },
+  "SOXLBUSDT_1h_SHORT": {
+    "sembol": "SOXLBUSDT",
+    "periyot": "1h",
+    "yon": "SHORT",
+    "formasyon": "İkili Tepe",
+    "giris": 34.09,
+    "hedef": 31.839999999999996,
+    "stop": 34.70362,
+    "msg_id": 892,
+    "tarih": "2026-12-31 18:38"
+  },
+  "PUMPUSDT_4h_SHORT": {
+    "sembol": "PUMPUSDT",
+    "periyot": "4h",
+    "yon": "SHORT",
+    "formasyon": "Yükselen Kama",
+    "giris": 0.003627,
+    "hedef": 0.0028835499999999995,
+    "stop": 0.003728556,
+    "msg_id": 893,
+    "tarih": "2026-12-31 18:38"
+  },
+  "PENGUUSDT_1h_SHORT": {
+    "sembol": "PENGUUSDT",
+    "periyot": "1h",
+    "yon": "SHORT",
+    "formasyon": "Simetrik Üçgen",
+    "giris": 0.003568,
+    "hedef": 0.0031497,
+    "stop": 0.003632224,
+    "msg_id": 894,
+    "tarih": "2026-12-31 18:38"
+  },
+  "币安人生USDT_1h_LONG": {
+    "sembol": "币安人生USDT",
+    "periyot": "1h",
+    "yon": "LONG",
+    "formasyon": "Düşen Trend Kırılımı",
+    "giris": 0.5762,
+    "hedef": 0.6206,
+    "stop": 0.5658284,
+    "msg_id": 895,
+    "tarih": "2026-12-31 18:39"
+  },
+  "MSTRBUSDT_1h_SHORT": {
+    "sembol": "MSTRBUSDT",
+    "periyot": "1h",
+    "yon": "SHORT",
+    "formasyon": "Simetrik Üçgen",
+    "giris": 66.18,
+    "hedef": 60.9,
+    "stop": 67.37124000000001,
+    "msg_id": 896,
+    "tarih": "2026-12-31 18:39"
   }
 }
