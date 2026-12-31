@@ -48,6 +48,10 @@ HARIC_STABLE = {
     "BFUSDUSDT", "USD1USDT", "XUSDUSDT", "RLUSDUSDT", "USDGUSDT",
     "XAUTUSDT", "PAXGUSDT",
 }
+MAJOR_COINLER = {
+    "BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT",
+    "XRPUSDT", "AVAXUSDT", "ADAUSDT", "DOGEUSDT",
+}
 
 
 def tr_simdi():
@@ -139,6 +143,7 @@ def likit_usdt_pariteleri_al():
     uygunlar.sort(key=lambda x: x[1], reverse=True)
     secilen = [x[0] for x in uygunlar[:MAX_COIN_SAYISI]]
     print(f"[KRIPTO] Taranacak likit USDT parite sayısı: {len(secilen)}", flush=True)
+    print(f"[KRIPTO] Taranan coinler: {', '.join(secilen)}", flush=True)
     return secilen
 
 
@@ -183,7 +188,7 @@ def hacim_orani_hesapla(df, periyot=20):
     return round(float(son / ort), 2) if (ort and ort > 0) else 0.0
 
 
-def yon_ve_rr_gecerli_mi(fiyat, hedef, stop, periyot="1h"):
+def yon_ve_rr_gecerli_mi(fiyat, hedef, stop, periyot="1h", major_mi=False):
     if fiyat <= 0 or hedef <= 0 or stop <= 0:
         return False, None, None
     if hedef > fiyat > stop:
@@ -200,15 +205,19 @@ def yon_ve_rr_gecerli_mi(fiyat, hedef, stop, periyot="1h"):
 
     hedef_pct = odul / fiyat
     min_hedef = PERIYOT_MIN_HEDEF_PCT.get(periyot, 0.025)
+    if major_mi:
+        min_hedef *= 0.50  # Majör coinlerde daha düşük volatiliteye uyum için %50 esneklik
     if hedef_pct < min_hedef:
         return False, None, None
 
     rr = round(odul / risk, 2)
-    return rr >= MIN_RR_ORANI, yon, rr
+    min_rr = 2.40 if major_mi else MIN_RR_ORANI
+    return rr >= min_rr, yon, rr
 
 
-def sinyal_filtreden_gecer_mi(df, fiyat, boyun, yon, hacim_orani):
-    if hacim_orani < MIN_HACIM_ORANI or boyun <= 0 or len(df) < 2:
+def sinyal_filtreden_gecer_mi(df, fiyat, boyun, yon, hacim_orani, major_mi=False):
+    min_hacim = 1.05 if major_mi else MIN_HACIM_ORANI
+    if hacim_orani < min_hacim or boyun <= 0 or len(df) < 2:
         return False, ""
     if yon == "LONG":
         if not (boyun * (1.0 - KIRILIM_ALT_YAKINLIK_PCT) <= fiyat <= boyun * (1.0 + KIRILIM_UST_TOLERANS_PCT)):
@@ -690,6 +699,7 @@ def aktifleri_guncelle(aktifler):
 
 def coin_tara(sembol):
     bulunanlar = []
+    major_mi = sembol in MAJOR_COINLER
     for periyot in PERIYOTLAR:
         df = kline_cek(sembol, periyot, limit=BAR_SAYISI)
         if df is None:
@@ -702,11 +712,11 @@ def coin_tara(sembol):
         if not res:
             continue
         formasyon_ad, boyun, hedef, stop, cizgiler, yon = res
-        ok_f, durum_etiket = sinyal_filtreden_gecer_mi(df, fiyat, boyun, yon, hacim_orani)
+        ok_f, durum_etiket = sinyal_filtreden_gecer_mi(df, fiyat, boyun, yon, hacim_orani, major_mi=major_mi)
         if not ok_f:
             continue
 
-        _, _, rr = yon_ve_rr_gecerli_mi(fiyat, hedef, stop, periyot)
+        _, _, rr = yon_ve_rr_gecerli_mi(fiyat, hedef, stop, periyot, major_mi=major_mi)
         skor = 7 + (1 if "TAM KIRILIM" in durum_etiket else 0) + (1 if hacim_orani >= 2.0 else 0) + (1 if rr >= 3.5 else 0)
         bulunanlar.append({
             "sembol": sembol, "periyot": periyot, "formasyon": formasyon_ad,
@@ -715,6 +725,7 @@ def coin_tara(sembol):
             "hacim_orani": hacim_orani, "skor": min(skor, 10), "fiyat": fiyat, "df": df,
         })
     return bulunanlar
+
 
 
 def _sayfa_ciz_ve_gonder(
