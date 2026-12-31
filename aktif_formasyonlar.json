@@ -770,5 +770,35 @@
     "stop": 74.26,
     "yon": "ASAGI",
     "tarih": "2026-12-31"
+  },
+  "DEVA_4h": {
+    "sembol": "DEVA",
+    "periyot": "4h",
+    "formasyon": "Simetrik Üçgen",
+    "giris_fiyat": 72.65,
+    "hedef": 60.81,
+    "stop": 74.83,
+    "yon": "ASAGI",
+    "tarih": "2026-12-31"
+  },
+  "MEGMT_1d": {
+    "sembol": "MEGMT",
+    "periyot": "1d",
+    "formasyon": "İkili Dip",
+    "giris_fiyat": 3.23,
+    "hedef": 3.66,
+    "stop": 3.1,
+    "yon": "YUKARI",
+    "tarih": "2026-12-31"
+  },
+  "PGSUS_4h": {
+    "sembol": "PGSUS",
+    "periyot": "4h",
+    "formasyon": "Fincan Kulp",
+    "giris_fiyat": 168.4,
+    "hedef": 193.9,
+    "stop": 163.35,
+    "yon": "YUKARI",
+    "tarih": "2026-12-31"
   }
 }
