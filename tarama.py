@@ -348,25 +348,35 @@ def kuresel_ve_kur_bilgisi_al():
         "Accept-Language": "en-US,en;q=0.9",
     }
 
-    # 1. KAYNAK: TCMB Resmi XML (GitHub Actions'tan asla engellenmez - USD ve EUR kesin gelir)
-    try:
-        r_tcmb = requests.get("https://tcmb.gov.tr", headers=headers, timeout=12)
-        if r_tcmb.ok:
-            root = ET.fromstring(r_tcmb.content)
-            for cur in root.findall("Currency"):
-                kod = cur.attrib.get("CurrencyCode", "")
-                alis = cur.findtext("ForexBuying") or cur.findtext("BanknoteBuying")
-                satis = cur.findtext("ForexSelling") or alis
-                if alis and satis:
-                    ort_kur = (float(alis) + float(satis)) / 2.0
-                    if kod == "USD":
-                        sonuc["USD/TRY"] = (f"{ort_kur:,.2f}", 0.0)
-                    elif kod == "EUR":
-                        sonuc["EUR/TRY"] = (f"{ort_kur:,.2f}", 0.0)
-    except Exception as e:
-        print(f"[TCMB-HATA] {e}", flush=True)
+    # 1. KAYNAK: TCMB Resmi XML (today.xml kapaliysa son 7 gundeki son is gunu arsivini ceker)
+    tcmb_urls = ["https://tcmb.gov.tr"]
+    simdi_dt = tr_simdi()
+    for geri_gun in range(1, 8):
+        g_dt = simdi_dt - timedelta(days=geri_gun)
+        if g_dt.weekday() < 5:
+            tcmb_urls.append(f"https://tcmb.gov.tr{g_dt.strftime('%Y%m')}/{g_dt.strftime('%d%m%Y')}.xml")
 
-    # 2. KAYNAK: Google Finance HTML Parse (API engeli yoktur, anlik fiyat ve % degisim verir)
+    for t_url in tcmb_urls:
+        try:
+            r_tcmb = requests.get(t_url, headers=headers, timeout=10)
+            if r_tcmb.ok and b"<Tarih_Date" in r_tcmb.content:
+                root = ET.fromstring(r_tcmb.content)
+                for cur in root.findall("Currency"):
+                    kod = cur.attrib.get("CurrencyCode", "")
+                    alis = cur.findtext("ForexBuying") or cur.findtext("BanknoteBuying")
+                    satis = cur.findtext("ForexSelling") or alis
+                    if alis and satis:
+                        ort_kur = (float(alis) + float(satis)) / 2.0
+                        if kod == "USD":
+                            sonuc["USD/TRY"] = (f"{ort_kur:,.2f}", 0.0)
+                        elif kod == "EUR":
+                            sonuc["EUR/TRY"] = (f"{ort_kur:,.2f}", 0.0)
+                if sonuc["USD/TRY"][0] != "-":
+                    break
+        except Exception:
+            continue
+
+    # 2. KAYNAK: Google Finance HTML Parse (Tatil gunlerinde de son kapanisi verir)
     gf_map = [
         ("USD/TRY", "USD-TRY"),
         ("EUR/TRY", "EUR-TRY"),
@@ -379,7 +389,7 @@ def kuresel_ve_kur_bilgisi_al():
     for etiket, gf_kod in gf_map:
         try:
             url = f"https://google.com{gf_kod}"
-            resp = requests.get(url, headers=headers, timeout=12)
+            resp = requests.get(url, headers=headers, timeout=10)
             if resp.ok:
                 html = resp.text
                 m_fiyat = re.search(r'data-last-price="([0-9.]+)"', html)
@@ -392,16 +402,19 @@ def kuresel_ve_kur_bilgisi_al():
         except Exception:
             continue
 
-    # 3. Yedek: ONS ALTIN gelmezse Alternatif Altin Kaynagi (Gold-API / Metals)
+    # 3. Yedek: ONS ALTIN gelmezse Alternatif Altin Kaynaklari
     if sonuc["ONS ALTIN"][0] == "-":
-        try:
-            r_gold = requests.get("https://gold-api.com", headers=headers, timeout=10)
-            if r_gold.ok:
-                ons_p = float(r_gold.json().get("price", 0))
-                if ons_p > 0:
-                    sonuc["ONS ALTIN"] = (f"{ons_p:,.2f}", 0.0)
-        except Exception:
-            pass
+        for alt_url in ("https://gold-api.com", "https://goldprice.org"):
+            try:
+                r_gold = requests.get(alt_url, headers=headers, timeout=10)
+                if r_gold.ok:
+                    j_data = r_gold.json()
+                    ons_p = float(j_data.get("price") or (j_data.get("items", [{}])[0].get("xauPrice") if j_data.get("items") else 0))
+                    if ons_p > 0:
+                        sonuc["ONS ALTIN"] = (f"{ons_p:,.2f}", 0.0)
+                        break
+            except Exception:
+                continue
 
     # 4. GRAM ALTIN HESABI: (Ons Altin * USD/TRY) / 31.1034768
     try:
