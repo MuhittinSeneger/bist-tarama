@@ -1166,6 +1166,7 @@ def grafik_ciz(
 ):
     cizim_df = df.tail(100).copy()
     fig = None
+    ax_card = None
     try:
         close_s = cizim_df["Close"].astype(float)
         ema20_s = close_s.ewm(span=20, adjust=False).mean()
@@ -1389,15 +1390,16 @@ def grafik_ciz(
     except Exception as e:
         print(f"[GRAFIK-HATA] {sembol}: {e}", flush=True)
         return False
-    finally:
-        if fig is not None:
-            plt.close(fig)
+        finally:
+            if fig is not None:
+                plt.close(fig)
 
-        ax_card.text(5, 44.5, "Kırılım Eşiği:", color="#94a3b8", fontsize=9.2, va="center")
-        ax_card.text(95, 44.5, f"{boyun_f:.2f} TL", color="#ffffff", fontsize=9.8, fontweight="bold", ha="right", va="center")
+            # ax_card.text(5, 44.5, "Kırılım Eşiği:", color="#94a3b8", fontsize=9.2, va="center")
+            # ax_card.text(95, 44.5, f"{boyun_f:.2f} TL", color="#ffffff", fontsize=9.8, fontweight="bold", ha="right", va="center")
 
-        ax_card.text(5, 38.0, f"1. Hedef (R/R {rr_oran}):", color="#94a3b8", fontsize=9.2, va="center")
-        ax_card.text(95, 38.0, f"{hedef_f:.2f} TL (%{hedef_pct:+.2f})", color="#00e676", fontsize=9.6, fontweight="bold", ha="right", va="center")
+            # ax_card.text(5, 38.0, f"1. Hedef (R/R {rr_oran}):", color="#94a3b8", fontsize=9.2, va="center")
+            # ax_card.text(95, 38.0, f"{hedef_f:.2f} TL (%{hedef_pct:+.2f})", color="#00e676", fontsize=9.6, fontweight="bold", ha="right", va="center")
+
         
 # ==================== SABAH BÜLTENİ (2 AYRI GÖRSEL) + AÇILIŞ YOL HARİTASI ====================
 def sabah_iki_gorsel_olustur(aktifler, kuresel, kap_listesi, tedbirli_sayisi):
