@@ -750,5 +750,25 @@
     "stop": 36.69,
     "yon": "YUKARI",
     "tarih": "2026-12-31"
+  },
+  "DAPGM_1h": {
+    "sembol": "DAPGM",
+    "periyot": "1h",
+    "formasyon": "Yükselen Kama",
+    "giris_fiyat": 2.3,
+    "hedef": 2.11,
+    "stop": 2.35,
+    "yon": "ASAGI",
+    "tarih": "2026-12-31"
+  },
+  "DEVA_1h": {
+    "sembol": "DEVA",
+    "periyot": "1h",
+    "formasyon": "Simetrik Üçgen",
+    "giris_fiyat": 72.8,
+    "hedef": 63.99,
+    "stop": 74.26,
+    "yon": "ASAGI",
+    "tarih": "2026-12-31"
   }
 }
