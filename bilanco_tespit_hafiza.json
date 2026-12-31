@@ -1659,5 +1659,11 @@
   "gercek_tarih_ZERGY_2026Q3": "DÖNEM İÇİ",
   "gercek_tarih_ZGYO_2026Q3": "DÖNEM İÇİ",
   "gercek_tarih_ZOREN_2026Q3": "DÖNEM İÇİ",
-  "gercek_tarih_ZRGYO_2026Q3": "DÖNEM İÇİ"
+  "gercek_tarih_ZRGYO_2026Q3": "DÖNEM İÇİ",
+  "gercek_tarih_AZTEK_2025": "DÖNEM İÇİ",
+  "gercek_tarih_IHLAS_2025": "DÖNEM İÇİ",
+  "tespit_IHLAS_2025": {
+    "fiyat": 0.71,
+    "tarih": "31.12.2026"
+  }
 }
