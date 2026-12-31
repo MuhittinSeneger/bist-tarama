@@ -22,18 +22,6 @@
     "msg_id": 256,
     "tarih": "2026-12-28 16:54"
   },
-  "SNDKBUSDT_1h_LONG": {
-    "sembol": "SNDKBUSDT",
-    "periyot": "1h",
-    "yon": "LONG",
-    "formasyon": "Alçalan Kama",
-    "giris": 84.09,
-    "hedef": 90.20549999999999,
-    "stop": 84.09,
-    "msg_id": 262,
-    "tarih": "2026-12-28 17:43",
-    "maliyete_cekildi": true
-  },
   "XRPUSDT_4h_SHORT": {
     "sembol": "XRPUSDT",
     "periyot": "4h",
@@ -182,9 +170,10 @@
     "formasyon": "İkili Tepe",
     "giris": 0.04476,
     "hedef": 0.04206,
-    "stop": 0.045565680000000004,
+    "stop": 0.04476,
     "msg_id": 593,
-    "tarih": "2026-12-30 10:57"
+    "tarih": "2026-12-30 10:57",
+    "maliyete_cekildi": true
   },
   "KORUBUSDT_4h_SHORT": {
     "sembol": "KORUBUSDT",
@@ -273,5 +262,49 @@
     "stop": 67.37124000000001,
     "msg_id": 896,
     "tarih": "2026-12-31 18:39"
+  },
+  "HYPEUSDT_1d_LONG": {
+    "sembol": "HYPEUSDT",
+    "periyot": "1d",
+    "yon": "LONG",
+    "formasyon": "Yükselen Üçgen",
+    "giris": 71.48,
+    "hedef": 86.53399999999999,
+    "stop": 68.6208,
+    "msg_id": 979,
+    "tarih": "2027-01-01 00:28"
+  },
+  "INJUSDT_1h_LONG": {
+    "sembol": "INJUSDT",
+    "periyot": "1h",
+    "yon": "LONG",
+    "formasyon": "Simetrik Üçgen",
+    "giris": 5.072,
+    "hedef": 5.421799999999999,
+    "stop": 4.980704,
+    "msg_id": 980,
+    "tarih": "2027-01-01 00:28"
+  },
+  "ZROUSDT_1h_SHORT": {
+    "sembol": "ZROUSDT",
+    "periyot": "1h",
+    "yon": "SHORT",
+    "formasyon": "Fib Tepe Reddi SHORT",
+    "giris": 0.574,
+    "hedef": 0.528894,
+    "stop": 0.584332,
+    "msg_id": 981,
+    "tarih": "2027-01-01 00:28"
+  },
+  "HBARUSDT_1d_LONG": {
+    "sembol": "HBARUSDT",
+    "periyot": "1d",
+    "yon": "LONG",
+    "formasyon": "Alçalan Kama",
+    "giris": 0.04345,
+    "hedef": 0.054176153846153846,
+    "stop": 0.042128450000000005,
+    "msg_id": 982,
+    "tarih": "2027-01-01 00:28"
   }
 }
