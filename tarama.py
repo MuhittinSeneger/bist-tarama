@@ -332,6 +332,7 @@ def spek_veya_sig_mi(df_1d, pddd_val=None):
     return False
 
 def kuresel_ve_kur_bilgisi_al():
+    import xml.etree.ElementTree as ET
     sonuc = {
         "USD/TRY": ("-", 0.0),
         "EUR/TRY": ("-", 0.0),
@@ -342,87 +343,78 @@ def kuresel_ve_kur_bilgisi_al():
         "NASDAQ": ("-", 0.0),
         "VIX": ("-", 0.0),
     }
-    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+        "Accept-Language": "en-US,en;q=0.9",
+    }
 
-    # 1. Oncelik: borsapy FX
-    bp_map = [
-        ("USD/TRY", ["USD", "USDTRY"]),
-        ("EUR/TRY", ["EUR", "EURTRY"]),
-        ("GRAM ALTIN", ["GA", "GRAM-ALTIN", "XAU"]),
-        ("ONS ALTIN", ["ONS", "XAUUSD"]),
-        ("BRENT", ["BRENT"]),
-    ]
-    for etiket, kodlar in bp_map:
-        for kod in kodlar:
-            try:
-                if hasattr(bp, "FX"):
-                    df_fx = df_normalize(bp.FX(kod).history(period="5d", interval="1d"))
-                    if df_fx is not None and len(df_fx) >= 2:
-                        son = float(df_fx["Close"].iloc[-1])
-                        onc = float(df_fx["Close"].iloc[-2])
-                        deg = ((son - onc) / onc * 100.0) if onc > 0 else 0.0
-                        sonuc[etiket] = (f"{son:,.2f}", round(deg, 2))
-                        break
-            except Exception:
-                continue
+    # 1. KAYNAK: TCMB Resmi XML (GitHub Actions'tan asla engellenmez - USD ve EUR kesin gelir)
+    try:
+        r_tcmb = requests.get("https://tcmb.gov.tr", headers=headers, timeout=12)
+        if r_tcmb.ok:
+            root = ET.fromstring(r_tcmb.content)
+            for cur in root.findall("Currency"):
+                kod = cur.attrib.get("CurrencyCode", "")
+                alis = cur.findtext("ForexBuying") or cur.findtext("BanknoteBuying")
+                satis = cur.findtext("ForexSelling") or alis
+                if alis and satis:
+                    ort_kur = (float(alis) + float(satis)) / 2.0
+                    if kod == "USD":
+                        sonuc["USD/TRY"] = (f"{ort_kur:,.2f}", 0.0)
+                    elif kod == "EUR":
+                        sonuc["EUR/TRY"] = (f"{ort_kur:,.2f}", 0.0)
+    except Exception as e:
+        print(f"[TCMB-HATA] {e}", flush=True)
 
-    # 2. Oncelik: Yahoo Finance v8 Chart API (Tam Dogru URL)
-    sembol_map = [
-        ("USD/TRY", "USDTRY=X"),
-        ("EUR/TRY", "EURTRY=X"),
-        ("ONS ALTIN", "GC=F"),
-        ("BRENT", "BZ=F"),
-        ("S&P 500", "%5EGSPC"),
-        ("NASDAQ", "%5EIXIC"),
-        ("VIX", "%5EVIX"),
+    # 2. KAYNAK: Google Finance HTML Parse (API engeli yoktur, anlik fiyat ve % degisim verir)
+    gf_map = [
+        ("USD/TRY", "USD-TRY"),
+        ("EUR/TRY", "EUR-TRY"),
+        ("ONS ALTIN", "GCW00:COMEX"),
+        ("BRENT", "BZW00:NYMEX"),
+        ("S&P 500", ".INX:INDEXSP"),
+        ("NASDAQ", ".IXIC:INDEXNASDAQ"),
+        ("VIX", "VIX:INDEXCBOE"),
     ]
-    for etiket, kod in sembol_map:
-        if sonuc[etiket][0] != "-":
-            continue
+    for etiket, gf_kod in gf_map:
         try:
-            url = f"https://yahoo.com{kod}?range=5d&interval=1d"
-            resp = requests.get(url, headers=headers, timeout=10)
+            url = f"https://google.com{gf_kod}"
+            resp = requests.get(url, headers=headers, timeout=12)
             if resp.ok:
-                res = resp.json()["chart"]["result"][0]
-                meta = res["meta"]
-                closes = [c for c in res["indicators"]["quote"][0]["close"] if c is not None]
-                son = float(meta.get("regularMarketPrice") or (closes[-1] if closes else 0))
-                onc = float(closes[-2]) if len(closes) >= 2 else float(meta.get("chartPreviousClose") or meta.get("previousClose") or son)
-                if son > 0:
-                    deg = ((son - onc) / onc * 100.0) if onc > 0 else 0.0
-                    sonuc[etiket] = (f"{son:,.2f}", round(deg, 2))
+                html = resp.text
+                m_fiyat = re.search(r'data-last-price="([0-9.]+)"', html)
+                m_deg = re.search(r'data-last-normal-market-change-percent="([-0-9.]+)"', html)
+                if m_fiyat:
+                    fiyat_v = float(m_fiyat.group(1))
+                    deg_v = round(float(m_deg.group(1)), 2) if m_deg else 0.0
+                    if fiyat_v > 0:
+                        sonuc[etiket] = (f"{fiyat_v:,.2f}", deg_v)
         except Exception:
             continue
 
-    # 3. Yedek: Open Exchange Rates API (Tam Dogru URL)
-    try:
-        r_fx = requests.get("https://er-api.com", headers=headers, timeout=10)
-        if r_fx.ok:
-            rates = r_fx.json().get("rates", {})
-            try_rate = float(rates.get("TRY", 0))
-            eur_rate = float(rates.get("EUR", 0))
-            if try_rate > 0 and sonuc["USD/TRY"][0] == "-":
-                sonuc["USD/TRY"] = (f"{try_rate:,.2f}", 0.0)
-            if try_rate > 0 and eur_rate > 0 and sonuc["EUR/TRY"][0] == "-":
-                sonuc["EUR/TRY"] = (f"{(try_rate / eur_rate):,.2f}", 0.0)
-    except Exception:
-        pass
+    # 3. Yedek: ONS ALTIN gelmezse Alternatif Altin Kaynagi (Gold-API / Metals)
+    if sonuc["ONS ALTIN"][0] == "-":
+        try:
+            r_gold = requests.get("https://gold-api.com", headers=headers, timeout=10)
+            if r_gold.ok:
+                ons_p = float(r_gold.json().get("price", 0))
+                if ons_p > 0:
+                    sonuc["ONS ALTIN"] = (f"{ons_p:,.2f}", 0.0)
+        except Exception:
+            pass
 
-    # 4. Ons Altin + USD/TRY uzerinden Gram Altin Otomatik Hesaplama
+    # 4. GRAM ALTIN HESABI: (Ons Altin * USD/TRY) / 31.1034768
     try:
-        if sonuc["GRAM ALTIN"][0] == "-" and sonuc["ONS ALTIN"][0] != "-" and sonuc["USD/TRY"][0] != "-":
+        if sonuc["ONS ALTIN"][0] != "-" and sonuc["USD/TRY"][0] != "-":
             ons_v = float(sonuc["ONS ALTIN"][0].replace(",", ""))
             usd_v = float(sonuc["USD/TRY"][0].replace(",", ""))
             gram_hesap = (ons_v * usd_v) / 31.1034768
             sonuc["GRAM ALTIN"] = (f"{gram_hesap:,.2f}", sonuc["ONS ALTIN"][1])
-        elif sonuc["ONS ALTIN"][0] == "-" and sonuc["GRAM ALTIN"][0] != "-" and sonuc["USD/TRY"][0] != "-":
-            g_v = float(sonuc["GRAM ALTIN"][0].replace(",", ""))
-            u_v = float(sonuc["USD/TRY"][0].replace(",", ""))
-            sonuc["ONS ALTIN"] = (f"{(g_v * 31.1034768 / u_v):,.2f}", sonuc["GRAM ALTIN"][1])
     except Exception:
         pass
 
     return sonuc
+
 
 
 def kap_bildirimleri_al():
@@ -1835,7 +1827,7 @@ def _formasyon_aksam_karnesi_ciz(aktifler, piyasa_list, dosya_adi):
 
     max_satir = max(len(sutun1), len(sutun2), len(sutun3), len(sutun4), len(sutun5), 6)
     satir_h = 0.36
-    fig_h = max(7.4, 3.2 + max_satir * satir_h)
+    fig_h = max(7.8, 3.65 + max_satir * satir_h)
 
     fig, ax = plt.subplots(figsize=(18.5, fig_h), dpi=160)
     fig.patch.set_facecolor("#0b0f17")
@@ -1859,7 +1851,7 @@ def _formasyon_aksam_karnesi_ciz(aktifler, piyasa_list, dosya_adi):
 
     kutu_w = 18.4
     bosluk_w = 1.25
-    kutu_h = max_satir * satir_h + 0.72
+    kutu_h = max_satir * satir_h + 0.95
     y_box_bottom = y_grid_top - kutu_h
 
     for idx, (k_baslik, liste, hdr_bg, border_c) in enumerate(kolonlar):
@@ -1891,7 +1883,7 @@ def _formasyon_aksam_karnesi_ciz(aktifler, piyasa_list, dosya_adi):
             ax.add_patch(r_pill)
             ax.text(x0 + kutu_w - 2.6, ry, f"%{isaret}{kz_v:.2f}", color=pill_fg, fontsize=8.5, fontweight="bold", va="center", ha="center")
 
-    ax.text(50, 0.18, "MSNGR PRO • BIST 100 & Yıldız/Ana Pazar Dinamik Formasyon Karnesi • Yatırım tavsiyesi değildir.",
+    ax.text(50, 0.24, "MSNGR PRO • BIST 100 & Yıldız/Ana Pazar Dinamik Formasyon Karnesi • Yatırım tavsiyesi değildir.",
             color="#64748b", fontsize=9.5, ha="center", va="center")
     plt.tight_layout(pad=0.2)
     plt.savefig(dosya_adi, dpi=160, facecolor="#0b0f17", bbox_inches="tight")
@@ -2198,9 +2190,12 @@ def gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet):
 def gun_sonu_raporu_gonder(aktifler, ozet):
     gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet)
     arsiv = json_yukle(ARSIV_DOSYASI, [])
-    acik_adet = len(aktifler) if isinstance(aktifler, (dict, list)) else 0
+    acik_adet = len([
+        item for item in (aktifler.values() if isinstance(aktifler, dict) else aktifler)
+        if item.get("sembol", "") not in ENDEKSLER and item.get("yon", "YUKARI") == "YUKARI"
+    ])
 
-    # 1. Haftalik Karne Testi (28 Aralik 2026 Pazartesi'den bugune)
+    # 1. Haftalik Karne Testi (28 Aralik 2026 - 31 Aralik 2026)
     ist_h = _periyodik_istatistik_hesapla(arsiv, "2026-12-28", acik_sayisi=acik_adet)
     if periyodik_performans_gorseli_olustur(
         "MSNGR HAFTALIK PERFORMANS KARNESİ (2026-12-28 / 2026-12-31)",
@@ -2209,7 +2204,7 @@ def gun_sonu_raporu_gonder(aktifler, ozet):
     ):
         telegram_foto(PERYODIK_GORSEL_DOSYASI, "📅 *MSNGR HAFTALIK BIST FORMASYON PERFORMANS KARNESİ*")
 
-    # 2. Aralik 2026 Aylik Karne Testi (1 Aralik 2026'dan bugune)
+    # 2. Aralik 2026 Aylik Karne Testi (01.12.2026 - 31.12.2026)
     ist_a = _periyodik_istatistik_hesapla(arsiv, "2026-12-01", acik_sayisi=acik_adet)
     if periyodik_performans_gorseli_olustur(
         "MSNGR AYLIK PERFORMANS KARNESİ (12.2026)",
@@ -2217,6 +2212,7 @@ def gun_sonu_raporu_gonder(aktifler, ozet):
         ist_a,
     ):
         telegram_foto(PERYODIK_GORSEL_DOSYASI, "🗓️ *MSNGR AYLIK BIST FORMASYON PERFORMANS KARNESİ*")
+
        
 # ==================== KAZANAN KOMBİNASYON, CANLI TAKİP & OTOMATİK EXCEL ====================
 def _atr_seviyeleri_hesapla(df: pd.DataFrame, giris_fiyati: float, periyot: int = 14) -> dict:
