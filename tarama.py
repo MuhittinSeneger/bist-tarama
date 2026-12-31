@@ -1174,22 +1174,22 @@ def grafik_ciz(
             ema50_s = close_s.ewm(span=50, adjust=False).mean()
             rsi_s = rsi_serisi_hesapla(close_s, 14)
 
-        fiyat_son = float(close_s.iloc[-1])
-        onceki_son = float(close_s.iloc[-2]) if len(close_s) >= 2 else fiyat_son
-        gun_degisim = ((fiyat_son - onceki_son) / onceki_son * 100.0) if onceki_son > 0 else 0.0
+            fiyat_son = float(close_s.iloc[-1])
+            onceki_son = float(close_s.iloc[-2]) if len(close_s) >= 2 else fiyat_son
+            gun_degisim = ((fiyat_son - onceki_son) / onceki_son * 100.0) if onceki_son > 0 else 0.0
 
-        hedef_f = float(hedef)
-        stop_f = float(stop)
-        boyun_f = float(boyun) if (boyun is not None and float(boyun) > 0) else fiyat_son
-        yon_metin = "YUKARI" if hedef_f > fiyat_son else "ASAGI"
+            hedef_f = float(hedef)
+            stop_f = float(stop)
+            boyun_f = float(boyun) if (boyun is not None and float(boyun) > 0) else fiyat_son
+            yon_metin = "YUKARI" if hedef_f > fiyat_son else "ASAGI"
 
-        hedef_pct = ((hedef_f - fiyat_son) / fiyat_son * 100.0) if fiyat_son > 0 else 0.0
-        stop_pct = ((stop_f - fiyat_son) / fiyat_son * 100.0) if fiyat_son > 0 else 0.0
-        risk = abs(fiyat_son - stop_f)
-        odul = abs(hedef_f - fiyat_son)
-        rr_oran = round(odul / risk, 2) if risk > 0 else 0.0
+            hedef_pct = ((hedef_f - fiyat_son) / fiyat_son * 100.0) if fiyat_son > 0 else 0.0
+            stop_pct = ((stop_f - fiyat_son) / fiyat_son * 100.0) if fiyat_son > 0 else 0.0
+            risk = abs(fiyat_son - stop_f)
+            odul = abs(hedef_f - fiyat_son)
+            rr_oran = round(odul / risk, 2) if risk > 0 else 0.0
 
-        skor = 7
+            skor = 7
         if hacim_orani is not None and float(hacim_orani) >= 2.0:
             skor += 1
         if rr_oran >= 2.8:
