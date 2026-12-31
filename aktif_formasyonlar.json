@@ -720,5 +720,15 @@
     "stop": 8.11,
     "yon": "YUKARI",
     "tarih": "2026-12-30"
+  },
+  "ENJSA_1h": {
+    "sembol": "ENJSA",
+    "periyot": "1h",
+    "formasyon": "Yükselen Kama",
+    "giris_fiyat": 113.1,
+    "hedef": 103.41,
+    "stop": 115.36,
+    "yon": "ASAGI",
+    "tarih": "2026-12-31"
   }
 }

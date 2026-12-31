@@ -2,10 +2,12 @@
   "tarih": "2026-12-31",
   "sabah_gonderildi": true,
   "acilis_gonderildi": false,
-  "rapor_gonderildi": false,
+  "rapor_gonderildi": true,
   "haftalik_gonderildi": false,
   "aylik_gonderildi": false,
-  "yeni": [],
+  "yeni": [
+    "#ENJSA [1 SAAT] Yükselen Kama (113.10)"
+  ],
   "basarili": [],
   "stop": [],
   "iptal": [],
