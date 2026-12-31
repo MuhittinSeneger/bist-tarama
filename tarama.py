@@ -2209,30 +2209,37 @@ def gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet):
                     pass
 def gun_sonu_raporu_gonder(aktifler, ozet):
     gun_sonu_iki_dosya_olustur_ve_gonder(aktifler, ozet)
+    bugun_dt = tr_simdi()
     arsiv = json_yukle(ARSIV_DOSYASI, [])
     acik_adet = len([
         item for item in (aktifler.values() if isinstance(aktifler, dict) else aktifler)
         if item.get("sembol", "") not in ENDEKSLER and item.get("yon", "YUKARI") == "YUKARI"
     ])
 
-    # 1. Haftalik Karne Testi (28 Aralik 2026 - 31 Aralik 2026)
-    ist_h = _periyodik_istatistik_hesapla(arsiv, "2026-12-28", acik_sayisi=acik_adet)
-    if periyodik_performans_gorseli_olustur(
-        "MSNGR HAFTALIK PERFORMANS KARNESİ (2026-12-28 / 2026-12-31)",
-        "Hafta Boyunca Kâr ve Zararla Kapanan Tüm Formasyon İşlemlerinin Detaylı Dökümü",
-        ist_h,
-    ):
-        telegram_foto(PERYODIK_GORSEL_DOSYASI, "📅 *MSNGR HAFTALIK BIST FORMASYON PERFORMANS KARNESİ*")
+    # Yalnizca Cuma gunleri (weekday == 4) haftalik karne gonderilir
+    if bugun_dt.weekday() == 4 and not ozet.get("haftalik_gonderildi"):
+        pazartesi_str = (bugun_dt - timedelta(days=4)).strftime("%Y-%m-%d")
+        ist_h = _periyodik_istatistik_hesapla(arsiv, pazartesi_str, acik_sayisi=acik_adet)
+        if periyodik_performans_gorseli_olustur(
+            f"MSNGR HAFTALIK PERFORMANS KARNESİ ({pazartesi_str} / {bugun_dt.strftime('%Y-%m-%d')})",
+            "Hafta Boyunca Kâr ve Zararla Kapanan Tüm Formasyon İşlemlerinin Detaylı Dökümü",
+            ist_h,
+        ):
+            telegram_foto(PERYODIK_GORSEL_DOSYASI, "📅 *MSNGR HAFTALIK BIST FORMASYON PERFORMANS KARNESİ*")
+            ozet["haftalik_gonderildi"] = True
 
-    # 2. Aralik 2026 Aylik Karne Testi (01.12.2026 - 31.12.2026)
-    ist_a = _periyodik_istatistik_hesapla(arsiv, "2026-12-01", acik_sayisi=acik_adet)
-    if periyodik_performans_gorseli_olustur(
-        "MSNGR AYLIK PERFORMANS KARNESİ (12.2026)",
-        "Ay Boyunca Kâr ve Zararla Kapanan Tüm Formasyon İşlemlerinin Detaylı Dökümü",
-        ist_a,
-    ):
-        telegram_foto(PERYODIK_GORSEL_DOSYASI, "🗓️ *MSNGR AYLIK BIST FORMASYON PERFORMANS KARNESİ*")
-
+    # Yalnizca ayin son is/takvim gunu aylik karne gonderilir
+    yarin_dt = bugun_dt + timedelta(days=1)
+    if yarin_dt.month != bugun_dt.month and not ozet.get("aylik_gonderildi"):
+        ay_basi_str = bugun_dt.strftime("%Y-%m-01")
+        ist_a = _periyodik_istatistik_hesapla(arsiv, ay_basi_str, acik_sayisi=acik_adet)
+        if periyodik_performans_gorseli_olustur(
+            f"MSNGR AYLIK PERFORMANS KARNESİ ({bugun_dt.strftime('%m.%Y')})",
+            "Ay Boyunca Kâr ve Zararla Kapanan Tüm Formasyon İşlemlerinin Detaylı Dökümü",
+            ist_a,
+        ):
+            telegram_foto(PERYODIK_GORSEL_DOSYASI, "🗓️ *MSNGR AYLIK BIST FORMASYON PERFORMANS KARNESİ*")
+            ozet["aylik_gonderildi"] = True
        
 # ==================== KAZANAN KOMBİNASYON, CANLI TAKİP & OTOMATİK EXCEL ====================
 def _atr_seviyeleri_hesapla(df: pd.DataFrame, giris_fiyati: float, periyot: int = 14) -> dict:
