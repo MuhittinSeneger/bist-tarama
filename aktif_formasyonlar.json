@@ -730,5 +730,25 @@
     "stop": 115.36,
     "yon": "ASAGI",
     "tarih": "2026-12-31"
+  },
+  "ASELS_1h": {
+    "sembol": "ASELS",
+    "periyot": "1h",
+    "formasyon": "Yükselen Kama",
+    "giris_fiyat": 397.25,
+    "hedef": 362.7,
+    "stop": 405.19,
+    "yon": "ASAGI",
+    "tarih": "2026-12-31"
+  },
+  "SOKM_1h": {
+    "sembol": "SOKM",
+    "periyot": "1h",
+    "formasyon": "Yükselen Üçgen",
+    "giris_fiyat": 37.44,
+    "hedef": 40.81,
+    "stop": 36.69,
+    "yon": "YUKARI",
+    "tarih": "2026-12-31"
   }
 }
