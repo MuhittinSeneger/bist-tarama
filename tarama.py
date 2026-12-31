@@ -343,81 +343,67 @@ def kuresel_ve_kur_bilgisi_al():
         "NASDAQ": ("-", 0.0),
         "VIX": ("-", 0.0),
     }
-    headers = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-        "Accept-Language": "en-US,en;q=0.9",
-    }
 
-    # 1. KAYNAK: TCMB Resmi XML (today.xml + son 7 gun arsivi)
-    tcmb_base = "https://tcmb.gov.tr"
-    tcmb_urls = [tcmb_base + "today.xml"]
-    simdi_dt = tr_simdi()
-    for geri_gun in range(1, 8):
-        g_dt = simdi_dt - timedelta(days=geri_gun)
-        if g_dt.weekday() < 5:
-            tcmb_urls.append(f"{tcmb_base}{g_dt.strftime('%Y%m')}/{g_dt.strftime('%d%m%Y')}.xml")
-
-    for t_url in tcmb_urls:
-        try:
-            r_tcmb = requests.get(t_url, headers=headers, timeout=10)
-            if r_tcmb.ok and b"<Tarih_Date" in r_tcmb.content:
-                root = ET.fromstring(r_tcmb.content)
-                for cur in root.findall("Currency"):
-                    kod = cur.attrib.get("CurrencyCode", "")
-                    alis = cur.findtext("ForexBuying") or cur.findtext("BanknoteBuying")
-                    satis = cur.findtext("ForexSelling") or alis
-                    if alis and satis:
-                        ort_kur = (float(alis) + float(satis)) / 2.0
-                        if kod == "USD":
-                            sonuc["USD/TRY"] = (f"{ort_kur:,.2f}", 0.0)
-                        elif kod == "EUR":
-                            sonuc["EUR/TRY"] = (f"{ort_kur:,.2f}", 0.0)
-                if sonuc["USD/TRY"][0] != "-":
-                    break
-        except Exception:
-            continue
-
-    # 2. KAYNAK: Google Finance HTML Parse
-    gf_base = "https://google.com"
-    gf_map = [
-        ("USD/TRY", "USD-TRY"),
-        ("EUR/TRY", "EUR-TRY"),
-        ("ONS ALTIN", "GCW00:COMEX"),
-        ("BRENT", "BZW00:NYMEX"),
-        ("S&P 500", ".INX:INDEXSP"),
-        ("NASDAQ", ".IXIC:INDEXNASDAQ"),
-        ("VIX", "VIX:INDEXCBOE"),
-    ]
-    for etiket, gf_kod in gf_map:
-        try:
-            resp = requests.get(gf_base + gf_kod, headers=headers, timeout=10)
-            if resp.ok:
-                html = resp.text
-                m_fiyat = re.search(r'data-last-price="([0-9.]+)"', html)
-                m_deg = re.search(r'data-last-normal-market-change-percent="([-0-9.]+)"', html)
-                if m_fiyat:
-                    fiyat_v = float(m_fiyat.group(1))
-                    deg_v = round(float(m_deg.group(1)), 2) if m_deg else 0.0
-                    if fiyat_v > 0:
-                        sonuc[etiket] = (f"{fiyat_v:,.2f}", deg_v)
-        except Exception:
-            continue
-
-    # 3. Yedek: ONS ALTIN gelmezse Alternatif Altin Kaynaklari
-    if sonuc["ONS ALTIN"][0] == "-":
-        for alt_url in ("https://gold-api.com", "https://goldprice.org"):
+    # 1. YONTEM: yfinance kutuphanesi (URL gerektirmez, en temiz ve hizli yontem)
+    try:
+        import yfinance as yf
+        yf_map = [
+            ("USD/TRY", "TRY=X"),
+            ("EUR/TRY", "EURTRY=X"),
+            ("ONS ALTIN", "GC=F"),
+            ("BRENT", "BZ=F"),
+            ("S&P 500", "^GSPC"),
+            ("NASDAQ", "^IXIC"),
+            ("VIX", "^VIX"),
+        ]
+        for etiket, ticker in yf_map:
             try:
-                r_gold = requests.get(alt_url, headers=headers, timeout=10)
-                if r_gold.ok:
-                    j_data = r_gold.json()
-                    ons_p = float(j_data.get("price") or (j_data.get("items", [{}])[0].get("xauPrice") if j_data.get("items") else 0))
-                    if ons_p > 0:
-                        sonuc["ONS ALTIN"] = (f"{ons_p:,.2f}", 0.0)
+                hist = yf.Ticker(ticker).history(period="5d", interval="1d")
+                if hist is not None and not hist.empty:
+                    closes = hist["Close"].dropna()
+                    if len(closes) >= 1:
+                        son = float(closes.iloc[-1])
+                        onc = float(closes.iloc[-2]) if len(closes) >= 2 else son
+                        deg = ((son - onc) / onc * 100.0) if onc > 0 else 0.0
+                        if son > 0:
+                            sonuc[etiket] = (f"{son:,.2f}", round(deg, 2))
+            except Exception:
+                continue
+    except Exception:
+        pass
+
+    # 2. YONTEM (Yedek): TCMB Resmi Kur XML (Parcali URL ile kisaltma korumali)
+    if sonuc["USD/TRY"][0] == "-":
+        headers = {"User-Agent": "Mozilla/5.0"}
+        tcmb_host = "https://tcmb.gov.tr"
+        tcmb_yollar = ["/kurlar/today.xml"]
+        simdi_dt = tr_simdi()
+        for geri_gun in range(1, 8):
+            g_dt = simdi_dt - timedelta(days=geri_gun)
+            if g_dt.weekday() < 5:
+                tcmb_yollar.append(f"/kurlar/{g_dt.strftime('%Y%m')}/{g_dt.strftime('%d%m%Y')}.xml")
+
+        for yol in tcmb_yollar:
+            try:
+                r_tcmb = requests.get(tcmb_host + yol, headers=headers, timeout=10)
+                if r_tcmb.ok and b"<Tarih_Date" in r_tcmb.content:
+                    root = ET.fromstring(r_tcmb.content)
+                    for cur in root.findall("Currency"):
+                        kod = cur.attrib.get("CurrencyCode", "")
+                        alis = cur.findtext("ForexBuying") or cur.findtext("BanknoteBuying")
+                        satis = cur.findtext("ForexSelling") or alis
+                        if alis and satis:
+                            ort_kur = (float(alis) + float(satis)) / 2.0
+                            if kod == "USD" and sonuc["USD/TRY"][0] == "-":
+                                sonuc["USD/TRY"] = (f"{ort_kur:,.2f}", 0.0)
+                            elif kod == "EUR" and sonuc["EUR/TRY"][0] == "-":
+                                sonuc["EUR/TRY"] = (f"{ort_kur:,.2f}", 0.0)
+                    if sonuc["USD/TRY"][0] != "-":
                         break
             except Exception:
                 continue
 
-    # 4. GRAM ALTIN HESABI: (Ons Altin * USD/TRY) / 31.1034768
+    # 3. GRAM ALTIN HESABI: (Ons Altin * USD/TRY) / 31.1034768
     try:
         if sonuc["ONS ALTIN"][0] != "-" and sonuc["USD/TRY"][0] != "-":
             ons_v = float(sonuc["ONS ALTIN"][0].replace(",", ""))
@@ -428,6 +414,7 @@ def kuresel_ve_kur_bilgisi_al():
         pass
 
     return sonuc
+
 
 
 
