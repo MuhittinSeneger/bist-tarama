@@ -87,9 +87,10 @@
     "formasyon": "Fib Tepe Reddi SHORT",
     "giris": 0.000403,
     "hedef": 0.000351322,
-    "stop": 0.000414284,
+    "stop": 0.000403,
     "msg_id": 420,
-    "tarih": "2026-12-29 18:39"
+    "tarih": "2026-12-29 18:39",
+    "maliyete_cekildi": true
   },
   "ZROUSDT_1d_LONG": {
     "sembol": "ZROUSDT",
@@ -114,19 +115,6 @@
     "msg_id": 588,
     "tarih": "2026-12-30 10:57",
     "maliyete_cekildi": true
-  },
-  "NEARUSDT_1h_LONG": {
-    "sembol": "NEARUSDT",
-    "periyot": "1h",
-    "yon": "LONG",
-    "formasyon": "İkili Dip",
-    "giris": 2.352,
-    "hedef": 2.529,
-    "stop": 2.508768,
-    "msg_id": 589,
-    "tarih": "2026-12-30 10:57",
-    "maliyete_cekildi": true,
-    "hedef_gecildi": true
   },
   "METISUSDT_4h_SHORT": {
     "sembol": "METISUSDT",
