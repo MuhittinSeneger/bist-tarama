@@ -11,17 +11,6 @@
     "tarih": "2026-12-28 09:58",
     "maliyete_cekildi": true
   },
-  "LINKUSDT_1h_LONG": {
-    "sembol": "LINKUSDT",
-    "periyot": "1h",
-    "yon": "LONG",
-    "formasyon": "Simetrik Üçgen",
-    "giris": 7.492,
-    "hedef": 7.9839,
-    "stop": 7.357144,
-    "msg_id": 256,
-    "tarih": "2026-12-28 16:54"
-  },
   "XRPUSDT_4h_SHORT": {
     "sembol": "XRPUSDT",
     "periyot": "4h",
@@ -184,17 +173,6 @@
     "stop": 0.0741104,
     "msg_id": 644,
     "tarih": "2026-12-30 18:39"
-  },
-  "MONUSDT_4h_SHORT": {
-    "sembol": "MONUSDT",
-    "periyot": "4h",
-    "yon": "SHORT",
-    "formasyon": "İkili Tepe",
-    "giris": 0.008717,
-    "hedef": 0.007840999999999999,
-    "stop": 0.008961076000000002,
-    "msg_id": 891,
-    "tarih": "2026-12-31 18:38"
   },
   "SOXLBUSDT_1h_SHORT": {
     "sembol": "SOXLBUSDT",
