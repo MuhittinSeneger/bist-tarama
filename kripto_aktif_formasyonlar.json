@@ -254,17 +254,6 @@
     "msg_id": 1071,
     "tarih": "2027-01-01 18:39"
   },
-  "TURBOUSDT_4h_SHORT": {
-    "sembol": "TURBOUSDT",
-    "periyot": "4h",
-    "yon": "SHORT",
-    "formasyon": "Fib Tepe Reddi SHORT",
-    "giris": 0.000559,
-    "hedef": 0.000472298,
-    "stop": 0.000574652,
-    "msg_id": 1072,
-    "tarih": "2027-01-01 18:39"
-  },
   "HEMIUSDT_4h_LONG": {
     "sembol": "HEMIUSDT",
     "periyot": "4h",
