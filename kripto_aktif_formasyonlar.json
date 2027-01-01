@@ -22,18 +22,6 @@
     "msg_id": 264,
     "tarih": "2026-12-28 17:44"
   },
-  "XPLUSDT_4h_LONG": {
-    "sembol": "XPLUSDT",
-    "periyot": "4h",
-    "yon": "LONG",
-    "formasyon": "Simetrik Üçgen",
-    "giris": 0.02323,
-    "hedef": 0.027264357142857142,
-    "stop": 0.02323,
-    "msg_id": 284,
-    "tarih": "2026-12-28 21:34",
-    "maliyete_cekildi": true
-  },
   "ICPUSDT_1h_LONG": {
     "sembol": "ICPUSDT",
     "periyot": "1h",
@@ -187,17 +175,6 @@
     "tarih": "2026-12-31 18:38",
     "maliyete_cekildi": true
   },
-  "币安人生USDT_1h_LONG": {
-    "sembol": "币安人生USDT",
-    "periyot": "1h",
-    "yon": "LONG",
-    "formasyon": "Düşen Trend Kırılımı",
-    "giris": 0.5762,
-    "hedef": 0.6206,
-    "stop": 0.5658284,
-    "msg_id": 895,
-    "tarih": "2026-12-31 18:39"
-  },
   "MSTRBUSDT_1h_SHORT": {
     "sembol": "MSTRBUSDT",
     "periyot": "1h",
@@ -308,5 +285,16 @@
     "stop": 0.13824440000000002,
     "msg_id": 1091,
     "tarih": "2027-01-02 00:26"
+  },
+  "LINKUSDT_4h_SHORT": {
+    "sembol": "LINKUSDT",
+    "periyot": "4h",
+    "yon": "SHORT",
+    "formasyon": "İkili Tepe",
+    "giris": 7.326,
+    "hedef": 6.696,
+    "stop": 7.531128,
+    "msg_id": 1093,
+    "tarih": "2027-01-02 01:26"
   }
 }
