@@ -124,9 +124,10 @@
     "formasyon": "Alçalan Kama",
     "giris": 0.1216,
     "hedef": 0.13656500000000002,
-    "stop": 0.1181952,
+    "stop": 0.1216,
     "msg_id": 591,
-    "tarih": "2026-12-30 10:57"
+    "tarih": "2026-12-30 10:57",
+    "maliyete_cekildi": true
   },
   "ONDOUSDT_4h_SHORT": {
     "sembol": "ONDOUSDT",
@@ -185,17 +186,6 @@
     "msg_id": 892,
     "tarih": "2026-12-31 18:38"
   },
-  "PUMPUSDT_4h_SHORT": {
-    "sembol": "PUMPUSDT",
-    "periyot": "4h",
-    "yon": "SHORT",
-    "formasyon": "Yükselen Kama",
-    "giris": 0.003627,
-    "hedef": 0.0028835499999999995,
-    "stop": 0.003728556,
-    "msg_id": 893,
-    "tarih": "2026-12-31 18:38"
-  },
   "PENGUUSDT_1h_SHORT": {
     "sembol": "PENGUUSDT",
     "periyot": "1h",
@@ -241,17 +231,6 @@
     "msg_id": 979,
     "tarih": "2027-01-01 00:28"
   },
-  "ZROUSDT_1h_SHORT": {
-    "sembol": "ZROUSDT",
-    "periyot": "1h",
-    "yon": "SHORT",
-    "formasyon": "Fib Tepe Reddi SHORT",
-    "giris": 0.574,
-    "hedef": 0.528894,
-    "stop": 0.584332,
-    "msg_id": 981,
-    "tarih": "2027-01-01 00:28"
-  },
   "HBARUSDT_1d_LONG": {
     "sembol": "HBARUSDT",
     "periyot": "1d",
@@ -270,8 +249,9 @@
     "formasyon": "Fib Golden Zone LONG",
     "giris": 0.564,
     "hedef": 0.624,
-    "stop": 0.5538479999999999,
+    "stop": 0.564,
     "msg_id": 1044,
-    "tarih": "2027-01-01 04:56"
+    "tarih": "2027-01-01 04:56",
+    "maliyete_cekildi": true
   }
 }
