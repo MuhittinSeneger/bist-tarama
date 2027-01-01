@@ -46,5 +46,29 @@
     "cikis": 0.008961,
     "getiri_pct": -2.8,
     "durum": "STOP"
+  },
+  {
+    "tarih": "2027-01-01",
+    "saat": "15:38",
+    "sembol": "PUMP",
+    "periyot": "4h",
+    "yon": "SHORT",
+    "formasyon": "Yükselen Kama",
+    "giris": 0.003627,
+    "cikis": 0.003729,
+    "getiri_pct": -2.8,
+    "durum": "STOP"
+  },
+  {
+    "tarih": "2027-01-01",
+    "saat": "15:38",
+    "sembol": "ZRO",
+    "periyot": "1h",
+    "yon": "SHORT",
+    "formasyon": "Fib Tepe Reddi SHORT",
+    "giris": 0.574,
+    "cikis": 0.584332,
+    "getiri_pct": -1.8,
+    "durum": "STOP"
   }
 ]
