@@ -22,5 +22,29 @@
     "cikis": 4.980704,
     "getiri_pct": -1.8,
     "durum": "STOP"
+  },
+  {
+    "tarih": "2027-01-01",
+    "saat": "07:49",
+    "sembol": "LINK",
+    "periyot": "1h",
+    "yon": "LONG",
+    "formasyon": "Simetrik Üçgen",
+    "giris": 7.492,
+    "cikis": 7.357144,
+    "getiri_pct": -1.8,
+    "durum": "STOP"
+  },
+  {
+    "tarih": "2027-01-01",
+    "saat": "07:49",
+    "sembol": "MON",
+    "periyot": "4h",
+    "yon": "SHORT",
+    "formasyon": "İkili Tepe",
+    "giris": 0.008717,
+    "cikis": 0.008961,
+    "getiri_pct": -2.8,
+    "durum": "STOP"
   }
 ]
