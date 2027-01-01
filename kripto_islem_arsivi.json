@@ -142,5 +142,29 @@
     "cikis": 0.565828,
     "getiri_pct": -1.8,
     "durum": "STOP"
+  },
+  {
+    "tarih": "2027-01-02",
+    "saat": "02:23",
+    "sembol": "ICP",
+    "periyot": "1h",
+    "yon": "LONG",
+    "formasyon": "Simetrik Üçgen",
+    "giris": 1.371,
+    "cikis": 1.371,
+    "getiri_pct": 0.0,
+    "durum": "MALİYET"
+  },
+  {
+    "tarih": "2027-01-02",
+    "saat": "02:23",
+    "sembol": "QNT",
+    "periyot": "1d",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 126.57,
+    "cikis": 121.5072,
+    "getiri_pct": -4.0,
+    "durum": "STOP"
   }
 ]
