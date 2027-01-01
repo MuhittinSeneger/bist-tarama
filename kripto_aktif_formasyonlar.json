@@ -242,5 +242,38 @@
     "msg_id": 1044,
     "tarih": "2027-01-01 04:56",
     "maliyete_cekildi": true
+  },
+  "ADAUSDT_4h_LONG": {
+    "sembol": "ADAUSDT",
+    "periyot": "4h",
+    "yon": "LONG",
+    "formasyon": "Fib Dip Bölgesi LONG",
+    "giris": 0.1298,
+    "hedef": 0.142012,
+    "stop": 0.1261656,
+    "msg_id": 1071,
+    "tarih": "2027-01-01 18:39"
+  },
+  "TURBOUSDT_4h_SHORT": {
+    "sembol": "TURBOUSDT",
+    "periyot": "4h",
+    "yon": "SHORT",
+    "formasyon": "Fib Tepe Reddi SHORT",
+    "giris": 0.000559,
+    "hedef": 0.000472298,
+    "stop": 0.000574652,
+    "msg_id": 1072,
+    "tarih": "2027-01-01 18:39"
+  },
+  "HEMIUSDT_4h_LONG": {
+    "sembol": "HEMIUSDT",
+    "periyot": "4h",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 0.00221,
+    "hedef": 0.0024200000000000003,
+    "stop": 0.00214812,
+    "msg_id": 1073,
+    "tarih": "2027-01-01 18:39"
   }
 }
