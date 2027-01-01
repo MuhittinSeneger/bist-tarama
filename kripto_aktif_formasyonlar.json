@@ -186,17 +186,6 @@
     "msg_id": 892,
     "tarih": "2026-12-31 18:38"
   },
-  "PENGUUSDT_1h_SHORT": {
-    "sembol": "PENGUUSDT",
-    "periyot": "1h",
-    "yon": "SHORT",
-    "formasyon": "Simetrik Üçgen",
-    "giris": 0.003568,
-    "hedef": 0.0031497,
-    "stop": 0.003632224,
-    "msg_id": 894,
-    "tarih": "2026-12-31 18:38"
-  },
   "币安人生USDT_1h_LONG": {
     "sembol": "币安人生USDT",
     "periyot": "1h",
