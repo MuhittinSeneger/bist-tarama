@@ -94,5 +94,29 @@
     "cikis": 0.000575,
     "getiri_pct": -2.8,
     "durum": "STOP"
+  },
+  {
+    "tarih": "2027-01-02",
+    "saat": "00:25",
+    "sembol": "ZRO",
+    "periyot": "1h",
+    "yon": "LONG",
+    "formasyon": "Fib Golden Zone LONG",
+    "giris": 0.564,
+    "cikis": 0.564,
+    "getiri_pct": 0.0,
+    "durum": "MALİYET"
+  },
+  {
+    "tarih": "2027-01-02",
+    "saat": "00:25",
+    "sembol": "ADA",
+    "periyot": "4h",
+    "yon": "LONG",
+    "formasyon": "Fib Dip Bölgesi LONG",
+    "giris": 0.1298,
+    "cikis": 0.126166,
+    "getiri_pct": -2.8,
+    "durum": "STOP"
   }
 ]
