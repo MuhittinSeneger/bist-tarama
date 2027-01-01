@@ -118,5 +118,29 @@
     "cikis": 0.126166,
     "getiri_pct": -2.8,
     "durum": "STOP"
+  },
+  {
+    "tarih": "2027-01-02",
+    "saat": "01:26",
+    "sembol": "XPL",
+    "periyot": "4h",
+    "yon": "LONG",
+    "formasyon": "Simetrik Üçgen",
+    "giris": 0.02323,
+    "cikis": 0.02323,
+    "getiri_pct": 0.0,
+    "durum": "MALİYET"
+  },
+  {
+    "tarih": "2027-01-02",
+    "saat": "01:26",
+    "sembol": "币安人生",
+    "periyot": "1h",
+    "yon": "LONG",
+    "formasyon": "Düşen Trend Kırılımı",
+    "giris": 0.5762,
+    "cikis": 0.565828,
+    "getiri_pct": -1.8,
+    "durum": "STOP"
   }
 ]
