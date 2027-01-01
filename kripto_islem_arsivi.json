@@ -10,5 +10,17 @@
     "cikis": 2.508768,
     "getiri_pct": 6.67,
     "durum": "İZ SÜREN"
+  },
+  {
+    "tarih": "2027-01-01",
+    "saat": "04:55",
+    "sembol": "INJ",
+    "periyot": "1h",
+    "yon": "LONG",
+    "formasyon": "Simetrik Üçgen",
+    "giris": 5.072,
+    "cikis": 4.980704,
+    "getiri_pct": -1.8,
+    "durum": "STOP"
   }
 ]
