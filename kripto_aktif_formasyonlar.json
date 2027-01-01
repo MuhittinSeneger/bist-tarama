@@ -182,9 +182,10 @@
     "formasyon": "İkili Tepe",
     "giris": 34.09,
     "hedef": 31.839999999999996,
-    "stop": 34.70362,
+    "stop": 34.09,
     "msg_id": 892,
-    "tarih": "2026-12-31 18:38"
+    "tarih": "2026-12-31 18:38",
+    "maliyete_cekildi": true
   },
   "币安人生USDT_1h_LONG": {
     "sembol": "币安人生USDT",
@@ -231,29 +232,6 @@
     "msg_id": 982,
     "tarih": "2027-01-01 00:28"
   },
-  "ZROUSDT_1h_LONG": {
-    "sembol": "ZROUSDT",
-    "periyot": "1h",
-    "yon": "LONG",
-    "formasyon": "Fib Golden Zone LONG",
-    "giris": 0.564,
-    "hedef": 0.624,
-    "stop": 0.564,
-    "msg_id": 1044,
-    "tarih": "2027-01-01 04:56",
-    "maliyete_cekildi": true
-  },
-  "ADAUSDT_4h_LONG": {
-    "sembol": "ADAUSDT",
-    "periyot": "4h",
-    "yon": "LONG",
-    "formasyon": "Fib Dip Bölgesi LONG",
-    "giris": 0.1298,
-    "hedef": 0.142012,
-    "stop": 0.1261656,
-    "msg_id": 1071,
-    "tarih": "2027-01-01 18:39"
-  },
   "HEMIUSDT_4h_LONG": {
     "sembol": "HEMIUSDT",
     "periyot": "4h",
@@ -264,5 +242,71 @@
     "stop": 0.00214812,
     "msg_id": 1073,
     "tarih": "2027-01-01 18:39"
+  },
+  "BICOUSDT_1d_LONG": {
+    "sembol": "BICOUSDT",
+    "periyot": "1d",
+    "yon": "LONG",
+    "formasyon": "Fib Dip Bölgesi LONG",
+    "giris": 0.00909,
+    "hedef": 0.01375532,
+    "stop": 0.0087264,
+    "msg_id": 1086,
+    "tarih": "2027-01-02 00:25"
+  },
+  "QNTUSDT_1d_LONG": {
+    "sembol": "QNTUSDT",
+    "periyot": "1d",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 126.57,
+    "hedef": 144.29000000000002,
+    "stop": 121.50719999999998,
+    "msg_id": 1087,
+    "tarih": "2027-01-02 00:25"
+  },
+  "ZROUSDT_1h_SHORT": {
+    "sembol": "ZROUSDT",
+    "periyot": "1h",
+    "yon": "SHORT",
+    "formasyon": "İkili Tepe",
+    "giris": 0.559,
+    "hedef": 0.4940000000000001,
+    "stop": 0.5690620000000001,
+    "msg_id": 1088,
+    "tarih": "2027-01-02 00:25"
+  },
+  "DASHUSDT_1h_LONG": {
+    "sembol": "DASHUSDT",
+    "periyot": "1h",
+    "yon": "LONG",
+    "formasyon": "Fib Golden Zone LONG",
+    "giris": 32.88,
+    "hedef": 36.98,
+    "stop": 32.288160000000005,
+    "msg_id": 1089,
+    "tarih": "2027-01-02 00:26"
+  },
+  "AAVEUSDT_1h_SHORT": {
+    "sembol": "AAVEUSDT",
+    "periyot": "1h",
+    "yon": "SHORT",
+    "formasyon": "İkili Tepe",
+    "giris": 92.74,
+    "hedef": 87.37,
+    "stop": 94.40932,
+    "msg_id": 1090,
+    "tarih": "2027-01-02 00:26"
+  },
+  "ONDOUSDT_1h_SHORT": {
+    "sembol": "ONDOUSDT",
+    "periyot": "1h",
+    "yon": "SHORT",
+    "formasyon": "Simetrik Üçgen",
+    "giris": 0.1358,
+    "hedef": 0.11685500000000001,
+    "stop": 0.13824440000000002,
+    "msg_id": 1091,
+    "tarih": "2027-01-02 00:26"
   }
 }
