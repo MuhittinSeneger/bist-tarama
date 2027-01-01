@@ -82,5 +82,17 @@
     "cikis": 0.003632,
     "getiri_pct": -1.8,
     "durum": "STOP"
+  },
+  {
+    "tarih": "2027-01-01",
+    "saat": "19:37",
+    "sembol": "TURBO",
+    "periyot": "4h",
+    "yon": "SHORT",
+    "formasyon": "Fib Tepe Reddi SHORT",
+    "giris": 0.000559,
+    "cikis": 0.000575,
+    "getiri_pct": -2.8,
+    "durum": "STOP"
   }
 ]
