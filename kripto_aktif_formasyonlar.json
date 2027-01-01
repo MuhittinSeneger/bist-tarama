@@ -18,20 +18,9 @@
     "formasyon": "Simetrik Üçgen",
     "giris": 0.7636,
     "hedef": 0.6784100000000001,
-    "stop": 0.7849807999999999,
+    "stop": 0.7636,
     "msg_id": 264,
-    "tarih": "2026-12-28 17:44"
-  },
-  "ICPUSDT_1h_LONG": {
-    "sembol": "ICPUSDT",
-    "periyot": "1h",
-    "yon": "LONG",
-    "formasyon": "Simetrik Üçgen",
-    "giris": 1.371,
-    "hedef": 1.454307894736842,
-    "stop": 1.371,
-    "msg_id": 285,
-    "tarih": "2026-12-28 21:34",
+    "tarih": "2026-12-28 17:44",
     "maliyete_cekildi": true
   },
   "BANANAUSDT_1d_LONG": {
@@ -53,9 +42,10 @@
     "formasyon": "İkili Tepe",
     "giris": 0.752,
     "hedef": 0.7016000000000001,
-    "stop": 0.765536,
+    "stop": 0.752,
     "msg_id": 419,
-    "tarih": "2026-12-29 18:39"
+    "tarih": "2026-12-29 18:39",
+    "maliyete_cekildi": true
   },
   "MEMEUSDT_4h_SHORT": {
     "sembol": "MEMEUSDT",
@@ -100,10 +90,11 @@
     "formasyon": "Fib Tepe Reddi SHORT",
     "giris": 1.83,
     "hedef": 1.6663000000000001,
-    "stop": 1.83,
+    "stop": 1.67963,
     "msg_id": 590,
     "tarih": "2026-12-30 10:57",
-    "maliyete_cekildi": true
+    "maliyete_cekildi": true,
+    "hedef_gecildi": true
   },
   "ENAUSDT_4h_LONG": {
     "sembol": "ENAUSDT",
@@ -148,9 +139,10 @@
     "formasyon": "Alçalan Üçgen",
     "giris": 5.88,
     "hedef": 5.1545000000000005,
-    "stop": 6.04464,
+    "stop": 5.88,
     "msg_id": 640,
-    "tarih": "2026-12-30 18:38"
+    "tarih": "2026-12-30 18:38",
+    "maliyete_cekildi": true
   },
   "FETUSDT_1h_SHORT": {
     "sembol": "FETUSDT",
@@ -159,9 +151,10 @@
     "formasyon": "Alçalan Üçgen",
     "giris": 0.0728,
     "hedef": 0.06862,
-    "stop": 0.0741104,
+    "stop": 0.0728,
     "msg_id": 644,
-    "tarih": "2026-12-30 18:39"
+    "tarih": "2026-12-30 18:39",
+    "maliyete_cekildi": true
   },
   "SOXLBUSDT_1h_SHORT": {
     "sembol": "SOXLBUSDT",
@@ -231,17 +224,6 @@
     "msg_id": 1086,
     "tarih": "2027-01-02 00:25"
   },
-  "QNTUSDT_1d_LONG": {
-    "sembol": "QNTUSDT",
-    "periyot": "1d",
-    "yon": "LONG",
-    "formasyon": "İkili Dip",
-    "giris": 126.57,
-    "hedef": 144.29000000000002,
-    "stop": 121.50719999999998,
-    "msg_id": 1087,
-    "tarih": "2027-01-02 00:25"
-  },
   "ZROUSDT_1h_SHORT": {
     "sembol": "ZROUSDT",
     "periyot": "1h",
@@ -296,5 +278,16 @@
     "stop": 7.531128,
     "msg_id": 1093,
     "tarih": "2027-01-02 01:26"
+  },
+  "APTUSDT_1d_LONG": {
+    "sembol": "APTUSDT",
+    "periyot": "1d",
+    "yon": "LONG",
+    "formasyon": "Alçalan Kama",
+    "giris": 0.3101,
+    "hedef": 0.6112433333333334,
+    "stop": 0.30239499999999997,
+    "msg_id": 1098,
+    "tarih": "2027-01-02 02:23"
   }
 }
