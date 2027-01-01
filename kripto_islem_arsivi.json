@@ -70,5 +70,17 @@
     "cikis": 0.584332,
     "getiri_pct": -1.8,
     "durum": "STOP"
+  },
+  {
+    "tarih": "2027-01-01",
+    "saat": "16:48",
+    "sembol": "PENGU",
+    "periyot": "1h",
+    "yon": "SHORT",
+    "formasyon": "Simetrik Üçgen",
+    "giris": 0.003568,
+    "cikis": 0.003632,
+    "getiri_pct": -1.8,
+    "durum": "STOP"
   }
 ]
