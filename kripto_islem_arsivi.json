@@ -214,5 +214,17 @@
     "cikis": 32.28816,
     "getiri_pct": -1.8,
     "durum": "STOP"
+  },
+  {
+    "tarih": "2027-01-02",
+    "saat": "04:47",
+    "sembol": "HEMI",
+    "periyot": "4h",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 0.00221,
+    "cikis": 0.002148,
+    "getiri_pct": -2.8,
+    "durum": "STOP"
   }
 ]
