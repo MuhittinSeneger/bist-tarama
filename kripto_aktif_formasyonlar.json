@@ -103,10 +103,11 @@
     "formasyon": "İkili Tepe",
     "giris": 0.1435,
     "hedef": 0.1289,
-    "stop": 0.1435,
+    "stop": 0.129931,
     "msg_id": 592,
     "tarih": "2026-12-30 10:57",
-    "maliyete_cekildi": true
+    "maliyete_cekildi": true,
+    "hedef_gecildi": true
   },
   "HBARUSDT_1h_SHORT": {
     "sembol": "HBARUSDT",
@@ -158,17 +159,6 @@
     "tarih": "2026-12-31 18:38",
     "maliyete_cekildi": true
   },
-  "HYPEUSDT_1d_LONG": {
-    "sembol": "HYPEUSDT",
-    "periyot": "1d",
-    "yon": "LONG",
-    "formasyon": "Yükselen Üçgen",
-    "giris": 71.48,
-    "hedef": 86.53399999999999,
-    "stop": 68.6208,
-    "msg_id": 979,
-    "tarih": "2027-01-01 00:28"
-  },
   "ZROUSDT_1h_SHORT": {
     "sembol": "ZROUSDT",
     "periyot": "1h",
@@ -214,16 +204,5 @@
     "stop": 7.531128,
     "msg_id": 1093,
     "tarih": "2027-01-02 01:26"
-  },
-  "APTUSDT_1d_LONG": {
-    "sembol": "APTUSDT",
-    "periyot": "1d",
-    "yon": "LONG",
-    "formasyon": "Alçalan Kama",
-    "giris": 0.3101,
-    "hedef": 0.6112433333333334,
-    "stop": 0.30239499999999997,
-    "msg_id": 1098,
-    "tarih": "2027-01-02 02:23"
   }
 }
