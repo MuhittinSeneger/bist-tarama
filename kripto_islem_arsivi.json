@@ -250,5 +250,29 @@
     "cikis": 948.8084,
     "getiri_pct": -1.8,
     "durum": "STOP"
+  },
+  {
+    "tarih": "2027-01-02",
+    "saat": "08:31",
+    "sembol": "HYPE",
+    "periyot": "1d",
+    "yon": "LONG",
+    "formasyon": "Yükselen Üçgen",
+    "giris": 71.48,
+    "cikis": 68.6208,
+    "getiri_pct": -4.0,
+    "durum": "STOP"
+  },
+  {
+    "tarih": "2027-01-02",
+    "saat": "08:31",
+    "sembol": "APT",
+    "periyot": "1d",
+    "yon": "LONG",
+    "formasyon": "Alçalan Kama",
+    "giris": 0.3101,
+    "cikis": 0.302395,
+    "getiri_pct": -2.48,
+    "durum": "STOP"
   }
 ]
