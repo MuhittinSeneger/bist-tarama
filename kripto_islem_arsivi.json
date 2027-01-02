@@ -238,5 +238,17 @@
     "cikis": 61.3872,
     "getiri_pct": 7.24,
     "durum": "İZ SÜREN"
+  },
+  {
+    "tarih": "2027-01-02",
+    "saat": "07:36",
+    "sembol": "ZEC",
+    "periyot": "1h",
+    "yon": "LONG",
+    "formasyon": "Fib Golden Zone LONG",
+    "giris": 966.2,
+    "cikis": 948.8084,
+    "getiri_pct": -1.8,
+    "durum": "STOP"
   }
 ]
