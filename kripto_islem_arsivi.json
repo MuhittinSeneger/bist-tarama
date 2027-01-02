@@ -226,5 +226,17 @@
     "cikis": 0.002148,
     "getiri_pct": -2.8,
     "durum": "STOP"
+  },
+  {
+    "tarih": "2027-01-02",
+    "saat": "05:36",
+    "sembol": "MSTRB",
+    "periyot": "1h",
+    "yon": "SHORT",
+    "formasyon": "Simetrik Üçgen",
+    "giris": 66.18,
+    "cikis": 61.3872,
+    "getiri_pct": 7.24,
+    "durum": "İZ SÜREN"
   }
 ]
