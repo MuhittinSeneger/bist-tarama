@@ -286,5 +286,17 @@
     "cikis": 0.000726,
     "getiri_pct": -2.8,
     "durum": "STOP"
+  },
+  {
+    "tarih": "2027-01-02",
+    "saat": "12:27",
+    "sembol": "ZRO",
+    "periyot": "1d",
+    "yon": "LONG",
+    "formasyon": "Alçalan Kama",
+    "giris": 0.525,
+    "cikis": 0.525,
+    "getiri_pct": 0.0,
+    "durum": "MALİYET"
   }
 ]
