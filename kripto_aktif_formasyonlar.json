@@ -182,17 +182,6 @@
     "msg_id": 979,
     "tarih": "2027-01-01 00:28"
   },
-  "HEMIUSDT_4h_LONG": {
-    "sembol": "HEMIUSDT",
-    "periyot": "4h",
-    "yon": "LONG",
-    "formasyon": "İkili Dip",
-    "giris": 0.00221,
-    "hedef": 0.0024200000000000003,
-    "stop": 0.00214812,
-    "msg_id": 1073,
-    "tarih": "2027-01-01 18:39"
-  },
   "ZROUSDT_1h_SHORT": {
     "sembol": "ZROUSDT",
     "periyot": "1h",
