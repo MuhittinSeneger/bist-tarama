@@ -274,5 +274,17 @@
     "cikis": 0.302395,
     "getiri_pct": -2.48,
     "durum": "STOP"
+  },
+  {
+    "tarih": "2027-01-02",
+    "saat": "11:32",
+    "sembol": "TLM",
+    "periyot": "4h",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 0.000747,
+    "cikis": 0.000726,
+    "getiri_pct": -2.8,
+    "durum": "STOP"
   }
 ]
