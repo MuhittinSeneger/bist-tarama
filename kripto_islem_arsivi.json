@@ -166,5 +166,53 @@
     "cikis": 121.5072,
     "getiri_pct": -4.0,
     "durum": "STOP"
+  },
+  {
+    "tarih": "2027-01-02",
+    "saat": "03:31",
+    "sembol": "ENA",
+    "periyot": "4h",
+    "yon": "LONG",
+    "formasyon": "Alçalan Kama",
+    "giris": 0.1216,
+    "cikis": 0.1216,
+    "getiri_pct": 0.0,
+    "durum": "MALİYET"
+  },
+  {
+    "tarih": "2027-01-02",
+    "saat": "03:31",
+    "sembol": "HBAR",
+    "periyot": "1d",
+    "yon": "LONG",
+    "formasyon": "Alçalan Kama",
+    "giris": 0.04345,
+    "cikis": 0.042128,
+    "getiri_pct": -3.04,
+    "durum": "STOP"
+  },
+  {
+    "tarih": "2027-01-02",
+    "saat": "03:31",
+    "sembol": "BICO",
+    "periyot": "1d",
+    "yon": "LONG",
+    "formasyon": "Fib Dip Bölgesi LONG",
+    "giris": 0.00909,
+    "cikis": 0.008726,
+    "getiri_pct": -4.0,
+    "durum": "STOP"
+  },
+  {
+    "tarih": "2027-01-02",
+    "saat": "03:31",
+    "sembol": "DASH",
+    "periyot": "1h",
+    "yon": "LONG",
+    "formasyon": "Fib Golden Zone LONG",
+    "giris": 32.88,
+    "cikis": 32.28816,
+    "getiri_pct": -1.8,
+    "durum": "STOP"
   }
 ]
