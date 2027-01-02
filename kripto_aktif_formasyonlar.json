@@ -158,19 +158,6 @@
     "tarih": "2026-12-31 18:38",
     "maliyete_cekildi": true
   },
-  "MSTRBUSDT_1h_SHORT": {
-    "sembol": "MSTRBUSDT",
-    "periyot": "1h",
-    "yon": "SHORT",
-    "formasyon": "Simetrik Üçgen",
-    "giris": 66.18,
-    "hedef": 60.9,
-    "stop": 61.3872,
-    "msg_id": 896,
-    "tarih": "2026-12-31 18:39",
-    "maliyete_cekildi": true,
-    "hedef_gecildi": true
-  },
   "HYPEUSDT_1d_LONG": {
     "sembol": "HYPEUSDT",
     "periyot": "1d",
@@ -237,5 +224,16 @@
     "stop": 0.30239499999999997,
     "msg_id": 1098,
     "tarih": "2027-01-02 02:23"
+  },
+  "ZECUSDT_1h_LONG": {
+    "sembol": "ZECUSDT",
+    "periyot": "1h",
+    "yon": "LONG",
+    "formasyon": "Fib Golden Zone LONG",
+    "giris": 966.2,
+    "hedef": 1078.1,
+    "stop": 948.8084,
+    "msg_id": 1109,
+    "tarih": "2027-01-02 05:37"
   }
 }
