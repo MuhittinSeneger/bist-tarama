@@ -154,10 +154,11 @@
     "formasyon": "İkili Tepe",
     "giris": 34.09,
     "hedef": 31.839999999999996,
-    "stop": 34.09,
+    "stop": 32.09472,
     "msg_id": 892,
     "tarih": "2026-12-31 18:38",
-    "maliyete_cekildi": true
+    "maliyete_cekildi": true,
+    "hedef_gecildi": true
   },
   "ZROUSDT_1h_SHORT": {
     "sembol": "ZROUSDT",
@@ -204,5 +205,16 @@
     "stop": 7.531128,
     "msg_id": 1093,
     "tarih": "2027-01-02 01:26"
+  },
+  "TLMUSDT_4h_LONG": {
+    "sembol": "TLMUSDT",
+    "periyot": "4h",
+    "yon": "LONG",
+    "formasyon": "İkili Dip",
+    "giris": 0.000747,
+    "hedef": 0.000819,
+    "stop": 0.000726084,
+    "msg_id": 1118,
+    "tarih": "2027-01-02 10:43"
   }
 }
