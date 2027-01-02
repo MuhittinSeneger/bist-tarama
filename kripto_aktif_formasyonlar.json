@@ -59,18 +59,6 @@
     "tarih": "2026-12-29 18:39",
     "maliyete_cekildi": true
   },
-  "ZROUSDT_1d_LONG": {
-    "sembol": "ZROUSDT",
-    "periyot": "1d",
-    "yon": "LONG",
-    "formasyon": "Alçalan Kama",
-    "giris": 0.525,
-    "hedef": 1.0900555555555556,
-    "stop": 0.525,
-    "msg_id": 421,
-    "tarih": "2026-12-29 18:39",
-    "maliyete_cekildi": true
-  },
   "TAOUSDT_4h_SHORT": {
     "sembol": "TAOUSDT",
     "periyot": "4h",
@@ -205,5 +193,16 @@
     "stop": 7.531128,
     "msg_id": 1093,
     "tarih": "2027-01-02 01:26"
+  },
+  "BICOUSDT_1d_LONG": {
+    "sembol": "BICOUSDT",
+    "periyot": "1d",
+    "yon": "LONG",
+    "formasyon": "Fib Dip Bölgesi LONG",
+    "giris": 0.009,
+    "hedef": 0.01375532,
+    "stop": 0.008639999999999998,
+    "msg_id": 1122,
+    "tarih": "2027-01-02 12:28"
   }
 }
